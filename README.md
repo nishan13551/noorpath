@@ -68,4 +68,10 @@ npm start
 
 To use installed Chrome for tests, set `PLAYWRIGHT_CHANNEL=chrome`. Set `PLAYWRIGHT_MATRIX=1` for installed Chrome and Edge, Playwright Firefox and WebKit, and Android/iPhone emulation (install Firefox and WebKit with `npx playwright install firefox webkit`). Set `PLAYWRIGHT_LIVE_AUDIO=1` to verify real CDN playback. To test a running production build instead of the usual test server, set `PLAYWRIGHT_BASE_URL=http://localhost:3000`. After rebuilding a production preview, restart `npm start` so it serves the new build.
 
-Import the project into Vercel with the **Next.js** preset, set the environment variables in the intended environment, deploy, and add the deployed origin to Supabase's redirect allowlist. Verify real email delivery, cross-device restore, authorized content access, audio and timing against the configured accounts before launch. Public release also needs the operator's support/privacy contact and confirmation of edition-specific distribution rights. No external account or deployment is created automatically.
+### Private Vercel deployment
+
+[surah-nishan.vercel.app](https://surah-nishan.vercel.app) is linked to the private [GitHub repository](https://github.com/nishan13551/surah-nishan). Push or merge to `main` to deploy to production. Other branches get preview deployments.
+
+Keep **Deployment Protection → Vercel Authentication → All Deployments** enabled. It protects the production and preview URLs, including API requests. To check protection, open the site and `/api/chapter/1?reciter=8` in a signed-out browser; both should require Vercel sign-in. The `X-Robots-Tag` header provides a separate instruction against indexing.
+
+The deployment works in demo mode without credentials. To enable live content or account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
