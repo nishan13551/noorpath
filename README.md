@@ -68,10 +68,10 @@ npm start
 
 To use installed Chrome for tests, set `PLAYWRIGHT_CHANNEL=chrome`. Set `PLAYWRIGHT_MATRIX=1` for installed Chrome and Edge, Playwright Firefox and WebKit, and Android/iPhone emulation (install Firefox and WebKit with `npx playwright install firefox webkit`). Set `PLAYWRIGHT_LIVE_AUDIO=1` to verify real CDN playback. To test a running production build instead of the usual test server, set `PLAYWRIGHT_BASE_URL=http://localhost:3000`. After rebuilding a production preview, restart `npm start` so it serves the new build.
 
-### Private Vercel deployment
+### Vercel deployment
 
 [surah-nishan.vercel.app](https://surah-nishan.vercel.app) is linked to the private [GitHub repository](https://github.com/nishan13551/surah-nishan). Push or merge to `main` to deploy to production. Other branches get preview deployments.
 
-Keep **Deployment Protection → Vercel Authentication → All Deployments** enabled. It protects the production and preview URLs, including API requests. To check protection, open the site and `/api/chapter/1?reciter=8` in a signed-out browser; both should require Vercel sign-in. The `X-Robots-Tag` header provides a separate instruction against indexing.
+The site and its API are publicly accessible without Vercel sign-in. The GitHub repository remains private. The site sends `X-Robots-Tag: noindex, nofollow` to ask search engines to keep it out of search results.
 
 The deployment works in demo mode without credentials. To enable live content or account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
