@@ -91,17 +91,17 @@ test('Yasser’s Kawthar highlight follows words, seek, and pause', async ({ pag
   // Capture transitions as they happen: the first two words are both under one second.
   const spoken = await page.evaluateHandle(() => {
     const positions: number[] = [];
-    const element = document.querySelector('#a2 .ayah-text')!;
     new MutationObserver(() => {
-      const index = [...element.children].findIndex((word) => word.hasAttribute('data-spoken'));
+      const index = [...document.querySelectorAll('#a2 .ayah-text button')].findIndex((word) => word.hasAttribute('data-spoken'));
       if (index >= 0 && index + 1 !== positions.at(-1)) positions.push(index + 1);
-    }).observe(element, { attributes: true, subtree: true, attributeFilter: ['data-spoken'] });
+    }).observe(document.querySelector('main')!, { attributes: true, subtree: true, attributeFilter: ['data-spoken'] });
     return positions;
   });
   await verse.getByRole('button', { name: 'আয়াত ২ শুনুন' }).click();
-  const words = verse.locator('.ayah-text button');
-  await expect.poll(() => spoken.evaluate((positions) => positions.slice(0, 2))).toEqual([1, 2]);
   const audio = page.locator('audio[data-audio="recitation"]');
+  await expect(audio).toHaveAttribute('src', /\/yasser_ad-dussary\/+108\.mp3$/);
+  const words = verse.locator('.ayah-text button');
+  await expect.poll(() => spoken.evaluate((positions) => positions.slice(0, 2)), { timeout: 15000 }).toEqual([1, 2]);
   await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 6.98; });
   await expect(words.nth(2)).toHaveAttribute('data-spoken', 'true');
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.paused)).toBe(true);

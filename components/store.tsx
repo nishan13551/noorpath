@@ -70,6 +70,7 @@ export function Provider({ children }: { children: ReactNode }) {
     clip = useRef<HTMLAudioElement>(null),
     continuous = useRef(false);
   const activeTrack = useRef<Verse | null>(null);
+  const initialSeek = useRef<number | null>(null);
   const [mediaReciter, setMediaReciter] = useState<ReciterId>("7");
   const { t, number, surah } = interfaceLanguage(p.language);
   const localKey = user ? `noor:${user}` : "noor:guest";
@@ -156,8 +157,12 @@ export function Provider({ children }: { children: ReactNode }) {
     setDuration(timing ? timing.end / 1000 - start : 0);
     const url = stream(v.audio.url);
     const keepPosition = startMode === "advance" && timing && !el.ended && el.src === url;
-    if (el.src !== url) el.src = url;
-    if (!keepPosition) el.currentTime = start;
+    const newSource = el.src !== url;
+    // WebKit can stall if a cold media element is asked to seek before play starts.
+    initialSeek.current = !keepPosition && start > 0 && (newSource || el.readyState === 0) ? start : null;
+    el.muted = initialSeek.current !== null;
+    if (newSource) el.src = url;
+    if (!keepPosition && initialSeek.current === null) el.currentTime = start;
     el.playbackRate = p.speed;
     resumeRecitation();
     study(v.verse_key);
@@ -194,7 +199,7 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!current || activeTrack.current !== current) return;
     const milliseconds = el.currentTime * 1000;
     if (updateSlider) setTime(Math.max(0, Math.min(duration, el.currentTime - windowStart)));
-    if (el.paused || el.seeking) {
+    if (el.paused || el.seeking || initialSeek.current !== null) {
       setWord(0);
       return;
     }
@@ -247,11 +252,23 @@ export function Provider({ children }: { children: ReactNode }) {
         ref={audio}
         data-audio="recitation"
         preload="none"
-        onPlaying={() => setPlaying(true)}
+        onPlaying={(event) => {
+          const el = event.currentTarget;
+          const start = initialSeek.current;
+          if (start !== null) {
+            initialSeek.current = null;
+            if (Math.abs(el.currentTime - start) > 0.02) el.currentTime = start;
+            else el.muted = false;
+          }
+          setPlaying(true);
+        }}
         onPause={() => setPlaying(false)}
         onWaiting={() => setWord(0)}
         onTimeUpdate={(e) => syncPlayback(e.currentTarget, true)}
-        onSeeked={(e) => syncPlayback(e.currentTarget, true)}
+        onSeeked={(event) => {
+          if (initialSeek.current === null) event.currentTarget.muted = false;
+          syncPlayback(event.currentTarget, true);
+        }}
         onLoadedMetadata={(e) => {
           if (!activeTrack.current?.audio.timing) setDuration(e.currentTarget.duration);
         }}
