@@ -1,0 +1,334 @@
+{
+  "verses": [
+    {
+      "verse_key": "114:1",
+      "verse_number": 1,
+      "text_uthmani": "قُلۡ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "قُلۡ",
+          "audio_url": null,
+          "translation": {
+            "text": "বলো"
+          },
+          "transliteration": {
+            "text": "qul"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "أَعُوذُ",
+          "audio_url": null,
+          "translation": {
+            "text": "\"আমি আশ্রয় চাই"
+          },
+          "transliteration": {
+            "text": "a'udhu"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "بِرَبِّ",
+          "audio_url": null,
+          "translation": {
+            "text": "রবের নিকট"
+          },
+          "transliteration": {
+            "text": "birabbi"
+          }
+        },
+        {
+          "position": 4,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلنَّاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "মানুষের"
+          },
+          "transliteration": {
+            "text": "al-nasi"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "বলুন, আমি আশ্রয় গ্রহণ করিতেছি মানুষের পালনকর্তার"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/114001.mp3"
+      }
+    },
+    {
+      "verse_key": "114:2",
+      "verse_number": 2,
+      "text_uthmani": "مَلِكِ ٱلنَّاسِ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "مَلِكِ",
+          "audio_url": null,
+          "translation": {
+            "text": "মহা অধিপতির (নিকট)"
+          },
+          "transliteration": {
+            "text": "maliki"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلنَّاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "মানুষের"
+          },
+          "transliteration": {
+            "text": "al-nasi"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "মানুষের অধিপতির"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/114002.mp3"
+      }
+    },
+    {
+      "verse_key": "114:3",
+      "verse_number": 3,
+      "text_uthmani": "إِلَٰهِ ٱلنَّاسِ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "إِلَٰهِ",
+          "audio_url": null,
+          "translation": {
+            "text": "ইলাহ্‌র (নিকট)"
+          },
+          "transliteration": {
+            "text": "ilahi"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلنَّاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "মানুষের"
+          },
+          "transliteration": {
+            "text": "al-nasi"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "মানুষের মা’বুদের"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/114003.mp3"
+      }
+    },
+    {
+      "verse_key": "114:4",
+      "verse_number": 4,
+      "text_uthmani": "مِن شَرِّ ٱلۡوَسۡوَاسِ ٱلۡخَنَّاسِ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "مِن",
+          "audio_url": null,
+          "translation": {
+            "text": "হতে"
+          },
+          "transliteration": {
+            "text": "min"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "شَرِّ",
+          "audio_url": null,
+          "translation": {
+            "text": "অমঙ্গল"
+          },
+          "transliteration": {
+            "text": "sharri"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلۡوَسۡوَاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "কুমন্ত্রণার"
+          },
+          "transliteration": {
+            "text": "al-waswasi"
+          }
+        },
+        {
+          "position": 4,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلۡخَنَّاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "আত্নগোপনকারী"
+          },
+          "transliteration": {
+            "text": "al-khanasi"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "তার অনিষ্ট থেকে, যে কুমন্ত্রণা দেয় ও আত্নগোপন করে"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/114004.mp3"
+      }
+    },
+    {
+      "verse_key": "114:5",
+      "verse_number": 5,
+      "text_uthmani": "ٱلَّذِي يُوَسۡوِسُ فِي صُدُورِ ٱلنَّاسِ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلَّذِي",
+          "audio_url": null,
+          "translation": {
+            "text": "যে"
+          },
+          "transliteration": {
+            "text": "alladhi"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "يُوَسۡوِسُ",
+          "audio_url": null,
+          "translation": {
+            "text": "কুমন্ত্রণা দেয়"
+          },
+          "transliteration": {
+            "text": "yuwaswisu"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "فِي",
+          "audio_url": null,
+          "translation": {
+            "text": "মধ্যে"
+          },
+          "transliteration": {
+            "text": "fi"
+          }
+        },
+        {
+          "position": 4,
+          "char_type_name": "word",
+          "text_uthmani": "صُدُورِ",
+          "audio_url": null,
+          "translation": {
+            "text": "অন্তরসমূহের"
+          },
+          "transliteration": {
+            "text": "suduri"
+          }
+        },
+        {
+          "position": 5,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلنَّاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "মানুষের"
+          },
+          "transliteration": {
+            "text": "al-nasi"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "যে কুমন্ত্রণা দেয় মানুষের অন্তরে"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/114005.mp3"
+      }
+    },
+    {
+      "verse_key": "114:6",
+      "verse_number": 6,
+      "text_uthmani": "مِنَ ٱلۡجِنَّةِ وَٱلنَّاسِ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "مِنَ",
+          "audio_url": null,
+          "translation": {
+            "text": "মধ্য হতে"
+          },
+          "transliteration": {
+            "text": "mina"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلۡجِنَّةِ",
+          "audio_url": null,
+          "translation": {
+            "text": "জিনের"
+          },
+          "transliteration": {
+            "text": "al-jinati"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "وَٱلنَّاسِ",
+          "audio_url": null,
+          "translation": {
+            "text": "ও মানুষের"
+          },
+          "transliteration": {
+            "text": "wal-nasi"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "জ্বিনের মধ্য থেকে অথবা মানুষের মধ্য থেকে।"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/114006.mp3"
+      }
+    }
+  ]
+}

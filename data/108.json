@@ -1,0 +1,169 @@
+{
+  "verses": [
+    {
+      "verse_key": "108:1",
+      "verse_number": 1,
+      "text_uthmani": "إِنَّآ أَعۡطَيۡنَٰكَ ٱلۡكَوۡثَرَ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "إِنَّآ",
+          "audio_url": null,
+          "translation": {
+            "text": "নিশ্চয়ই আমরা"
+          },
+          "transliteration": {
+            "text": "inna"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "أَعۡطَيۡنَٰكَ",
+          "audio_url": null,
+          "translation": {
+            "text": "আমরা তোমাকে দিয়েছি"
+          },
+          "transliteration": {
+            "text": "a'taynaka"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلۡكَوۡثَرَ",
+          "audio_url": null,
+          "translation": {
+            "text": "কাউসার"
+          },
+          "transliteration": {
+            "text": "al-kawthara"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "নিশ্চয় আমি আপনাকে কাওসার দান করেছি।"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/108001.mp3"
+      }
+    },
+    {
+      "verse_key": "108:2",
+      "verse_number": 2,
+      "text_uthmani": "فَصَلِّ لِرَبِّكَ وَٱنۡحَرۡ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "فَصَلِّ",
+          "audio_url": null,
+          "translation": {
+            "text": "সুতরাং তুমি সালাত পড়ো"
+          },
+          "transliteration": {
+            "text": "fasalli"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "لِرَبِّكَ",
+          "audio_url": null,
+          "translation": {
+            "text": "তোমার রবের উদ্দেশ্যে"
+          },
+          "transliteration": {
+            "text": "lirabbika"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "وَٱنۡحَرۡ",
+          "audio_url": null,
+          "translation": {
+            "text": "এবং তুমি কুরবানী করো"
+          },
+          "transliteration": {
+            "text": "wa-in'har"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "অতএব আপনার পালনকর্তার উদ্দেশ্যে নামায পড়ুন এবং কোরবানী করুন।"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/108002.mp3"
+      }
+    },
+    {
+      "verse_key": "108:3",
+      "verse_number": 3,
+      "text_uthmani": "إِنَّ شَانِئَكَ هُوَ ٱلۡأَبۡتَرُ",
+      "words": [
+        {
+          "position": 1,
+          "char_type_name": "word",
+          "text_uthmani": "إِنَّ",
+          "audio_url": null,
+          "translation": {
+            "text": "নিশ্চয়ই"
+          },
+          "transliteration": {
+            "text": "inna"
+          }
+        },
+        {
+          "position": 2,
+          "char_type_name": "word",
+          "text_uthmani": "شَانِئَكَ",
+          "audio_url": null,
+          "translation": {
+            "text": "তোমার দুশমন"
+          },
+          "transliteration": {
+            "text": "shani-aka"
+          }
+        },
+        {
+          "position": 3,
+          "char_type_name": "word",
+          "text_uthmani": "هُوَ",
+          "audio_url": null,
+          "translation": {
+            "text": "সে-ই তো"
+          },
+          "transliteration": {
+            "text": "huwa"
+          }
+        },
+        {
+          "position": 4,
+          "char_type_name": "word",
+          "text_uthmani": "ٱلۡأَبۡتَرُ",
+          "audio_url": null,
+          "translation": {
+            "text": "নির্বংশ"
+          },
+          "transliteration": {
+            "text": "al-abtaru"
+          }
+        }
+      ],
+      "translations": [
+        {
+          "text": "যে আপনার শত্রু, সেই তো লেজকাটা, নির্বংশ।"
+        }
+      ],
+      "audio": {
+        "url": "https://everyayah.com/data/Alafasy_128kbps/108003.mp3"
+      }
+    }
+  ]
+}

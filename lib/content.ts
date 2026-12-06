@@ -1,0 +1,62 @@
+import chapters from "@/data/chapters.json";
+import { z } from "zod";
+import type { ReciterId } from "./progress";
+export const featured = [1, 112, 113, 114, 108, 103];
+export const bn = (n: number | string) =>
+  String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[Number(d)]);
+export const names: Record<number, string> = {
+  1: "আল-ফাতিহা",
+  2: "আল-বাকারা",
+  3: "আলে ইমরান",
+  18: "আল-কাহফ",
+  36: "ইয়াসিন",
+  55: "আর-রাহমান",
+  67: "আল-মুলক",
+  112: "আল-ইখলাস",
+  113: "আল-ফালাক",
+  114: "আন-নাস",
+  108: "আল-কাওসার",
+  103: "আল-আসর",
+};
+export { chapters };
+export const title = (id: number) => names[id] || chapters[id - 1]?.bn;
+export const audioSchema = z.object({
+  url: z.string(),
+  segments: z.array(z.array(z.number())).optional(),
+});
+export const verseSchema = z.object({
+  verse_key: z.string(),
+  verse_number: z.number(),
+  text_uthmani: z.string(),
+  words: z.array(
+    z.object({
+      position: z.number(),
+      char_type_name: z.string(),
+      text_uthmani: z.string(),
+      audio_url: z.string().nullable(),
+      translation: z.object({ text: z.string() }),
+      transliteration: z.object({ text: z.string().nullable() }),
+    }),
+  ),
+  translations: z.array(z.object({ text: z.string() })).min(1),
+  audio: audioSchema,
+});
+export type Verse = z.infer<typeof verseSchema>;
+export type Word = Verse["words"][number];
+export function words(v: Verse) {
+  return v.words.filter((w) => w.char_type_name === "word");
+}
+export const plain = (s: string) =>
+  s
+    .replace(/<sup\b[^>]*>.*?<\/sup>/gs, "")
+    .replace(/<[^>]+>/g, "")
+    .replaceAll("&nbsp;", " ");
+export const reciterOrder: ReciterId[] = ["7", "8", "1"];
+export const reciters: Record<ReciterId, { name: string; label: string; folder: string }> = {
+  "7": { name: "মিশারি আল-আফাসি", label: "মিশারি আল-আফাসি (Mishary Alafasy)", folder: "Alafasy_128kbps" },
+  "8": { name: "ইয়াসার আল-দোসসারি", label: "ইয়াসার আল-দোসসারি (Yasser Al-Dossary)", folder: "Yasser_Ad-Dussary_128kbps" },
+  "1": { name: "আবদুল বাসিত (মুজাওয়াদ)", label: "আবদুল বাসিত (মুজাওয়াদ)", folder: "Abdul_Basit_Mujawwad_128kbps" },
+};
+export function stream(path: string) {
+  return new URL(path, "https://audio.qurancdn.com/").href;
+}

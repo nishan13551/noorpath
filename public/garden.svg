@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" preserveAspectRatio="xMaxYMax meet">
+<defs>
+ <linearGradient id="hill" x2="1" y2="1"><stop stop-color="#b6cbb3"/><stop offset="1" stop-color="#779d85"/></linearGradient>
+ <linearGradient id="near" x2="1" y2="0"><stop stop-color="#b6c8ab"/><stop offset=".55" stop-color="#82a68c"/><stop offset="1" stop-color="#4e826d"/></linearGradient>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffae7"/><stop offset="1" stop-color="#ddcf9d"/></linearGradient>
+ <linearGradient id="leather" x2="1" y2="1"><stop stop-color="#92703b"/><stop offset=".6" stop-color="#6b4e2f"/><stop offset="1" stop-color="#a98950"/></linearGradient>
+ <pattern id="tile" width="15" height="15" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H15V15H0zM0 7.5H15M7.5 0V15" fill="none" stroke="#e9c989" stroke-width=".8"/></pattern>
+ <g id="cypress"><path d="M0 0C-22-1-12-27-9-43c3-13 6-26 9-42 4 14 4 22 10 39C16-26 22-2 0 0Z" fill="currentColor"/><path d="M0 8V-67m0 48-8-10m8-6 7-12" fill="none" stroke="#e8e4bd" opacity=".4"/></g>
+ <g id="leaf"><path d="M0 0q-29-8-32-28Q-8-27 0 0" fill="currentColor"/></g>
+ <g id="branch" fill="none"><path d="M0 0q-12-50-51-99" stroke="currentColor" stroke-width="3"/><use href="#leaf" transform="translate(-10 -28)"/><use href="#leaf" transform="translate(-17 -43) rotate(95)"/><use href="#leaf" transform="translate(-28 -62) scale(.8)"/><use href="#leaf" transform="translate(-36 -76) rotate(95) scale(.8)"/><use href="#leaf" transform="translate(-45 -89) rotate(20) scale(.62)"/></g>
+ <g id="minaret" fill="#a0b9a4"><path d="M-4 0v-68h8V0zm-3-65v-4H7v4zm2-8v-22l5-10 5 10v22z"/><path d="M0-108v-5" stroke="#92ad97"/></g>
+ <g id="bird" fill="none" stroke="#688c79" stroke-width="1.7" stroke-linecap="round"><path d="M0 0q8-2 12 5 4-8 12-7"/></g>
+</defs>
+<circle cx="498" cy="108" r="65" fill="#f0ddb0"/><circle cx="498" cy="108" r="72" fill="none" stroke="#d6bf87" stroke-dasharray="1 6"/>
+<g fill="#f7f8ed" opacity=".82"><path d="M194 98q2-8 14-7 8-17 22-7 13-4 17 5 14 0 16 9zM602 68q5-9 15-7 12-16 24-5 14-4 19 7 6 0 10 5z"/></g>
+<use href="#bird" x="371" y="67"/><use href="#bird" transform="translate(398 55) scale(.58)"/><use href="#bird" transform="translate(606 110) scale(.7)"/>
+<path d="M59 267Q199 196 254 207t114-17q72-52 147-20t126-17 132-25v222H59" fill="#cbd9c6"/>
+<g fill="#b0c6b3"><path d="M223 225v-36h9q0-13 18-21 19 10 19 21h9v36zm65-8v-53h10q2-20 27-32 25 13 26 32h10v53z"/><path d="M325 132v-9" stroke="#a3baa4"/><use href="#minaret" transform="translate(283 215) scale(.75)"/><use href="#minaret" transform="translate(366 212) scale(.85)"/></g>
+<path d="M-12 299q127-21 226-69 69-32 126-24t126 12q90-2 177-36 62-22 130-23v191H-12" fill="url(#hill)"/>
+<g color="#86a991"><use href="#cypress" transform="translate(667 208) scale(.59)"/><use href="#cypress" transform="translate(686 204) scale(.85)"/><use href="#cypress" transform="translate(202 240) scale(.39)"/></g>
+<path d="M-50 350q138-78 256-67 146 12 237-24 82-41 153-44t177-3v138" fill="url(#near)"/>
+<path d="M-50 350q149-29 260-27t231-19q98-24 186-4t165-3v53" fill="#6c9478"/>
+<path d="M144 350q96-44 213-56t225-51q-98 28-211 44t-227 63" fill="#d4cc9f" opacity=".8"/>
+<g color="#527e67"><use href="#cypress" transform="translate(723 256) scale(1.12)"/><use href="#cypress" transform="translate(747 255) scale(.78)"/></g>
+<!-- An open, unlettered manuscript and a carved folding stand. -->
+<g transform="translate(308 19) rotate(-4 175 195)">
+<ellipse cx="187" cy="277" rx="138" ry="10" fill="#486e53" opacity=".24"/>
+<path d="m69 192 190 84 24-9-178-85z" fill="url(#leather)" stroke="#795b38" stroke-width="2"/>
+<path d="m278 180-181 90 24 10 189-91z" fill="#8e693c" stroke="#705336" stroke-width="2"/><path d="m112 271 185-85m-199 4 169 76" stroke="#c9aa71" stroke-width="2"/>
+<path d="M45 164q65-10 133 31 46-42 139-47l-8 50-128 34-121-39z" fill="#3e6454" stroke="#294c40" stroke-width="3"/>
+<path d="M44 159q71-7 133 31 52-44 136-46l-4 48-128 34-125-39z" fill="#c5ad76" stroke="#ac966b" stroke-width="2"/>
+<path d="M47 155q65-10 130 33 46-44 132-44l-2 42q-74 6-126 35-62-41-125-39Z" fill="#f2e7c4" stroke="#b4a071" stroke-width="2"/>
+<path d="M48 145q68-7 129 39 46-48 132-53l-3 49q-80 9-126 36-59-41-124-39z" fill="url(#paper)" stroke="#ad9d75" stroke-width="1.5"/>
+<path d="M177 184l3 32M55 182q60 0 122 38m7 0q56-26 119-34" fill="none" stroke="#bba97d"/>
+<g fill="none" stroke="#bbab81" stroke-width="1.6"><path d="M60 151q50 0 103 33l2 17q-49-30-101-32zM192 184q42-32 103-42l-1 22q-55 9-101 35z"/><path d="M68 157q38 2 88 29m-86-22q41 3 86 30m45-9q44-26 85-34m-84 42q40-23 84-33" stroke-dasharray="9 3 5 4"/></g>
+<path d="m181 216 8-5 15 24-7-2-3 6z" fill="#b29650"/>
+</g>
+<g color="#386b57"><use href="#branch" transform="translate(754 352) scale(1.05)"/><use href="#branch" transform="translate(718 353) rotate(-35) scale(.75)"/></g><g color="#a6b798"><use href="#branch" transform="translate(288 347) scale(.46)"/><use href="#branch" transform="translate(282 351) scale(-.38 .43)"/></g>
+</svg>

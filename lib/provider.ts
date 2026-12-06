@@ -1,0 +1,103 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { z } from "zod";
+import { featured, reciters, verseSchema, Verse } from "./content";
+import type { ReciterId } from "./progress";
+export const live = process.env.QURAN_PROVIDER === "foundation";
+let token = "",
+  expires = 0;
+async function authorize() {
+  if (token && Date.now() < expires) return token;
+  const r = await fetch("https://oauth2.quran.foundation/oauth2/token", {
+    method: "POST",
+    headers: {
+      Authorization:
+        "Basic " +
+        Buffer.from(
+          `${process.env.QF_CLIENT_ID}:${process.env.QF_CLIENT_SECRET}`,
+        ).toString("base64"),
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      scope:
+        process.env.QF_SCOPE ||
+        "content.quran.read content.translations.read content.audio.read",
+    }),
+    cache: "no-store",
+  });
+  if (!r.ok) throw Error("Authorization failed");
+  const data = z
+    .object({ access_token: z.string(), expires_in: z.number() })
+    .parse(await r.json());
+  token = data.access_token;
+  expires = Date.now() + (data.expires_in - 60) * 1000;
+  return token;
+}
+export async function chapter(id: number, reciter: string): Promise<Verse[]> {
+  if (
+    !Number.isInteger(id) ||
+    id < 1 ||
+    id > 114 ||
+    !["1", "7", "8"].includes(reciter)
+  )
+    throw Error("Invalid chapter");
+  const audioFolder = reciters[reciter as ReciterId].folder;
+  const recitationFile = (verse: number) =>
+    `https://everyayah.com/data/${audioFolder}/${padded(id)}${padded(verse)}.mp3`;
+
+  if (!live) {
+    if (!featured.includes(id)) return [];
+    const local = async (file: string) =>
+      JSON.parse(
+        await readFile(path.join(process.cwd(), "data", file), "utf8"),
+      );
+    const verses = z
+      .array(verseSchema)
+      .parse((await local(`${id}.json`)).verses);
+    for (const verse of verses) {
+      verse.audio = { url: recitationFile(verse.verse_number) };
+      for (const word of verse.words) {
+        if (word.char_type_name === "word" && !word.audio_url) {
+          word.audio_url = `wbw/${padded(id)}_${padded(verse.verse_number)}_${padded(word.position)}.mp3`;
+        }
+      }
+    }
+    return verses;
+  }
+  const all: Verse[] = [];
+  let page: number | null = 1;
+  while (page) {
+    // Preference "8" is local to Noorpath; Foundation's ID 8 is Al-Minshawi.
+    const foundationReciter = reciter === "8" ? "7" : reciter;
+    const url = `https://apis.quran.foundation/content/api/v4/verses/by_chapter/${id}?language=bn&words=true&fields=text_uthmani&word_fields=text_uthmani&translations=161&audio=${foundationReciter}&per_page=50&page=${page}`;
+    const get = async () =>
+      fetch(url, {
+        headers: {
+          "x-client-id": process.env.QF_CLIENT_ID!,
+          "x-auth-token": await authorize(),
+        },
+        cache: "no-store",
+      });
+    let response = await get();
+    if (response.status === 401) {
+      expires = 0;
+      response = await get();
+    }
+    if (!response.ok) throw Error("Content temporarily unavailable");
+    const result = z
+      .object({
+        verses: z.array(verseSchema),
+        pagination: z.object({ next_page: z.number().nullable() }),
+      })
+      .parse(await response.json());
+    for (const verse of result.verses) {
+      if (reciter === "8") verse.audio = { url: recitationFile(verse.verse_number) };
+      all.push(verse);
+    }
+    page = result.pagination.next_page;
+  }
+  return all;
+}
+
+const padded = (number: number) => String(number).padStart(3, "0");
