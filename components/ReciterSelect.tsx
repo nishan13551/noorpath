@@ -1,13 +1,14 @@
 "use client";
 import { reciterOrder, reciters } from "@/lib/content";
 import type { ReciterId } from "@/lib/progress";
-import { useApp } from "./store";
+import { useApp, useUI } from "./store";
 
 export default function ReciterSelect({ id }: { id: string }) {
   const { p, set, ready } = useApp();
+  const { t } = useUI();
   return (
     <div className="reciter-select">
-      <label htmlFor={id}>কারি নির্বাচন</label>
+      <label htmlFor={id}>{t("কারি নির্বাচন", "Reciter")}</label>
       <select
         id={id}
         value={p.reciter}
@@ -18,7 +19,9 @@ export default function ReciterSelect({ id }: { id: string }) {
         }}
       >
         {reciterOrder.map((reciter) => (
-          <option key={reciter} value={reciter}>{reciters[reciter].label}</option>
+          <option key={reciter} value={reciter}>
+            {t(reciter === "8" ? `${reciters[reciter].name} (${reciters[reciter].en})` : reciters[reciter].name, reciters[reciter].en)}
+          </option>
         ))}
       </select>
     </div>

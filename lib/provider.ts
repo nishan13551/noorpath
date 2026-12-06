@@ -3,6 +3,8 @@ import path from "node:path";
 import { z } from "zod";
 import { featured, reciters, verseSchema, Verse } from "./content";
 import type { ReciterId } from "./progress";
+import { attachTimings } from "./recitations";
+import { tanzilChapter } from "./tanzil";
 export const live = process.env.QURAN_PROVIDER === "foundation";
 let token = "",
   expires = 0;
@@ -47,7 +49,11 @@ export async function chapter(id: number, reciter: string): Promise<Verse[]> {
     `https://everyayah.com/data/${audioFolder}/${padded(id)}${padded(verse)}.mp3`;
 
   if (!live) {
-    if (!featured.includes(id)) return [];
+    if (!featured.includes(id)) {
+      const verses = await tanzilChapter(id, recitationFile);
+      await attachTimings(verses, id, reciter as ReciterId);
+      return verses;
+    }
     const local = async (file: string) =>
       JSON.parse(
         await readFile(path.join(process.cwd(), "data", file), "utf8"),
@@ -63,6 +69,7 @@ export async function chapter(id: number, reciter: string): Promise<Verse[]> {
         }
       }
     }
+    await attachTimings(verses, id, reciter as ReciterId);
     return verses;
   }
   const all: Verse[] = [];
@@ -87,7 +94,7 @@ export async function chapter(id: number, reciter: string): Promise<Verse[]> {
     if (!response.ok) throw Error("Content temporarily unavailable");
     const result = z
       .object({
-        verses: z.array(verseSchema),
+        verses: z.array(verseSchema.refine((verse) => verse.translations.length > 0)),
         pagination: z.object({ next_page: z.number().nullable() }),
       })
       .parse(await response.json());
@@ -97,6 +104,7 @@ export async function chapter(id: number, reciter: string): Promise<Verse[]> {
     }
     page = result.pagination.next_page;
   }
+  await attachTimings(all, id, reciter as ReciterId);
   return all;
 }
 

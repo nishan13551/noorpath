@@ -1,6 +1,6 @@
 export default {
   devIndicators: false,
-  outputFileTracingIncludes: { "/api/chapter/*": ["./data/*.json"] },
+  outputFileTracingIncludes: { "/api/chapter/*": ["./data/*.json", "./data/tanzil-uthmani.txt"] },
   async headers() {
     return [
       {

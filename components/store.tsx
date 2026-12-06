@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   ReactNode,
@@ -12,7 +13,9 @@ import {
 import useSWR from "swr";
 import { createClient } from "@supabase/supabase-js";
 import { initial, Progress, schema, add, dayKey, ReciterId } from "@/lib/progress";
-import { Verse, stream, bn, title, reciters } from "@/lib/content";
+import { Verse, stream, reciters } from "@/lib/content";
+import { interfaceLanguage } from "@/lib/ui";
+import Link from "next/link";
 import { Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
 export const db =
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -49,6 +52,7 @@ type Store = {
 };
 const C = createContext<Store | null>(null);
 export const useApp = () => useContext(C)!;
+export const useUI = () => interfaceLanguage(useApp().p.language);
 export function Provider({ children }: { children: ReactNode }) {
   const [p, set] = useState(initial),
     [loadedKey, setLoadedKey] = useState(""),
@@ -59,11 +63,15 @@ export function Provider({ children }: { children: ReactNode }) {
     [at, setAt] = useState(0),
     [playing, setPlaying] = useState(false),
     [time, setTime] = useState(0),
-    [duration, setDuration] = useState(0);
+    [duration, setDuration] = useState(0),
+    [windowStart, setWindowStart] = useState(0),
+    [word, setWord] = useState(0);
   const audio = useRef<HTMLAudioElement>(null),
     clip = useRef<HTMLAudioElement>(null),
     continuous = useRef(false);
+  const activeTrack = useRef<Verse | null>(null);
   const [mediaReciter, setMediaReciter] = useState<ReciterId>("7");
+  const { t, number, surah } = interfaceLanguage(p.language);
   const localKey = user ? `noor:${user}` : "noor:guest";
   useEffect(() => {
     if (!db) return;
@@ -83,10 +91,11 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loadedKey !== localKey) return;
     document.documentElement.dataset.theme = p.dark ? "dark" : "light";
+    document.documentElement.lang = p.language;
     try {
       localStorage.setItem(localKey, JSON.stringify(p));
     } catch {
-      notify("এই ব্রাউজারে অগ্রগতি সংরক্ষণ করা যাচ্ছে না।");
+      notify(p.language === "en" ? "Progress cannot be saved in this browser." : "এই ব্রাউজারে অগ্রগতি সংরক্ষণ করা যাচ্ছে না।");
     }
   }, [p, loadedKey, localKey]);
   useEffect(()=>{
@@ -120,21 +129,35 @@ export function Provider({ children }: { children: ReactNode }) {
     }));
   function resumeRecitation() {
     clip.current?.pause();
-    void audio.current?.play().catch((error) => {
-      if (error.name !== "AbortError") notify("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+    const el = audio.current;
+    if (!el) return;
+    const timing = activeTrack.current?.audio.timing;
+    if (el.ended || (timing && el.currentTime * 1000 >= timing.end)) {
+      el.currentTime = timing ? timing.start / 1000 : 0;
+    }
+    void el.play().catch((error) => {
+      if (error.name !== "AbortError") notify(t("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", "Could not play the audio. Check your connection."));
     });
   }
-  function play(items: Verse[], index: number, full = false, reciter = mediaReciter) {
+  function play(items: Verse[], index: number, full = false, reciter = mediaReciter, startMode: "manual" | "advance" | "repeat" = "manual") {
     const el = audio.current,
       v = items[index];
     if (!el || !v) return;
+    activeTrack.current = v;
     continuous.current = full;
     setMediaReciter(reciter);
     setList(items);
     setAt(index);
     setTime(0);
-    setDuration(0);
-    el.src = stream(v.audio.url);
+    setWord(0);
+    const timing = v.audio.timing;
+    const start = timing && !(full && index === 0 && startMode === "manual") ? timing.start / 1000 : 0;
+    setWindowStart(start);
+    setDuration(timing ? timing.end / 1000 - start : 0);
+    const url = stream(v.audio.url);
+    const keepPosition = startMode === "advance" && timing && !el.ended && el.src === url;
+    if (el.src !== url) el.src = url;
+    if (!keepPosition) el.currentTime = start;
     el.playbackRate = p.speed;
     resumeRecitation();
     study(v.verse_key);
@@ -149,16 +172,57 @@ export function Provider({ children }: { children: ReactNode }) {
     void el
       .play()
       .catch((error) => {
-        if (error.name !== "AbortError") notify("শব্দের অডিও এখন পাওয়া যাচ্ছে না।");
+        if (error.name !== "AbortError") notify(t("শব্দের অডিও এখন পাওয়া যাচ্ছে না।", "Word audio is unavailable."));
       });
   }
-  const current = list[at],
-    active = current?.verse_key || "",
-    word = playing
-      ? current?.audio.segments?.find(
-          (s) => time * 1000 >= s[2] && time * 1000 < s[3],
-        )?.[1] || 0
-      : 0;
+  const current = list[at];
+  const active = current?.verse_key || "";
+  const timing = current?.audio.timing;
+
+  function finishVerse(el: HTMLAudioElement) {
+    if (!current || activeTrack.current !== current) return;
+    if (p.repeat) play(list, at, continuous.current, mediaReciter, "repeat");
+    else if (continuous.current && at + 1 < list.length) play(list, at + 1, true, mediaReciter, "advance");
+    else {
+      el.pause();
+      setPlaying(false);
+      setWord(0);
+    }
+  }
+
+  function syncPlayback(el: HTMLAudioElement, updateSlider = false) {
+    if (!current || activeTrack.current !== current) return;
+    const milliseconds = el.currentTime * 1000;
+    if (updateSlider) setTime(Math.max(0, Math.min(duration, el.currentTime - windowStart)));
+    if (el.paused || el.seeking) {
+      setWord(0);
+      return;
+    }
+    if (timing && milliseconds >= timing.end) {
+      finishVerse(el);
+      return;
+    }
+    if (timing) {
+      setWord(timing.words.find(([, start, end]) => milliseconds >= start && milliseconds < end)?.[0] ?? 0);
+    } else {
+      setWord(current.audio.segments?.find((segment) => milliseconds >= segment[2] && milliseconds < segment[3])?.[1] ?? 0);
+    }
+  }
+
+  const trackFrame = useEffectEvent(() => {
+    if (audio.current) syncPlayback(audio.current);
+  });
+  useEffect(() => {
+    if (!playing) return;
+    let frame = 0;
+    const tick = () => {
+      trackFrame();
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+
   return (
     <C.Provider
       value={{
@@ -170,85 +234,84 @@ export function Provider({ children }: { children: ReactNode }) {
         play,
         wordAudio,
         active,
-        word,
+        word: playing ? word : 0,
         notice,
         notify,
         user,
       }}
     >
-      {offline&&<div role="status" className="offline">আপনি অফলাইনে আছেন। খোলা পাঠ ও স্থানীয় অগ্রগতি ব্যবহার করতে পারবেন।</div>}
+      {offline && <div role="status" className="offline">{t("আপনি অফলাইনে আছেন। খোলা পাঠ ও স্থানীয় অগ্রগতি ব্যবহার করতে পারবেন।", "You’re offline. Open readings and saved progress are still available.")}</div>}
       {children}
       <audio ref={clip} preload="none" data-audio="word" />
       <audio
         ref={audio}
         data-audio="recitation"
         preload="none"
-        onPlay={() => setPlaying(true)}
+        onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+        onWaiting={() => setWord(0)}
+        onTimeUpdate={(e) => syncPlayback(e.currentTarget, true)}
+        onSeeked={(e) => syncPlayback(e.currentTarget, true)}
+        onLoadedMetadata={(e) => {
+          if (!activeTrack.current?.audio.timing) setDuration(e.currentTarget.duration);
+        }}
         onError={() => {
           setPlaying(false);
-          notify("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+          notify(t("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", "Could not play the audio. Check your connection."));
         }}
-        onEnded={() => {
-          if (p.repeat) play(list, at, continuous.current);
-          else if (continuous.current && at + 1 < list.length)
-            play(list, at + 1, true);
-          else setPlaying(false);
-        }}
+        onEnded={(event) => finishVerse(event.currentTarget)}
       />
       {current && (
-        <aside className="player" aria-label="তিলাওয়াত প্লেয়ার">
+        <aside className="player" aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}>
           <div className="player-info">
             <strong className="player-title">
-              {title(+active.split(":")[0])} · {bn(active)}
+              <Link href={`/surah/${active.replace(":", "#a")}`}>{surah(+active.split(":")[0])} · {number(active)}</Link>
             </strong>
-            <small className="player-reciter">{reciters[mediaReciter].name}</small>
+            <small className="player-reciter">{t(reciters[mediaReciter].name, reciters[mediaReciter].en)}</small>
           </div>
           <div className="player-controls">
             <button
               className="player-btn"
               disabled={!at}
-              aria-label="আগের আয়াত"
+              aria-label={t("আগের আয়াত", "Previous verse")}
               onClick={() => play(list, at - 1, continuous.current)}
             >
               <SkipBack size={20} />
             </button>
             <button
               className="player-btn primary"
-              aria-label={playing ? "বিরতি" : "শুনুন"}
-              onClick={() => playing ? audio.current?.pause() : resumeRecitation()}
+              aria-label={playing ? t("বিরতি", "Pause") : t("শুনুন", "Play")}
+              onClick={() => audio.current?.paused === false ? audio.current.pause() : resumeRecitation()}
             >
               {playing ? <Pause size={20} /> : <Play size={20} />}
             </button>
             <button
               className="player-btn"
               disabled={at === list.length - 1}
-              aria-label="পরের আয়াত"
+              aria-label={t("পরের আয়াত", "Next verse")}
               onClick={() => play(list, at + 1, continuous.current)}
             >
               <SkipForward size={20} />
             </button>
             <input
               className="player-progress"
-              aria-label="অডিওর অবস্থান"
+              aria-label={t("অডিওর অবস্থান", "Audio position")}
               type="range"
               min="0"
               max={duration || 1}
-              step=".1"
+              step=".01"
               value={time}
               onChange={(e) => {
                 if (audio.current && duration) {
                   const seconds = +e.target.value;
-                  audio.current.currentTime = seconds;
+                  audio.current.currentTime = windowStart + seconds;
                   setTime(seconds);
                 }
               }}
             />
             <select
               className="player-speed"
-              aria-label="প্লেব্যাক গতি"
+              aria-label={t("প্লেব্যাক গতি", "Playback speed")}
               value={p.speed}
               onChange={(e) => set((o) => ({ ...o, speed: +e.target.value }))}
             >
@@ -260,7 +323,7 @@ export function Provider({ children }: { children: ReactNode }) {
             </select>
             <button
               className="player-btn player-repeat"
-              aria-label="আয়াত পুনরাবৃত্তি"
+              aria-label={t("আয়াত পুনরাবৃত্তি", "Repeat verse")}
               aria-pressed={p.repeat}
               onClick={() => set((o) => ({ ...o, repeat: !o.repeat }))}
             >
@@ -268,9 +331,10 @@ export function Provider({ children }: { children: ReactNode }) {
             </button>
             <button
               className="player-btn"
-              aria-label="প্লেয়ার বন্ধ করুন"
+              aria-label={t("প্লেয়ার বন্ধ করুন", "Close player")}
               onClick={() => {
                 audio.current?.pause();
+                activeTrack.current = null;
                 setList([]);
               }}
             >

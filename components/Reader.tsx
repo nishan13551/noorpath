@@ -1,34 +1,35 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Bookmark, Check, Headphones, Play, Volume2, X, ChevronLeft } from "lucide-react";
-import { bn, chapters, plain, title, words, Verse, Word, featured } from "@/lib/content";
-import { bnPronounce } from "@/lib/pronounce";
+import { BookOpen, Bookmark, Check, Headphones, Play, Volume2, X, List } from "lucide-react";
+import { chapters, plain, verseTokens, words, Verse, Word, featured } from "@/lib/content";
 import pronunciation from "@/data/pronunciation.json";
 import morphology from "@/data/morphology.json";
-import { useApp, useChapter } from "./store";
+import { useApp, useChapter, useUI } from "./store";
 import ReciterSelect from "./ReciterSelect";
+import WordReading from "./WordReading";
 
-const categories: Record<string, string> = {
-  ADJ: "গুণবাচক শব্দ",
-  N: "বিশেষ্য",
-  V: "ক্রিয়া",
-  PRON: "সর্বনাম",
-  PN: "নামবাচক বিশেষ্য",
-  P: "সম্বন্ধসূচক অব্যয়",
-  CONJ: "সংযোগ শব্দ",
-  REL: "সম্বন্ধবাচক সর্বনাম",
+const categories: Record<string, [string, string]> = {
+  ADJ: ["গুণবাচক শব্দ", "Adjective"],
+  N: ["বিশেষ্য", "Noun"],
+  V: ["ক্রিয়া", "Verb"],
+  PRON: ["সর্বনাম", "Pronoun"],
+  PN: ["নামবাচক বিশেষ্য", "Proper noun"],
+  P: ["সম্বন্ধসূচক অব্যয়", "Preposition"],
+  CONJ: ["সংযোগ শব্দ", "Conjunction"],
+  REL: ["সম্বন্ধবাচক সর্বনাম", "Relative pronoun"],
 };
 
 export function Loading({ error, retry }: { error?: unknown; retry?: () => void }): React.ReactNode {
+  const { t } = useUI();
   return (
     <div className="empty" role="status" style={{ padding: "48px 24px" }}>
       <BookOpen size={48} style={{ color: "var(--text-subtle)", marginBottom: "16px" }} />
-      <h2 style={{ marginBottom: "8px" }}>{error ? "পাঠটি লোড করা যায়নি" : "পাঠ প্রস্তুত হচ্ছে…"}</h2>
+      <h2 style={{ marginBottom: "8px" }}>{error ? t("পাঠটি লোড করা যায়নি", "Could not load the reading") : t("পাঠ প্রস্তুত হচ্ছে…", "Loading the reading…")}</h2>
       {error ? (
         <div>
-          <p style={{ color: "var(--text-muted)", marginBottom: "16px" }}>ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</p>
-          <button className="btn btn-secondary" onClick={retry}>আবার চেষ্টা করুন</button>
+          <p style={{ color: "var(--text-muted)", marginBottom: "16px" }}>{t("ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।", "Check your internet connection and try again.")}</p>
+          <button className="btn btn-secondary" onClick={retry}>{t("আবার চেষ্টা করুন", "Try again")}</button>
         </div>
       ) : null}
     </div>
@@ -52,10 +53,12 @@ function WordDetailSheet({
   const previousFocus = useRef<HTMLElement | null>(null);
   const close = useRef(onClose);
   const { toggle, p, wordAudio, play } = useApp();
+  const { t, number } = useUI();
   const key = `${v.verse_key}:${w.position}`;
   const facts = (morphology as Record<string, { tags: string[]; root?: string; concordance?: string; count?: number; examples?: string[] }>)[key];
   const matches = all.filter((a) => words(a).some((item) => item.text_uthmani === w.text_uthmani));
-  const tags = facts?.tags.map((t) => categories[t]).filter(Boolean);
+  const tags = facts?.tags.flatMap((tag) => categories[tag] ? [t(...categories[tag])] : []);
+  const verseEnd = words(v).at(-1)?.position === w.position;
 
   useEffect(() => {
     close.current = onClose;
@@ -103,29 +106,24 @@ function WordDetailSheet({
       <div className="sheet-backdrop" onClick={onClose} aria-hidden="true" />
       <div className="sheet" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="word-title">
       <div className="sheet-header">
-        <span className="sheet-title">শব্দ পরিচিতি · {bn(key)}</span>
-        <button className="icon-btn sheet-close" aria-label="বন্ধ করুন" onClick={onClose}>
+        <span className="sheet-title">{t("শব্দ পরিচিতি", "Word notes")} · {number(key)}</span>
+        <button className="icon-btn sheet-close" aria-label={t("বন্ধ করুন", "Close word notes")} onClick={onClose}>
           <X size={20} />
         </button>
       </div>
 
       <div className="word-display arabic" id="word-title" lang="ar" dir="rtl">{w.text_uthmani}</div>
-      {bnPronounce(w.text_uthmani) && (
-        <p className="word-transliteration">{bnPronounce(w.text_uthmani)} · বাংলা উচ্চারণ (সহায়ক)</p>
-      )}
-      {w.transliteration.text && (
-        <p className="word-latin"><bdi lang="en">{w.transliteration.text}</bdi> · লাতিন বানান</p>
-      )}
+      <WordReading word={w} verseEnd={verseEnd} />
 
       <div className="word-meaning">
-        <div className="word-meaning-label">এই আয়াতে শব্দের অর্থ</div>
-        <div className="word-meaning-text">{w.translation.text}</div>
+        <div className="word-meaning-label">{t("এই আয়াতে শব্দের অর্থ", "Meaning in this verse (Bangla)")}</div>
+        <div className="word-meaning-text" lang="bn">{w.translation.text}</div>
       </div>
 
       {facts?.root && (
         <div className="word-meta">
           <div className="word-meta-item">
-            <span className="word-meta-label">মূল অক্ষর</span>
+            <span className="word-meta-label">{t("মূল অক্ষর", "Root letters")}</span>
             <span className="word-meta-value arabic" lang="ar" dir="rtl">{facts.root}</span>
           </div>
         </div>
@@ -134,7 +132,7 @@ function WordDetailSheet({
       {tags?.length && (
         <div className="word-meta">
           <div className="word-meta-item">
-            <span className="word-meta-label">শব্দের ধরন</span>
+            <span className="word-meta-label">{t("শব্দের ধরন", "Word class")}</span>
             <span className="word-meta-value">{tags.join(" + ")}</span>
           </div>
         </div>
@@ -142,19 +140,19 @@ function WordDetailSheet({
 
       {facts && (
         <a className="link" href={`https://corpus.quran.com/wordmorphology.jsp?location=(${key})`} target="_blank" rel="noopener">
-          ব্যাকরণ: Quranic Arabic Corpus →
+          {t("ব্যাকরণ", "Grammar")}: Quranic Arabic Corpus →
         </a>
       )}
 
       {facts?.count ? (
         <>
           <div className="word-occurrences">
-            <div className="word-occurrences-title">কুরআনে আবার দেখা যায়</div>
+            <div className="word-occurrences-title">{t("কুরআনে আবার দেখা যায়", "Elsewhere in the Quran")}</div>
             <div className="word-occurrences-count">
-              একই মূল ও শব্দশ্রেণির <strong>{bn(facts.count)}</strong>টি ব্যবহার
+              {t(`একই শব্দমূল ও শব্দশ্রেণির ${number(facts.count)}টি ব্যবহার`, `${number(facts.count)} occurrences of this lemma and word class`)}
               {facts.concordance && (
                 <a className="link" href={facts.concordance} target="_blank" rel="noopener" style={{ marginLeft: "8px" }}>
-                  কর্পাসে দেখুন →
+                  {t("কর্পাসে দেখুন", "See the corpus")} →
                 </a>
               )}
             </div>
@@ -162,7 +160,7 @@ function WordDetailSheet({
               <div className="word-examples">
                 {facts.examples.map((k) => (
                   <a key={k} className="word-example" href={`https://quran.com/${k.replace(":", "/")}`} target="_blank" rel="noopener">
-                    আয়াত {bn(k)}
+                    {t("আয়াত", "Verse")} {number(k)}
                   </a>
                 ))}
               </div>
@@ -172,18 +170,18 @@ function WordDetailSheet({
       ) : (
         <>
           <div className="word-occurrences">
-            <div className="word-occurrences-title">এই সূরায় শব্দটি</div>
+            <div className="word-occurrences-title">{t("এই সূরায় শব্দটি", "This word in the surah")}</div>
             <div className="word-occurrences-count">
-              একই লিখিত রূপ ·{" "}
+              {t("একই লিখিত রূপ", "Same written form")} ·{" "}
               <strong>
-                {bn(all.flatMap(words).filter((item) => item.text_uthmani === w.text_uthmani).length)}
+                {number(all.flatMap(words).filter((item) => item.text_uthmani === w.text_uthmani).length)}
               </strong>{" "}
-              বার
+              {t("বার", "occurrences")}
             </div>
             <div className="word-examples">
               {matches.slice(0, 3).map((a) => (
                 <a key={a.verse_key} className="word-example" href={`#a${a.verse_number}`} onClick={onClose}>
-                  আয়াত {bn(a.verse_number)}
+                   {t("আয়াত", "Verse")} {number(a.verse_number)}
                 </a>
               ))}
             </div>
@@ -192,23 +190,24 @@ function WordDetailSheet({
       )}
 
       <div className="word-actions">
-        {w.audio_url ? (
+        {w.audio_url && (
           <button className="btn btn-secondary" onClick={() => wordAudio(w.audio_url!)} style={{ width: "100%" }}>
-            <Volume2 size={18} /> শুনুন
+            <Volume2 size={18} /> {t("শুনুন", "Hear the word")}
           </button>
-        ) : (
+        )}
+        {(!w.audio_url || verseEnd) && (
           <button className="btn btn-secondary" disabled={!canPlay} onClick={() => play(all, v.verse_number - 1, false, p.reciter)} style={{ width: "100%" }}>
-            <Volume2 size={18} /> আয়াত শুনুন
+            <Volume2 size={18} /> {t("আয়াত শুনুন", "Hear the full verse")}
           </button>
         )}
         <button className="btn btn-primary" aria-pressed={p.learned.includes(key)} onClick={() => toggle("learned", key)} style={{ width: "100%" }}>
-          <Check size={18} /> {p.learned.includes(key) ? "শেখা হয়েছে" : "শিখেছি"}
+          <Check size={18} /> {p.learned.includes(key) ? t("শেখা হয়েছে", "Learned") : t("শিখেছি", "Mark learned")}
         </button>
         <button className="btn btn-secondary" aria-pressed={p.saved.includes(key)} onClick={() => toggle("saved", key)} style={{ width: "100%" }}>
-          <Bookmark size={18} /> {p.saved.includes(key) ? "সংরক্ষিত" : "সংরক্ষণ করুন"}
+          <Bookmark size={18} /> {p.saved.includes(key) ? t("সংরক্ষিত", "Saved") : t("সংরক্ষণ করুন", "Save word")}
         </button>
         <Link href={`/learn?word=${key}`} className="btn btn-secondary" style={{ width: "100%", textAlign: "center" }}>
-          অনুশীলন করুন
+          {t("অনুশীলন করুন", "Practice this word")}
         </Link>
       </div>
       </div>
@@ -218,54 +217,62 @@ function WordDetailSheet({
 
 export default function Reader({ id, demo }: { id: number; demo: boolean }) {
   const { p, ready, study, toggle, play, active, word } = useApp();
-  const available = !demo || featured.includes(id);
-  const { data, error, mutate, isLoading } = useChapter(available && ready ? id : null, p.reciter, true);
+  const { t, number, surah } = useUI();
+  const hasStudy = !demo || featured.includes(id);
+  const { data, error, mutate, isLoading } = useChapter(ready ? id : null, p.reciter, true);
   const canPlay = ready && !isLoading && !error;
   const [mode, setMode] = useState(true);
   const [pron, setPron] = useState(false);
   const [selected, select] = useState<{ v: Verse; w: Word } | null>(null);
+  const followedHash = useRef("");
 
   useEffect(() => {
-    if (data && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    const hash = location.hash;
+    if (!data || !hash || followedHash.current === hash) return;
+    const anchor = document.getElementById(hash.slice(1));
+    if (anchor) {
+      anchor.scrollIntoView();
+      followedHash.current = hash;
+    }
   }, [data]);
 
   return (
-    <div className="container">
-      <Link href="/quran" className="back-link">
-        <ChevronLeft size={18} /> সূরা সংগ্রহ
-      </Link>
-
-      <header className="page-header">
-        <h1>সূরা {title(id)}</h1>
-        <p className="subtitle">{chapters[id - 1].en} · {bn(chapters[id - 1].count)} আয়াত {demo ? "· ডেমো" : ""}</p>
+    <div className="container reader-page">
+      <header className="page-header reader-heading">
+        <div>
+          <p className="reader-index">{number(id)} / {number(114)}</p>
+          <h1>{t("সূরা", "Surah")} {surah(id)}</h1>
+          <p className="subtitle">{number(chapters[id - 1].count)} {t("আয়াত", "verses")} {!hasStudy && t(" · আরবি ও তিলাওয়াত", " · Arabic and audio")}</p>
+        </div>
+        <p className="arabic reader-surah-ar" lang="ar" dir="rtl">{chapters[id - 1].ar}</p>
       </header>
 
-      {available && (
         <div className="reader-bar">
+          <Link href="/quran" className="btn btn-secondary reader-index-link"><List size={18} /> {t("সূরা সংগ্রহ", "All surahs")}</Link>
           <div className="reader-audio">
             <ReciterSelect id="reader-reciter" />
             <button className="btn btn-primary" disabled={!canPlay || !data?.length} onClick={() => data && play(data, 0, true, p.reciter)}>
-              <Headphones size={18} /> সূরা শুনুন
+              <Headphones size={18} /> <span>{t("সূরা শুনুন", "Play surah")}</span>
             </button>
           </div>
-          <div className="reader-tools">
+          {hasStudy && <div className="reader-tools">
             <button className="btn btn-ghost btn-sm" aria-pressed={mode} onClick={() => setMode(!mode)}>
-              {mode && <Check size={16} />} শব্দে শব্দে
+              {mode && <Check size={16} />} {t("শব্দে শব্দে", "Word by word")}
             </button>
             {id === 1 && (
               <button className="btn btn-ghost btn-sm" aria-pressed={pron} onClick={() => setPron(!pron)}>
-                {pron && <Check size={16} />} বাংলা উচ্চারণ
+                {pron && <Check size={16} />} {t("বাংলা উচ্চারণ", "Bangla pronunciation")}
               </button>
             )}
-          </div>
+          </div>}
         </div>
-      )}
 
-      {!available || data?.length === 0 ? (
+      {data?.length === 0 ? (
         <div className="empty">
-          <h3>এই সূরার পাঠ ডেমোতে নেই</h3>
-          <p>আল-ফাতিহা থেকে শুরু করুন।</p>
-          <Link href="/surah/1" className="btn btn-primary mt-4">আল-ফাতিহা পড়ুন</Link>
+          <h2>{t("এই সূরার পাঠ ডেমোতে নেই", "This surah is not in the demo")}</h2>
+          <p>{t("আল-ফাতিহা থেকে শুরু করুন।", "Start with Al-Fatihah.")}</p>
+          <Link href="/quran" className="btn btn-secondary">{t("সূরা সংগ্রহ", "All surahs")}</Link>{" "}
+          <Link href="/surah/1" className="btn btn-primary">{t("আল-ফাতিহা পড়ুন", "Read Al-Fatihah")}</Link>
         </div>
       ) : !data ? (
         <Loading error={error} retry={() => mutate()} />
@@ -273,49 +280,53 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
         <>
           {error && (
             <div role="status" className="reader-retry">
-              তিলাওয়াত লোড করা যায়নি।
-              <button className="btn btn-ghost btn-sm" onClick={() => mutate()}>আবার চেষ্টা করুন</button>
+              {t("তিলাওয়াত লোড করা যায়নি।", "Could not load recitation.")}
+              <button className="btn btn-ghost btn-sm" onClick={() => mutate()}>{t("আবার চেষ্টা করুন", "Try again")}</button>
             </div>
           )}
 
           <p className="reader-credit">
-            {demo ? (
+            {!hasStudy ? (
               <>
-                <Link href="/about" className="link">আরবি: quran-json · শব্দার্থ: al_quran</Link> · অনুবাদ: মুহিউদ্দীন খান
+                {t("আরবি পাঠ", "Arabic text")}: <a href="https://tanzil.net/" className="link">Tanzil Project</a> · {t("বাংলা অনুবাদ ও শব্দার্থ নির্বাচিত সূরায় আছে।", "Bengali translations and glosses are available on selected surahs.")}
+              </>
+            ) : demo ? (
+              <>
+                <Link href="/about" className="link">{t("আরবি: quran-json · শব্দার্থ: al_quran", "Arabic: quran-json · Glosses: al_quran")}</Link> · {t("অনুবাদ: মুহিউদ্দীন খান", "Bengali translation: Muhiuddin Khan")}
               </>
             ) : (
               <>
-                আরবি ও শব্দার্থ: <a href="https://quran.foundation" className="link">Quran Foundation</a> · অনুবাদ: তাইসিরুল কুরআন, তাওহীদ পাবলিকেশন
+                {t("আরবি ও শব্দার্থ", "Arabic and glosses")}: <a href="https://quran.foundation" className="link">Quran Foundation</a> · {t("অনুবাদ: তাইসিরুল কুরআন, তাওহীদ পাবলিকেশন", "Bengali translation: Taisirul Quran, Tawheed Publication")}
               </>
             )}
-            {pron && " · বাংলা উচ্চারণ: Khalid Hassan / al_quran"}
+            {pron && t(" · বাংলা উচ্চারণ: Khalid Hassan / al_quran", " · Bangla pronunciation: Khalid Hassan / al_quran")}
           </p>
 
+          <div className="ayahs">
+          {data[0]?.preface && <p className="arabic reader-preface" lang="ar" dir="rtl">{data[0].preface}</p>}
           {data.map((v, i) => (
             <article key={v.verse_key} id={`a${i + 1}`} className={`ayah ${active === v.verse_key ? "active" : ""}`} aria-labelledby={`ayah-${i + 1}-label`}>
               <div className="ayah-header">
-                <span id={`ayah-${i + 1}-label`} className="ayah-number">আয়াত {bn(v.verse_number)}</span>
+                <span id={`ayah-${i + 1}-label`} className="ayah-number">{t("আয়াত", "Verse")} {number(v.verse_number)}</span>
                 <div className="ayah-actions">
-                  <button className="icon-btn" aria-label={`আয়াত ${bn(i + 1)} শুনুন`} disabled={!canPlay} onClick={() => play(data, i, false, p.reciter)}>
+                  <button className="icon-btn" aria-label={t(`আয়াত ${number(i + 1)} শুনুন`, `Play verse ${number(i + 1)}`)} disabled={!canPlay} onClick={() => play(data, i, false, p.reciter)}>
                     <Play size={18} />
                   </button>
-                  <button className="icon-btn" aria-label={p.bookmarks.includes(v.verse_key) ? "বুকমার্ক সরান" : "বুকমার্ক করুন"} aria-pressed={p.bookmarks.includes(v.verse_key)} onClick={() => toggle("bookmarks", v.verse_key)}>
+                  <button className="icon-btn" aria-label={p.bookmarks.includes(v.verse_key) ? t("বুকমার্ক সরান", "Remove bookmark") : t("বুকমার্ক করুন", "Bookmark verse")} aria-pressed={p.bookmarks.includes(v.verse_key)} onClick={() => toggle("bookmarks", v.verse_key)}>
                     <Bookmark size={18} />
                   </button>
                 </div>
               </div>
 
               <div translate="no" dir="rtl" lang="ar" className="arabic ayah-text">
-                {mode
-                  ? words(v).map((w) => (
+                {hasStudy && mode && words(v).length ? words(v).map((w) => {
+                    const spoken = active === v.verse_key && word === w.position;
+                    return (
                       <button
                         key={w.position}
-                        className={
-                          (selected?.v === v && selected.w === w) || (active === v.verse_key && word === w.position)
-                            ? "selected"
-                            : ""
-                        }
-                        aria-label={`${w.text_uthmani} — শব্দের অর্থ দেখুন`}
+                        className={selected?.v.verse_key === v.verse_key && selected.w.position === w.position ? "selected" : undefined}
+                        data-spoken={spoken || undefined}
+                        aria-label={`${w.text_uthmani} — ${t("শব্দের অর্থ দেখুন", "See word meaning")}`}
                         onClick={() => {
                           select({ v, w });
                           study(v.verse_key);
@@ -323,23 +334,27 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
                       >
                         {w.text_uthmani}
                       </button>
-                    ))
-                  : v.text_uthmani}
+                    );
+                  })
+                  : active === v.verse_key && word > 0 ? verseTokens(v.text_uthmani).map(({ text, position }, index) =>
+                    position === word ? <span key={index} data-spoken="true">{text}</span> : text
+                  ) : v.text_uthmani}
               </div>
 
               {pron && id === 1 && (
-                <p style={{ marginTop: "10px", fontSize: "14px", color: "var(--text-muted)", textAlign: "center" }}>
-                  <span style={{ fontWeight: 500 }}>উচ্চারণ · </span>{pronunciation[i]}
+                <p className="ayah-pronunciation">
+                  {t("উচ্চারণ", "Bangla pronunciation")} · <span lang="bn">{pronunciation[i]}</span>
                 </p>
               )}
 
-              <p className="translation">{plain(v.translations[0].text)}</p>
+              {v.translations[0] && <p className="translation" lang="bn">{plain(v.translations[0].text)}</p>}
 
               <button className="btn btn-ghost mark-read" onClick={() => study(v.verse_key)} style={{ marginTop: "10px" }}>
-                <Check size={16} /> {p.studied.includes(v.verse_key) ? "পড়া হয়েছে" : "পড়া শেষ করুন"}
+                <Check size={16} /> {p.studied.includes(v.verse_key) ? t("পড়া হয়েছে", "Read") : t("পড়া শেষ করুন", "Mark as read")}
               </button>
             </article>
           ))}
+          </div>
         </>
       )}
 

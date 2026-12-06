@@ -1,8 +1,24 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {bnPronounce} from '../lib/pronounce.ts';
+import {bnPronounce, wordReading} from '../lib/pronounce.ts';
 const read=name=>JSON.parse(readFileSync(new URL(`../data/${name}.json`,import.meta.url)));
+test('official Tanzil text includes all 114 surahs with the expected ayah numbers', () => {
+ const source = readFileSync(new URL('../data/tanzil-uthmani.txt', import.meta.url), 'utf8');
+ assert.ok(/Copyright \(C\) 2007-\d{4} Tanzil Project/.test(source));
+ const lines = source.split(/\r?\n/).filter((line) => /^\d+\|/.test(line));
+ assert.equal(lines.length, 6236);
+ let index = 0;
+ for (const chapter of read('chapters')) {
+  for (let verse = 1; verse <= chapter.count; verse++) {
+   const [id, number, text] = lines[index++].split('|');
+   assert.equal(Number(id), chapter.id);
+   assert.equal(Number(number), verse);
+   assert.match(text, /\p{Script=Arabic}/u);
+  }
+ }
+ assert.equal(index, lines.length);
+});
 test('all six demo chapters preserve verse order, text and word alignment',()=>{
  const chapters=read('chapters');assert.equal(chapters.length,114);
  for(const id of [1,112,113,114,108,103]){
@@ -33,5 +49,17 @@ test('Bengali pronunciation aid renders every demo word in Bengali script',()=>{
  }
  assert.equal(bnPronounce('ٱللَّهِ'),'আল্লাহি');
  assert.equal(bnPronounce('ٱلرَّحْمَٰنِ'),'আর-রাহমানি');
- assert.equal(bnPronounce('ٱلْكَوْثَرَ'),'আল-কাউসার');
+ assert.equal(wordReading('ٱلْكَوْثَرَ','al-kawthara',true).bengali,'আল-কাউসার');
+});
+test('verse-end reading drops the short vowel only at a stop', () => {
+ const word = read(1).verses[1].words.at(-1);
+ const {text_uthmani: arabic, transliteration: {text}} = word;
+ assert.equal(wordReading(arabic, text, false).bengali, 'আল-আলামীনা');
+ assert.deepEqual(wordReading(arabic, text, true), {
+  bengali: 'আল-আলামীন', latin: text.slice(0, -1), connected: 'আল-আলামীনা',
+ });
+ assert.equal(wordReading('أَحَدٌ', 'aḥadun', true).latin, 'aḥad');
+ assert.equal(wordReading('أَحَدُۢ', 'ahadun', true).latin, 'ahad');
+ assert.equal(wordReading('رَحْمَةٌ', 'raḥmatun', true).latin, 'raḥmah');
+ assert.equal(wordReading('كِتَابًا', 'kitāban', true).latin, 'kitābā');
 });

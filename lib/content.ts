@@ -23,11 +23,17 @@ export const title = (id: number) => names[id] || chapters[id - 1]?.bn;
 export const audioSchema = z.object({
   url: z.string(),
   segments: z.array(z.array(z.number())).optional(),
+  timing: z.object({
+    start: z.number().nonnegative(),
+    end: z.number().positive(),
+    words: z.array(z.tuple([z.number().int().positive(), z.number().nonnegative(), z.number().positive()])),
+  }).optional(),
 });
 export const verseSchema = z.object({
   verse_key: z.string(),
   verse_number: z.number(),
   text_uthmani: z.string(),
+  preface: z.string().optional(),
   words: z.array(
     z.object({
       position: z.number(),
@@ -38,7 +44,7 @@ export const verseSchema = z.object({
       transliteration: z.object({ text: z.string().nullable() }),
     }),
   ),
-  translations: z.array(z.object({ text: z.string() })).min(1),
+  translations: z.array(z.object({ text: z.string() })),
   audio: audioSchema,
 });
 export type Verse = z.infer<typeof verseSchema>;
@@ -46,16 +52,23 @@ export type Word = Verse["words"][number];
 export function words(v: Verse) {
   return v.words.filter((w) => w.char_type_name === "word");
 }
+export function verseTokens(text: string) {
+  let position = 0;
+  return text.split(/(\s+)/u).map((token) => ({
+    text: token,
+    position: /^\p{Letter}/u.test(token) ? ++position : 0,
+  }));
+}
 export const plain = (s: string) =>
   s
     .replace(/<sup\b[^>]*>.*?<\/sup>/gs, "")
     .replace(/<[^>]+>/g, "")
     .replaceAll("&nbsp;", " ");
 export const reciterOrder: ReciterId[] = ["7", "8", "1"];
-export const reciters: Record<ReciterId, { name: string; label: string; folder: string }> = {
-  "7": { name: "মিশারি আল-আফাসি", label: "মিশারি আল-আফাসি (Mishary Alafasy)", folder: "Alafasy_128kbps" },
-  "8": { name: "ইয়াসার আল-দোসসারি", label: "ইয়াসার আল-দোসসারি (Yasser Al-Dossary)", folder: "Yasser_Ad-Dussary_128kbps" },
-  "1": { name: "আবদুল বাসিত (মুজাওয়াদ)", label: "আবদুল বাসিত (মুজাওয়াদ)", folder: "Abdul_Basit_Mujawwad_128kbps" },
+export const reciters: Record<ReciterId, { name: string; en: string; folder: string; chapterAudioId: number }> = {
+  "7": { name: "মিশারি আল-আফাসি", en: "Mishary Alafasy", folder: "Alafasy_128kbps", chapterAudioId: 7 },
+  "8": { name: "ইয়াসার আল-দোসসারি", en: "Yasser Al-Dossary", folder: "Yasser_Ad-Dussary_128kbps", chapterAudioId: 97 },
+  "1": { name: "আবদুল বাসিত (মুজাওয়াদ)", en: "Abdul Basit (Mujawwad)", folder: "Abdul_Basit_Mujawwad_128kbps", chapterAudioId: 1 },
 };
 export function stream(path: string) {
   return new URL(path, "https://audio.qurancdn.com/").href;

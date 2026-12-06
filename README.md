@@ -1,6 +1,6 @@
 # নূরপাঠ · Noorpath
 
-A Bengali-first Quran reader and vocabulary practice app. The credential-free demo includes six complete surahs, a 114-chapter index and a detailed Al-Fatihah study experience.
+A Bengali-first Quran reader and vocabulary practice app. Read Arabic and listen to all 114 surahs without credentials. Six surahs also include Bengali translations, word meanings, and practice.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ Open **http://localhost:3000**. No environment file is necessary for guest mode.
 - `/profile`: preferences, quiz totals and optional account backup/restore.
 - `/about`, `/privacy`, `/terms`: visible credits and data-use disclosures.
 
-Audio starts only on request. Full-surah playback advances through ayahs; individual playback stops after one. Speed, repeat and reciter settings persist, with Mishary Alafasy, Abdul Basit (Mujawwad) and Yasser Al-Dossary selectable. Standalone word audio and synchronized word highlighting are enabled when the live provider supplies them. The local demo streams ayahs from EveryAyah and offers ayah listening in the word panel instead of guessing word boundaries.
+Audio starts only on request. Full-surah playback advances through ayahs; individual playback stops after one. Speed, repeat and reciter settings persist, with Mishary Alafasy, Abdul Basit (Mujawwad) and Yasser Al-Dossary selectable. Synchronized word highlighting uses timestamps for the same recording. The reader can still play verses without word timing.
 
 ## Content, rights and provenance
 
@@ -32,11 +32,13 @@ Audio starts only on request. Full-surah playback advances through ayahs; indivi
 | Resource | Local demo source |
 |---|---|
 | Metadata, Uthmani text, Bengali translation | [quran-json 3.1.2](https://www.npmjs.com/package/quran-json/v/3.1.2), Risan Bagja Pradana, CC BY-SA 4.0. Upstream credits Noble Qur’an Encyclopedia for Arabic and Muhiuddin Khan via Tanzil for Bengali. Included extracts are reformatted into verse/word records; original text is preserved. See `data/QURAN-JSON-LICENSE.txt`. |
+| Arabic for the other surahs | [Tanzil Project](https://tanzil.net/), Uthmani 1.1, preserved verbatim in `data/tanzil-uthmani.txt`, including its [copyright notice and terms](https://tanzil.net/docs/text_license). |
 | Contextual Bengali glosses, Latin word pronunciation, Bengali ayah pronunciation | [Khalid Hassan / al_quran](https://github.com/Khalidhassan3011/al_quran), `lib/src/data/full_quran_data.dart`; repository MIT notice in `data/PRONUNCIATION-LICENSE.txt`. |
 | Roots, segment categories and concordances | [Quranic Arabic Corpus](https://corpus.quran.com/), Kais Dukes / University of Leeds. `scripts/corpus.mjs` extracts attested facts for the 29 Al-Fatihah positions. Counts refer to the linked **lemma and part-of-speech query**, not every occurrence of a root. |
 | Word-level Bengali pronunciation aid | Derived deterministically from the Uthmani Arabic in `lib/pronounce.ts`. Shown as a reading aid alongside the sourced Latin spelling; recitation audio remains the reference for tajwid. |
 | Word audio | [Quran.com](https://quran.com/) word clips, matched to the demo text by chapter, ayah and word position. This audio is separate from the selected ayah reciter. |
-| Ayah recitations | [EveryAyah](https://everyayah.com/), Mishary Rashid Alafasy 128kbps, Abdul Basit Mujawwad 128kbps and Yasser Al-Dossary 128kbps. Yasser uses EveryAyah in both demo and live modes. Stream only; no recordings bundled or rehosted. |
+| Recitation and word timing | [Quran.com chapter recitations](https://api.quran.com/api/v4/resources/chapter_reciters) and the matching [QuranicAudio](https://quranicaudio.com/) recordings: Mishary Alafasy (7), Abdul Basit Mujawwad (1), and Yasser Al-Dossary (97). `node scripts/recitations.mjs` refreshes the six demo surahs’ timestamps. Word highlighting uses only time ranges that cover the verse’s word positions; when timings are missing, playback still works without word highlighting. Untimed demo audio is available via [EveryAyah](https://everyayah.com/). Recordings are streamed. |
+| Ayah-end pronunciation | [About Tajweed: Stopping on the Ends of Words](https://www.abouttajweed.com/tajweed-rules/61-stopping-on-the-ends-of-words/152-stopping-on-the-ends-of-words). The reading aid uses the ordinary full stop, including common tanwin and tāʾ marbūṭah cases, and keeps the connected form for comparison. Arabic text and its marks are unchanged. |
 
 `scripts/demo.mjs` regenerates the six demo chapter files, checking verse and word alignment. These maintenance scripts require `curl`. Review upstream changes before replacing checked-in data. Bengali pronunciation is sourced at ayah level for Al-Fatihah. Word-level Bengali readings are a rule-based aid generated from the Arabic text (`lib/pronounce.ts`), clearly labelled as a reading hint; the word panel still shows the sourced Latin transcription next to it, and recitation remains the reference for correct pronunciation.
 
@@ -74,4 +76,6 @@ To use installed Chrome for tests, set `PLAYWRIGHT_CHANNEL=chrome`. Set `PLAYWRI
 
 The site and its API are publicly accessible without Vercel sign-in. The GitHub repository remains private. The site sends `X-Robots-Tag: noindex, nofollow` to ask search engines to keep it out of search results.
 
-The deployment works in demo mode without credentials. To enable live content or account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
+The deployment includes all surahs’ Arabic and recitation without credentials. To extend the Bengali study content or enable account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
+
+The header’s বাংলা / EN switch changes the interface and remembers the choice in this browser. Quran text stays in Arabic; verses and word meanings keep their sourced Bengali translations.

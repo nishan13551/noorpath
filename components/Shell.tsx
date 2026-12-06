@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, Layers, Bookmark, UserRound, Sun, Moon } from "lucide-react";
-import { useApp } from "./store";
+import { House, BookOpen, List, Layers, Bookmark, UserRound, Sun, Moon } from "lucide-react";
+import { useApp, useUI } from "./store";
 
 const links = [
-  ["/", "হোম", House],
-  ["/quran", "কুরআন", BookOpen],
-  ["/learn", "শিখুন", Layers],
-  ["/saved", "সংরক্ষিত", Bookmark],
+  ["/", "হোম", "Home", House],
+  ["/quran", "সূরা", "Surahs", List],
+  ["/learn", "শিখুন", "Learn", Layers],
+  ["/saved", "সংরক্ষিত", "Saved", Bookmark],
 ] as const;
 
 export function BrandMark() {
@@ -21,69 +21,74 @@ export function BrandMark() {
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { p, set } = useApp();
+  const { p, set, ready, active } = useApp();
+  const { t, english } = useUI();
 
   const current = (href: string) =>
     path === href || (href === "/quran" && path.startsWith("/surah/"));
 
   return (
     <>
-      <a className="skip-link" href="#main">মূল অংশে যান</a>
+      <a className="skip-link" href="#main">{t("মূল অংশে যান", "Skip to content")}</a>
       <header role="banner">
         <div className="container header-inner">
-          <Link href="/" className="brand" aria-label="নূরপাঠ - হোম">
+          <Link href="/" className="brand" aria-label={t("নূরপাঠ - হোম", "Noorpath – Home")}>
             <BrandMark />
-            নূরপাঠ
+            {t("নূরপাঠ", "Noorpath")}
           </Link>
 
-          <nav className="nav-desktop" aria-label="প্রধান নেভিগেশন">
-            {links.map(([href, label, Icon]) => (
+          <nav className="nav-desktop" aria-label={t("প্রধান নেভিগেশন", "Main navigation")}>
+            {links.map(([href, label, en, Icon]) => (
               <Link key={href} className={current(href) ? "current" : ""} href={href} aria-current={current(href) ? "page" : undefined}>
                 <Icon size={18} />
-                {label}
+                {t(label, en)}
               </Link>
             ))}
           </nav>
 
           <div className="header-actions">
+            <div className="language-switch" role="group" aria-label={t("ইন্টারফেসের ভাষা", "Interface language")}>
+              <button lang="bn" aria-pressed={!english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "bn" }))}>বাংলা</button>
+              <button lang="en" aria-pressed={english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "en" }))}>EN</button>
+            </div>
             <button
               className="icon-btn"
-              aria-label={p.dark ? "লাইট মোড" : "ডার্ক মোড"}
+              aria-label={p.dark ? t("লাইট মোড", "Light mode") : t("ডার্ক মোড", "Dark mode")}
               onClick={() => set((o) => ({ ...o, dark: !o.dark }))}
             >
               {p.dark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-            <Link href="/profile" className="avatar-btn" aria-label="প্রোফাইল">
+            <Link href="/profile" className="avatar-btn" aria-label={t("প্রোফাইল", "Profile")}>
               <UserRound size={20} />
             </Link>
           </div>
         </div>
       </header>
 
-      <nav className="nav-mobile" aria-label="মোবাইল নেভিগেশন">
+      <nav className="nav-mobile" aria-label={t("মোবাইল নেভিগেশন", "Mobile navigation")}>
         <div className="nav-mobile-inner">
-          {links.map(([href, label, Icon]) => (
+          {links.map(([href, label, en, Icon]) => (
             <Link key={href} className={current(href) ? "current" : ""} href={href} aria-current={current(href) ? "page" : undefined}>
               <Icon size={22} />
-              {label}
+              {t(label, en)}
             </Link>
           ))}
           <Link href="/profile" className={path === "/profile" ? "current" : ""} aria-current={path === "/profile" ? "page" : undefined}>
             <UserRound size={22} />
-            প্রোফাইল
+            {t("প্রোফাইল", "Profile")}
           </Link>
         </div>
       </nav>
 
       <main id="main" role="main">{children}</main>
 
-      <footer role="contentinfo">
+      <footer role="contentinfo" className={active ? "with-player" : undefined}>
         <div className="container footer-inner">
-          <div className="footer-brand">নূরপাঠ</div>
-          <nav className="footer-links" aria-label="ফুটার লিংক">
-            <Link href="/about">পরিচিতি ও উৎস</Link>
-            <Link href="/privacy">গোপনীয়তা</Link>
-            <Link href="/terms">শর্তাবলি</Link>
+          <div className="footer-brand">{t("নূরপাঠ", "Noorpath")}</div>
+          <nav className="footer-links" aria-label={t("ফুটার লিংক", "Footer links")}>
+            <Link href="/about">{t("পরিচিতি ও উৎস", "About & sources")}</Link>
+            <Link href="/privacy">{t("গোপনীয়তা", "Privacy")}</Link>
+            <Link href="/terms">{t("শর্তাবলি", "Terms")}</Link>
           </nav>
         </div>
       </footer>

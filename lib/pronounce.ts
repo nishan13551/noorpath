@@ -50,17 +50,17 @@ const OVERRIDES_RAW: Record<string, string> = {
   "ٱللَّهِ": "আল্লাহি",
   "ٱللَّهَ": "আল্লাহা",
   "ٱلرَّحْمَٰنِ": "আর-রাহমানি",
-  "ٱلرَّحِيمِ": "আর-রাহিমি",
+  "ٱلرَّحِيمِ": "আর-রাহীমি",
   "نَسْتَعِينُ": "নাসতাঈনু",
-  "ٱلْمُسْتَقِيمَ": "আল-মুস্তাকিমা",
-  "ٱلضَّآلِّينَ": "আদ-দাল্লিনা",
-  "ٱلْعَٰلَمِينَ": "আল-আলামিনা",
+  "ٱلْمُسْتَقِيمَ": "আল-মুস্তাকীমা",
+  "ٱلضَّآلِّينَ": "আদ-দাল্লীনা",
+  "ٱلْعَٰلَمِينَ": "আল-আলামীনা",
   "ٱلْمَغْضُوبِ": "আল-মাগদুবি",
   "عَلَيْهِمْ": "আলাইহিম",
   "كُفُوًا": "কুফুওয়ান",
   "شَانِئَكَ": "শানিআকা",
   "وَإِيَّاكَ": "ওয়াইয়্যাকা",
-  "ٱلْكَوْثَرَ": "আল-কাউসার",
+  "ٱلْكَوْثَرَ": "আল-কাউসারা",
   "ءَامَنُواْ": "আমানু",
   "وَعَمِلُواْ": "ওয়াআমিলু",
   "لَّهُۥ": "লাহু",
@@ -108,6 +108,8 @@ function normalize(word: string) {
     .replace(/ا\u0653/g, "آ")
     .replace(/\u0670/g, "ا")
     .replace(/\u06E1/g, SUKUN)
+    // In this Uthmani spelling a small mīm after a vowel marks iqlāb of tanwin.
+    .replace(/[\u064E-\u0650]\u06E2/g, (v) => String.fromCharCode(v.charCodeAt(0) - 3))
     .replace(/[\u06D6-\u06ED\u0640]/g, "")
     .replace(/[\u0653-\u0655]/g, "");
 }
@@ -259,8 +261,9 @@ export function bnPronounce(arabic: string): string {
       continue;
     }
     if (letter === "ة") {
-      out += "হ";
-      prevVowel = "";
+      const applied = applyVowel("ত", t);
+      out += applied.v ? applied.text : "হ";
+      prevVowel = applied.v;
       prevLetter = letter;
       continue;
     }
@@ -346,4 +349,37 @@ export function bnPronounce(arabic: string): string {
     .replace(/ুু+/g, "ু")
     .replace(/-{2,}/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+/** A plain stop (sukūn), with the common fathatan and tāʾ marbūṭah exceptions. */
+export function wordReading(arabic: string, latin: string | null, verseEnd: boolean) {
+  const connected = bnPronounce(arabic);
+  if (!verseEnd) return { bengali: connected, latin };
+  const tokens = tokenize(arabic);
+  let last = tokens.at(-1);
+  const previous = tokens.at(-2);
+  if (last && /^[اى]$/.test(last.letter) && previous && has(previous, FATHATAN)) last = previous;
+  if (!last) return { bengali: connected, latin };
+
+  let paused = connected;
+  let latinAtStop = latin;
+  const finalTanwin = tanwin(last);
+  const finalVowel = vowel(last);
+  if (last.letter === "ة") {
+    const ending = `ত${TANWIN_BN[finalTanwin] ?? VOWEL_BN[finalVowel] ?? ""}`;
+    if (connected.endsWith(ending)) paused = `${connected.slice(0, -ending.length)}হ`;
+    latinAtStop = latin?.replace(/t(?:un|in|an|[aiu])$/, "h") ?? null;
+  } else if (finalTanwin && connected.endsWith(TANWIN_BN[finalTanwin])) {
+    const stem = connected.slice(0, -TANWIN_BN[finalTanwin].length);
+    paused = finalTanwin === "an" ? `${stem}া` : stem;
+    if (latin?.endsWith(finalTanwin)) latinAtStop = latin.slice(0, -2) + (finalTanwin === "an" ? "ā" : "");
+  } else if (finalVowel && connected.endsWith(VOWEL_BN[finalVowel])) {
+    paused = connected.slice(0, -1);
+    if (latin?.endsWith(finalVowel)) latinAtStop = latin.slice(0, -1);
+  }
+  return {
+    bengali: paused,
+    latin: latinAtStop,
+    connected: paused !== connected ? connected : undefined,
+  };
 }

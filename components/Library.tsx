@@ -2,15 +2,16 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { BookOpen, Bookmark, Search, Trash2 } from "lucide-react";
-import { bn, chapters, plain, title, words } from "@/lib/content";
+import { chapters, plain, title, words } from "@/lib/content";
 import { SurahCard } from "./Home";
-import { useApp, useChapter } from "./store";
+import { useApp, useChapter, useUI } from "./store";
 import { Loading } from "./Reader";
 
 export function Browser() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "makkah" | "madinah" | "studied">("all");
   const { p, ready } = useApp();
+  const { t, number } = useUI();
 
   const norm = (s: string) =>
     s
@@ -35,10 +36,10 @@ export function Browser() {
   );
 
   return (
-    <div className="container">
+    <div className="container catalog">
       <header className="page-header">
-        <h1>সূরা সংগ্রহ</h1>
-        <p className="subtitle">নাম বা নম্বর দিয়ে সূরা খুঁজুন।</p>
+        <h1>{t("সূরা সংগ্রহ", "Surah index")}</h1>
+        <p className="subtitle">{t("সব ১১৪টি সূরা শুনুন। নাম বা নম্বর দিয়ে খুঁজুন।", "All 114 surahs are available to listen to. Search by name or number.")}</p>
       </header>
 
       <div className="search-box" style={{ marginBottom: "16px" }}>
@@ -46,20 +47,20 @@ export function Browser() {
         <input
           type="search"
           disabled={!ready}
-          aria-label="সূরা খুঁজুন"
-          placeholder="সূরার নাম বা নম্বর লিখুন…"
+          aria-label={t("সূরা খুঁজুন", "Find a surah")}
+          placeholder={t("সূরার নাম বা নম্বর লিখুন…", "Surah name or number…")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           style={{ paddingLeft: "48px" }}
         />
       </div>
 
-      <div className="tabs" role="group" aria-label="সূরা ফিল্টার" style={{ marginBottom: "16px" }}>
+      <div className="tabs" role="group" aria-label={t("সূরা ফিল্টার", "Filter surahs")} style={{ marginBottom: "16px" }}>
         {[
-          ["all", "সকল সূরা"],
-          ["makkah", "মাক্কী"],
-          ["madinah", "মাদানী"],
-          ["studied", "পড়া হয়েছে"],
+          ["all", t("সকল সূরা", "All surahs")],
+          ["makkah", t("মাক্কী", "Meccan")],
+          ["madinah", t("মাদানী", "Medinan")],
+          ["studied", t("পড়া হয়েছে", "Read")],
         ].map(([v, n]) => (
           <button
             key={v}
@@ -71,7 +72,7 @@ export function Browser() {
         ))}
       </div>
 
-      <p style={{ fontSize: "13px", color: "var(--text-subtle)", marginBottom: "12px" }}>{bn(shown.length)}টি সূরা</p>
+      <p className="catalog-count">{t(`${number(shown.length)}টি সূরা`, `${number(shown.length)} surahs`)}</p>
 
       {shown.length > 0 ? (
         <div className="surah-grid" role="list">
@@ -84,8 +85,8 @@ export function Browser() {
       ) : (
         <div className="empty">
           <BookOpen size={48} style={{ color: "var(--text-subtle)", marginBottom: "16px" }} />
-          <h3>কোনো সূরা পাওয়া যায়নি</h3>
-          <p style={{ color: "var(--text-muted)", marginBottom: "16px" }}>অন্য শব্দ দিয়ে চেষ্টা করুন বা ফিল্টার বদলান।</p>
+          <h2>{t("কোনো সূরা পাওয়া যায়নি", "No surahs found")}</h2>
+          <p>{t("অন্য শব্দ দিয়ে চেষ্টা করুন বা ফিল্টার বদলান।", "Try another search or change the filter.")}</p>
         </div>
       )}
     </div>
@@ -103,12 +104,13 @@ function SavedGroup({
 }) {
   const { data, error, mutate } = useChapter(id);
   const { toggle } = useApp();
+  const { t, number, surah } = useUI();
 
   if (!data) return <Loading error={error} retry={() => mutate()} />;
 
   return (
     <section className="saved-group" aria-labelledby={`saved-${id}-title`}>
-      <h2 id={`saved-${id}-title`} className="saved-group-title">{title(id)}</h2>
+      <h2 id={`saved-${id}-title`} className="saved-group-title">{surah(id)}</h2>
       {keys.map((key) => {
         const [, a, n] = key.split(":").map(Number);
         const v = data[a - 1];
@@ -117,17 +119,17 @@ function SavedGroup({
         return (
           <div className="saved-row" key={key}>
             <Link href={`/surah/${id}#a${a}`} className="saved-row-content">
-              <span className="saved-row-ref">{bn(key)}</span>
+              <span className="saved-row-ref">{number(key)}</span>
               <div className="saved-row-arabic arabic" lang="ar" dir="rtl">{w ? w.text_uthmani : v.text_uthmani}</div>
-              <p className="saved-row-translation">{w ? w.translation.text : plain(v.translations[0].text)}</p>
+              <p className="saved-row-translation" lang="bn">{w ? w.translation.text : plain(v.translations[0]?.text ?? "")}</p>
             </Link>
             <div className="saved-row-actions">
               {w && (
                 <Link href={`/learn?word=${key}`} className="btn btn-secondary btn-sm">
-                  অনুশীলন
+                  {t("অনুশীলন", "Practice")}
                 </Link>
               )}
-              <button className="icon-btn" aria-label="সরান" onClick={() => toggle(field, key)}>
+              <button className="icon-btn" aria-label={t("সরান", "Remove")} onClick={() => toggle(field, key)}>
                 <Trash2 size={18} />
               </button>
             </div>
@@ -140,24 +142,25 @@ function SavedGroup({
 
 export function Saved() {
   const { p } = useApp();
+  const { t, number } = useUI();
   const [tab, setTab] = useState<"bookmarks" | "saved" | "learned">("bookmarks");
   const keys = p[tab];
 
   return (
     <div className="container">
       <header className="page-header">
-        <h1>সংরক্ষিত পাঠ</h1>
-        <p className="subtitle">প্রিয় আয়াত ও শেখা শব্দে ফিরে আসুন।</p>
+        <h1>{t("সংরক্ষিত পাঠ", "Saved readings")}</h1>
+        <p className="subtitle">{t("প্রিয় আয়াত ও শেখা শব্দে ফিরে আসুন।", "Return to your bookmarked verses and words.")}</p>
       </header>
 
-      <div className="tabs" role="group" aria-label="সংগ্রহের ধরন" style={{ marginBottom: "20px" }}>
-        {(["bookmarks", "saved", "learned"] as const).map((t, i) => (
+      <div className="tabs" role="group" aria-label={t("সংগ্রহের ধরন", "Collection type")} style={{ marginBottom: "20px" }}>
+        {(["bookmarks", "saved", "learned"] as const).map((field, i) => (
           <button
-            key={t}
-            aria-pressed={t === tab}
-            onClick={() => setTab(t)}
+            key={field}
+            aria-pressed={field === tab}
+            onClick={() => setTab(field)}
           >
-            {["বুকমার্ক", "সংরক্ষিত শব্দ", "শেখা শব্দ"][i]} · {bn(p[t].length)}
+            {[t("বুকমার্ক", "Bookmarks"), t("সংরক্ষিত শব্দ", "Saved words"), t("শেখা শব্দ", "Learned words")][i]} · {number(p[field].length)}
           </button>
         ))}
       </div>
@@ -165,9 +168,9 @@ export function Saved() {
       {!keys.length ? (
         <div className="empty">
           <Bookmark size={48} style={{ color: "var(--text-subtle)", marginBottom: "16px" }} />
-          <h3>এখানে আপনার সংগ্রহ দেখা যাবে</h3>
-          <p style={{ color: "var(--text-muted)", marginBottom: "20px" }}>পড়ার সময় আয়াত বুকমার্ক করুন বা শব্দ সংরক্ষণ করুন।</p>
-          <Link href="/surah/1" className="btn btn-primary">আল-ফাতিহা পড়ুন</Link>
+          <h2>{t("এখানে আপনার সংগ্রহ দেখা যাবে", "Your collection will appear here")}</h2>
+          <p>{t("পড়ার সময় আয়াত বুকমার্ক করুন বা শব্দ সংরক্ষণ করুন।", "Bookmark a verse or save a word while reading.")}</p>
+          <Link href="/surah/1" className="btn btn-primary">{t("আল-ফাতিহা পড়ুন", "Read Al-Fatihah")}</Link>
         </div>
       ) : (
         Array.from(new Set(keys.map((k) => +k.split(":")[0]))).map((id) => (

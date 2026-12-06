@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   other: { google: "notranslate" },
 };
 export const viewport: Viewport = {
-  themeColor: "#f7f5ef",
+  themeColor: "#f6f0e5",
   viewportFit: "cover",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

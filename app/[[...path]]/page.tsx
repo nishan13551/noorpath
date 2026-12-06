@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Leaf } from "lucide-react";
 import Home from "@/components/Home";
 import Reader from "@/components/Reader";
 import { Browser, Saved } from "@/components/Library";
 import Learn from "@/components/Learn";
 import Profile from "@/components/Profile";
+import InfoPage from "@/components/InfoPage";
 import { chapter, live } from "@/lib/provider";
 
 export const dynamic = "force-dynamic";
@@ -31,9 +31,9 @@ export default async function Page({
   if (/^surah\/\d+$/.test(page) && +path[1] >= 1 && +path[1] <= 114)
     return <Reader key={path[1]} id={+path[1]} demo={!live} />;
 
-  const pages: Record<string, { title: string; content: React.ReactNode }> = {
+  const pages: Record<string, { title: [string, string]; content: React.ReactNode; english: React.ReactNode }> = {
     about: {
-      title: "নূরপাঠ পরিচিতি",
+      title: ["নূরপাঠ পরিচিতি", "About Noorpath"],
       content: (
         <div className="prose">
           <h2>কুরআন পড়তে পড়তেই কুরআনিক আরবি শিখুন।</h2>
@@ -50,21 +50,36 @@ export default async function Page({
           )}
           <p>
             {live ? "বাংলা অনুবাদ: তাইসিরুল কুরআন, তাওহীদ পাবলিকেশন (১৬১)। " : ""}
-            {live ? "ইয়াসার আল-দোসসারির তিলাওয়াত: " : "ডেমোর আয়াত তিলাওয়াত: "}
-            <a href="https://everyayah.com/" className="link">EveryAyah</a>।
-            {" "}শব্দের অডিও: <a href="https://quran.com/" className="link">Quran.com</a>।
+            তিলাওয়াত ও শব্দের সময়সূচি: <a href="https://quran.com/" className="link">Quran.com</a> ও <a href="https://quranicaudio.com/" className="link">QuranicAudio</a>।
+            বিকল্প তিলাওয়াত: <a href="https://everyayah.com/" className="link">EveryAyah</a>।
           </p>
+          <p>আয়াত শেষে থামার (ওয়াকফ) উচ্চারণ-সংকেত: <a className="link" href="https://www.abouttajweed.com/tajweed-rules/61-stopping-on-the-ends-of-words/152-stopping-on-the-ends-of-words">About Tajweed</a>। যেমন, ১:২-এ থামলে ‘আল-আলামীন’; না থেমে পড়লে ‘আল-আলামীনা’।</p>
           <p>
             আল-ফাতিহার আয়াত-উচ্চারণ: <a href="https://github.com/Khalidhassan3011/al_quran" className="link">Khalid Hassan / al_quran</a>। শব্দের মূল ও ধরন: <a href="https://corpus.quran.com/" className="link">Quranic Arabic Corpus</a>। শব্দের বাংলা উচ্চারণ-সংকেত আরবি হরফ থেকে নিয়মভিত্তিকভাবে তৈরি (কৃত্রিম বুদ্ধিমত্তা নয়); এটি কেবল সহায়ক, শুদ্ধ উচ্চারণ ও তাজবীদের জন্য তিলাওয়াত শুনুন।
           </p>
           <p>
-            {live ? "লাইভ কনটেন্ট সংযোগ সক্রিয়।" : "স্থানীয় ডেমো: ছয়টি সূরার উৎসনির্ভর নমুনা পাঠ রয়েছে।"} কোনো অনুবাদ, তাফসির বা শব্দমূল কৃত্রিম বুদ্ধিমত্তা দিয়ে তৈরি করা হয়নি।
+            {live ? "লাইভ কনটেন্ট সংযোগ সক্রিয়।" : <>সব ১১৪টি সূরার আরবি পাঠ ও তিলাওয়াত আছে। ছয়টি সূরায় বাংলা অনুবাদ ও শব্দার্থ আছে; অন্য সূরাগুলোর আরবি পাঠ <a className="link" href="https://tanzil.net/">Tanzil Project</a> থেকে নেওয়া।</>}
           </p>
+        </div>
+      ),
+      english: (
+        <div className="prose">
+          <h2>Read and learn Quranic Arabic</h2>
+          <p>Noorpath is an independent learning app. The language switch changes the interface. Quran text remains Arabic and the translations and word meanings remain Bengali.</p>
+          <h2>Sources</h2>
+          {live ? (
+            <p>Quran data provided by <a href="https://quran.foundation/" className="link">Quran Foundation</a>. Bengali translation: Taisirul Quran, Tawheed Publication (161).</p>
+          ) : (
+            <p>All 114 surahs have Arabic text and recitation. Six study surahs use <a href="https://github.com/risan/quran-json" className="link">quran-json 3.1.2</a> with Arabic from Noble Qur’an Encyclopedia and Bengali translation by Muhiuddin Khan via Tanzil. The remaining surahs use the verbatim Uthmani text from the <a className="link" href="https://tanzil.net/">Tanzil Project</a> (<a className="link" href="https://tanzil.net/docs/text_license">text license</a>).</p>
+          )}
+          <p>Recitation and word timing: <a className="link" href="https://quran.com/">Quran.com</a> and <a className="link" href="https://quranicaudio.com/">QuranicAudio</a>. Verse audio fallback: <a className="link" href="https://everyayah.com/">EveryAyah</a>.</p>
+          <p>Demo word meanings, Latin transliteration, and Bengali verse pronunciation for Al-Fatihah: <a className="link" href="https://github.com/Khalidhassan3011/al_quran">Khalid Hassan / al_quran</a>. Morphology: <a className="link" href="https://corpus.quran.com/">Quranic Arabic Corpus</a>.</p>
+          <p>Verse-ending hints follow the usual full stop (<em>waqf</em>) described by <a className="link" href="https://www.abouttajweed.com/tajweed-rules/61-stopping-on-the-ends-of-words/152-stopping-on-the-ends-of-words">About Tajweed</a>. At 1:2, stop on <em>al-ʿālamīn</em>; when reading through, the written ending is <em>al-ʿālamīna</em>. Listen to the verse for the pronunciation and length.</p>
         </div>
       ),
     },
     privacy: {
-      title: "গোপনীয়তা",
+      title: ["গোপনীয়তা", "Privacy"],
       content: (
         <div className="prose">
           <h2>আপনার পাঠের তথ্য</h2>
@@ -73,9 +88,17 @@ export default async function Page({
           <p>সাইন-ইন চালু থাকলে ইমেইল ও অ্যাকাউন্ট Supabase পরিচালনা করে। নিজে অনলাইনে রাখার বোতাম চাপলে অগ্রগতির একটি কপি আপনার অ্যাকাউন্টে রাখা হয়। অডিও শুনলে অডিও সরবরাহকারীর কাছে সংযোগের জন্য আইপি ঠিকানা যায়। কোনো বিজ্ঞাপন বা বিশ্লেষণ ট্র্যাকার নেই।</p>
         </div>
       ),
+      english: (
+        <div className="prose">
+          <h2>Your reading data</h2>
+          <p>Guest bookmarks, learned words, reading position, practice results, and preferences are stored in this browser. Clearing site data deletes them. Other users of a shared device may be able to view this data.</p>
+          <h2>Optional sync</h2>
+          <p>When sign-in is enabled, Supabase manages your email and account. Choosing to back up saves a copy of your progress to your account. Audio providers receive your IP address when you stream their recordings. Noorpath has no advertising or analytics trackers.</p>
+        </div>
+      ),
     },
     terms: {
-      title: "ব্যবহারের শর্তাবলি",
+      title: ["ব্যবহারের শর্তাবলি", "Terms of use"],
       content: (
         <div className="prose">
           <h2>শিক্ষার উদ্দেশ্যে</h2>
@@ -84,21 +107,19 @@ export default async function Page({
           <p>অনুবাদ ও অডিওর অধিকার সংশ্লিষ্ট প্রকাশক ও উৎসের। এখানে শোনার সুযোগ পুনঃপ্রকাশের অনুমতি নয়। শব্দের অর্থ ব্যবহৃত আয়াতের প্রসঙ্গে পড়ুন। <Link href="/about" className="link">উৎস ও স্বীকৃতি দেখুন।</Link></p>
         </div>
       ),
+      english: (
+        <div className="prose">
+          <h2>For learning</h2>
+          <p>Noorpath is a reading and listening aid. It does not provide fatwas, tafsir, or personal religious advice.</p>
+          <h2>Source rights</h2>
+          <p>Translations and recordings belong to their respective publishers and sources. Streaming access does not grant permission to republish them. Read word meanings in the context of the verse. <Link href="/about" className="link">See sources.</Link></p>
+        </div>
+      ),
     },
   };
 
-  if (pages[page])
-    return (
-      <div className="container">
-        <header className="page-header">
-          <span style={{ fontSize: "12px", fontWeight: 500, color: "var(--primary)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "6px", display: "block" }}>
-            <Leaf size={14} style={{ marginRight: "6px" }} /> নূরপাঠ
-          </span>
-          <h1>{pages[page].title}</h1>
-        </header>
-        <article className="card card-padded" style={{ maxWidth: "720px" }}>{pages[page].content}</article>
-      </div>
-    );
+  const info = Object.hasOwn(pages, page) ? pages[page] : undefined;
+  if (info) return <InfoPage title={info.title} bengali={info.content} english={info.english} />;
 
   notFound();
 }

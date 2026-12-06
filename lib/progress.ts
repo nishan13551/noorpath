@@ -7,6 +7,7 @@ export const schema = z.object({
   days: z.array(z.string()).default([]),
   last: z.string().default("1:1"),
   dark: z.boolean().default(false),
+  language: z.enum(["bn", "en"]).default("bn"),
   reciter: z.enum(["7", "1", "8"]).default("7"),
   speed: z.number().default(1),
   repeat: z.boolean().default(false),
