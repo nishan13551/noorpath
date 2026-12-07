@@ -27,6 +27,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const current = (href: string) =>
     path === href || (href === "/quran" && path.startsWith("/surah/"));
   const themeAction = p.dark ? t("লাইট মোড", "Light mode") : t("ডার্ক মোড", "Dark mode");
+  const ThemeIcon = p.dark ? Sun : Moon;
 
   function preferences(mobile = false) {
     return (
@@ -35,8 +36,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <button lang="bn" aria-pressed={!english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "bn" }))}>বাংলা</button>
           <button lang="en" aria-pressed={english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "en" }))}>{mobile ? "English" : "EN"}</button>
         </div>
-        <button className={mobile ? "mobile-theme-action" : "icon-btn"} aria-label={themeAction} onClick={() => set((o) => ({ ...o, dark: !o.dark }))}>
-          {p.dark ? <Sun size={20} /> : <Moon size={20} />}
+        <button className={mobile ? "mobile-theme-action" : "icon-btn"} aria-label={themeAction} disabled={!ready} onClick={() => set((o) => ({ ...o, dark: !o.dark }))}>
+          {mobile ? <span className="mobile-theme-icon"><ThemeIcon aria-hidden="true" /></span> : <ThemeIcon aria-hidden="true" />}
           {mobile && themeAction}
         </button>
       </>
@@ -69,10 +70,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
           <button className="icon-btn mobile-settings-trigger" aria-label={t("সেটিংস", "Settings")} popoverTarget="mobile-settings">
-            <EllipsisVertical size={20} />
+            <EllipsisVertical aria-hidden="true" />
           </button>
           <div id="mobile-settings" className="mobile-settings-panel" popover="auto" role="group" aria-label={t("সেটিংস", "Settings")}>
-            <p className="mobile-settings-title">{t("ভাষা", "Language")}</p>
+            <p className="mobile-settings-title">{t("সেটিংস", "Settings")}</p>
+            <p className="mobile-settings-label">{t("ভাষা", "Language")}</p>
             {preferences(true)}
           </div>
         </div>
