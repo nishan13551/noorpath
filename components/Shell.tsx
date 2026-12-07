@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, List, Layers, Bookmark, UserRound, Sun, Moon } from "lucide-react";
+import { House, BookOpen, List, Layers, Bookmark, UserRound, Sun, Moon, EllipsisVertical } from "lucide-react";
 import { useApp, useUI } from "./store";
 
 const links = [
@@ -26,6 +26,22 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   const current = (href: string) =>
     path === href || (href === "/quran" && path.startsWith("/surah/"));
+  const themeAction = p.dark ? t("লাইট মোড", "Light mode") : t("ডার্ক মোড", "Dark mode");
+
+  function preferences(mobile = false) {
+    return (
+      <>
+        <div className="language-switch" role="group" aria-label={t("ইন্টারফেসের ভাষা", "Interface language")}>
+          <button lang="bn" aria-pressed={!english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "bn" }))}>বাংলা</button>
+          <button lang="en" aria-pressed={english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "en" }))}>{mobile ? "English" : "EN"}</button>
+        </div>
+        <button className={mobile ? "mobile-theme-action" : "icon-btn"} aria-label={themeAction} onClick={() => set((o) => ({ ...o, dark: !o.dark }))}>
+          {p.dark ? <Sun size={20} /> : <Moon size={20} />}
+          {mobile && themeAction}
+        </button>
+      </>
+    );
+  }
 
   return (
     <>
@@ -47,20 +63,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="header-actions">
-            <div className="language-switch" role="group" aria-label={t("ইন্টারফেসের ভাষা", "Interface language")}>
-              <button lang="bn" aria-pressed={!english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "bn" }))}>বাংলা</button>
-              <button lang="en" aria-pressed={english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "en" }))}>EN</button>
-            </div>
-            <button
-              className="icon-btn"
-              aria-label={p.dark ? t("লাইট মোড", "Light mode") : t("ডার্ক মোড", "Dark mode")}
-              onClick={() => set((o) => ({ ...o, dark: !o.dark }))}
-            >
-              {p.dark ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
+            {preferences()}
             <Link href="/profile" className="avatar-btn" aria-label={t("প্রোফাইল", "Profile")}>
               <UserRound size={20} />
             </Link>
+          </div>
+          <button className="icon-btn mobile-settings-trigger" aria-label={t("সেটিংস", "Settings")} popoverTarget="mobile-settings">
+            <EllipsisVertical size={20} />
+          </button>
+          <div id="mobile-settings" className="mobile-settings-panel" popover="auto" role="group" aria-label={t("সেটিংস", "Settings")}>
+            <p className="mobile-settings-title">{t("ভাষা", "Language")}</p>
+            {preferences(true)}
           </div>
         </div>
       </header>

@@ -124,7 +124,14 @@ test('language switch persists and the pause form stays distinct from the connec
   await page.goto('/learn?word=1:2:4');
   await expect(page.locator('.practice-pron strong')).toHaveText('আল-আলামীন');
   await expect(page.locator('.practice-connected bdi')).toHaveText('আল-আলামীনা');
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  const settings = page.getByRole('button', { name: /^(সেটিংস|Settings)$/ });
+  if (await settings.isVisible()) {
+    await settings.click();
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.keyboard.press('Escape');
+  } else {
+    await page.getByRole('button', { name: 'EN', exact: true }).click();
+  }
   await expect(page.getByRole('heading', { name: 'Word practice' })).toBeVisible();
   await expect(page.getByText('At an ayah-end pause')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hear the full verse' })).toBeEnabled();
@@ -138,6 +145,8 @@ test('language switch persists and the pause form stays distinct from the connec
   await expect(page.locator('.surah-card')).toHaveCount(1);
   await page.locator('.surah-card').click();
   await expect(page.getByRole('combobox', { name: 'Reciter' })).toBeVisible();
+  await settings.click();
   await page.getByRole('button', { name: 'বাংলা', exact: true }).click();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('combobox', { name: 'কারি নির্বাচন' })).toBeVisible();
 });

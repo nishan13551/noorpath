@@ -182,6 +182,7 @@ header[role="banner"] { position: sticky; top: 0; z-index: 50; background: var(-
 .nav-desktop a.current { color: var(--primary); box-shadow: inset 0 -2px var(--primary); }
 .nav-desktop a svg { width: 18px; height: 18px; flex-shrink: 0; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
+.mobile-settings-trigger, .mobile-settings-panel { display: none; }
 .language-switch { display: flex; align-items: center; gap: 1px; }
 .language-switch button { min-width: 44px; min-height: 44px; padding: 0 5px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 13px; color: var(--text-muted); }
 .language-switch button[aria-pressed="true"] { border-bottom-color: var(--primary); color: var(--primary); font-weight: 700; }
@@ -512,7 +513,27 @@ html[lang="en"] h1, html[lang="en"] .brand { font-family: Georgia, serif; }
 
 /* Mobile */
 @media (max-width: 860px) {
-  .nav-desktop, .header-actions .avatar-btn { display: none; }
+  .nav-desktop, .header-actions { display: none; }
+  .mobile-settings-trigger { display: inline-flex; }
+  .mobile-settings-panel:popover-open {
+    display: block;
+    position: fixed;
+    inset: 54px max(4vw, env(safe-area-inset-right)) auto auto;
+    margin: 0;
+    width: 184px;
+    max-width: calc(100vw - 24px);
+    padding: 8px;
+    color: var(--text);
+    background: var(--bg-elevated);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .mobile-settings-title { padding-inline: 8px; color: var(--text-muted); font-size: 13px; }
+  .mobile-settings-panel .language-switch { padding-inline: 4px; }
+  .mobile-settings-panel .language-switch button { flex: 1; }
+  .mobile-theme-action { display: flex; align-items: center; gap: 8px; min-height: 44px; width: 100%; margin-top: 6px; padding: 6px 8px; text-align: start; color: var(--text); background: transparent; border: 0; border-top: 1px solid var(--line); }
+  .mobile-theme-action:hover { background: var(--primary-light); }
   .nav-mobile { display: block; }
   main { padding: 20px 0 100px; }
   .header-inner { height: 56px; }

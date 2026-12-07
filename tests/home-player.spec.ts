@@ -69,7 +69,14 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   await expect(page.getByRole('heading', { name: 'কুরআন শুনুন' })).toBeVisible();
   const audio = page.locator('audio[data-audio="recitation"]');
   await expect(audio).not.toHaveAttribute('src', /.+/);
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  const settings = page.getByRole('button', { name: 'সেটিংস' });
+  if (await settings.isVisible()) {
+    await settings.click();
+    await page.getByRole('button', { name: 'English', exact: true }).click();
+    await page.keyboard.press('Escape');
+  } else {
+    await page.getByRole('button', { name: 'EN', exact: true }).click();
+  }
   const region = page.getByRole('region', { name: 'Listen to the Quran' });
   await expect(region.getByRole('button', { name: 'Previous surah' })).toBeDisabled();
   await region.getByRole('button', { name: 'Play surah' }).click();
@@ -122,7 +129,19 @@ test('the primary player fits narrow phones in Bangla and English', async ({ pag
   await expect(play).toBeInViewport();
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
   expect(await fits()).toBe(true);
-  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  const settings = page.getByRole('button', { name: /^(সেটিংস|Settings)$/ });
+  const panel = page.locator('#mobile-settings');
+  await expect(page.getByRole('button', { name: 'বাংলা', exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'ডার্ক মোড' })).toBeHidden();
+  await settings.click();
+  await expect(panel.getByRole('button', { name: 'বাংলা', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await panel.getByRole('button', { name: 'English', exact: true }).click();
+  await panel.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Play surah' })).toBeInViewport();
   await page.getByRole('button', { name: 'Find a surah' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
