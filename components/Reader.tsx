@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Bookmark, Check, Headphones, Play, Volume2, X, List } from "lucide-react";
-import { chapters, plain, verseTokens, words, Verse, Word, featured } from "@/lib/content";
+import { chapters, plain, verseTokens, words, Verse, Word, featured, surahStream } from "@/lib/content";
 import pronunciation from "@/data/pronunciation.json";
 import morphology from "@/data/morphology.json";
 import { useApp, useChapter, useUI } from "./store";
@@ -216,10 +216,17 @@ function WordDetailSheet({
 }
 
 export default function Reader({ id, demo }: { id: number; demo: boolean }) {
-  const { p, ready, study, toggle, play, active, word } = useApp();
+  const { p, ready, study, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
   const { t, number, surah } = useUI();
   const hasStudy = !demo || featured.includes(id);
   const { data, error, mutate, isLoading } = useChapter(ready ? id : null, p.reciter, true);
+  const milliseconds = time * 1000;
+  const wholeSurahVerse = surahTrack?.id === id && playing ? data?.find(({ audio }) =>
+    audio.url === surahStream(id, surahTrack.reciter) && audio.timing &&
+    audio.timing.start <= milliseconds && milliseconds < audio.timing.end
+  ) : undefined;
+  const active = wholeSurahVerse?.verse_key ?? verseActive;
+  const word = wholeSurahVerse?.audio.timing?.words.find(([, start, end]) => start <= milliseconds && milliseconds < end)?.[0] ?? verseWord;
   const canPlay = ready && !isLoading && !error;
   const [mode, setMode] = useState(true);
   const [pron, setPron] = useState(false);

@@ -20,6 +20,14 @@ export const names: Record<number, string> = {
 };
 export { chapters };
 export const title = (id: number) => names[id] || chapters[id - 1]?.bn;
+export function matchesSurah(chapter: (typeof chapters)[number], query: string) {
+  const normalize = (text: string) => text.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f\u064b-\u065f\s-]/g, "")
+    .replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
+  const search = normalize(query);
+  return [title(chapter.id), chapter.ar, chapter.en, chapter.bn, String(chapter.id)]
+    .some((name) => normalize(name).includes(search));
+}
 export const audioSchema = z.object({
   url: z.string(),
   segments: z.array(z.array(z.number())).optional(),
@@ -72,4 +80,15 @@ export const reciters: Record<ReciterId, { name: string; en: string; folder: str
 };
 export function stream(path: string) {
   return new URL(path, "https://audio.qurancdn.com/").href;
+}
+
+// Matches the 114 chapter URLs for each reciter in Quran.com's audio catalog.
+export function surahStream(id: number, reciter: ReciterId) {
+  const base = "https://download.quranicaudio.com";
+  const files: Record<ReciterId, string> = {
+    "7": `qdc/mishari_al_afasy/murattal/${id}`,
+    "8": `quran/yasser_ad-dussary//${String(id).padStart(3, "0")}`,
+    "1": `qdc/abdul_baset/mujawwad/${id}`,
+  };
+  return `${base}/${files[reciter]}.mp3`;
 }

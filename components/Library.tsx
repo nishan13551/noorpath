@@ -2,7 +2,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { BookOpen, Bookmark, Search, Trash2 } from "lucide-react";
-import { chapters, plain, title, words } from "@/lib/content";
+import { chapters, matchesSurah, plain, words } from "@/lib/content";
 import { SurahCard } from "./Home";
 import { useApp, useChapter, useUI } from "./store";
 import { Loading } from "./Reader";
@@ -13,20 +13,11 @@ export function Browser() {
   const { p, ready } = useApp();
   const { t, number } = useUI();
 
-  const norm = (s: string) =>
-    s
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f\u064b-\u065f\s-]/g, "")
-      .replace(/[০-৯]/g, (c) => String("০১২৩৪৫৬৭৮৯".indexOf(c)));
-
   const shown = useMemo(
     () =>
       chapters.filter(
         (c) =>
-          [title(c.id), c.ar, c.en, c.bn, String(c.id)].some((x) =>
-            norm(x).includes(norm(q))
-          ) &&
+          matchesSurah(c, q) &&
           (filter === "all" ||
             (filter === "studied"
               ? p.studied.some((k) => k.startsWith(`${c.id}:`))

@@ -10,6 +10,7 @@ export const schema = z.object({
   language: z.enum(["bn", "en"]).default("bn"),
   reciter: z.enum(["7", "1", "8"]).default("7"),
   speed: z.number().default(1),
+  volume: z.number().min(0).max(1).catch(1).default(1),
   repeat: z.boolean().default(false),
   attempts: z.number().default(0),
   correct: z.number().default(0),

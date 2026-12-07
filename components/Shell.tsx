@@ -21,7 +21,7 @@ export function BrandMark() {
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { p, set, ready, active } = useApp();
+  const { p, set, ready, active, surahTrack } = useApp();
   const { t, english } = useUI();
 
   const current = (href: string) =>
@@ -82,7 +82,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
       <main id="main" role="main">{children}</main>
 
-      <footer role="contentinfo" className={active ? "with-player" : undefined}>
+      <footer role="contentinfo" className={active || (surahTrack && path !== "/") ? "with-player" : undefined}>
         <div className="container footer-inner">
           <div className="footer-brand">{t("নূরপাঠ", "Noorpath")}</div>
           <nav className="footer-links" aria-label={t("ফুটার লিংক", "Footer links")}>

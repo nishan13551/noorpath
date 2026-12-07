@@ -1,6 +1,6 @@
 import { expect,test } from '@playwright/test';
 test('guest can discover a chapter, learn a word, bookmark and return',async({page})=>{
- await page.goto('/');await page.getByRole('link',{name:'শুরু করুন',exact:true}).click();
+ await page.goto('/');await page.getByRole('link',{name:'সূরা পড়ুন',exact:true}).click();
  await expect(page.locator('.ayah')).toHaveCount(7);
  await page.getByRole('button',{name:'বাংলা উচ্চারণ'}).click();
  await expect(page.locator('#a1')).toContainText('বিছমিল্লাহির');

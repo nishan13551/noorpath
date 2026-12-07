@@ -15,7 +15,7 @@ Open **http://localhost:3000**. No environment file is necessary for guest mode.
 
 ## Product
 
-- `/`: illustrated dashboard, return to last studied ayah, daily verse, progress and recommended surahs.
+- `/`: full-surah player with search, reciter switching, volume, seeking, and previous/next surah controls. Daily verses, reading progress, and vocabulary practice remain below the player.
 - `/quran`: Arabic, Bengali, transliterated and numeric search; revelation-place and studied filters.
 - `/surah/1`: seven ayahs, RTL word controls, Bengali ayah pronunciation, contextual meanings, sourced morphology, concordance links, and vocabulary takeaways. Native modal dialogs support Escape and restore focus.
 - `/learn`: five-word daily practice, reversible flashcards, meaning matching and in-ayah word recognition. A saved word can start a targeted session.

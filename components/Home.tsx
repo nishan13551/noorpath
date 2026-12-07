@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { ArrowRight, BookOpen, Bookmark, Play } from "lucide-react";
+import { ArrowRight, Bookmark, Play } from "lucide-react";
 import { chapters, featured, plain, Verse } from "@/lib/content";
 import { useApp, useChapter, useUI } from "./store";
+import HomePlayer from "./HomePlayer";
 
 export function SurahCard({ id }: { id: number }) {
   const c = chapters[id - 1];
@@ -47,15 +48,9 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
 
   return (
     <div className="container home-page">
-      <section className="home-intro">
-        <div>
-          <h1>{t("কুরআন পড়ুন,", "Read the Quran,")}<br />{t("শব্দে শব্দে বুঝুন", "word by word")}</h1>
-          <p>{t("বাংলা অর্থের সঙ্গে আয়াত পড়ুন, তিলাওয়াত শুনুন আর কুরআনের আরবি শব্দ অনুশীলন করুন।", "Read with Bengali meanings, listen to recitation, and practice Quranic Arabic.")}</p>
-          <div className="home-actions">
-            <Link href="/surah/1" className="btn btn-primary"><BookOpen size={18} /> {t("শুরু করুন", "Start reading")}</Link>
-            <Link href="/quran" className="btn btn-secondary">{t("সূরা সংগ্রহ", "Browse surahs")} <ArrowRight size={16} /></Link>
-          </div>
-        </div>
+      <HomePlayer />
+
+      <section className="home-study" aria-label={t("পাঠ ও অনুশীলন", "Reading and practice")}>
         {v && (
           <figure className="daily-excerpt">
             <figcaption>
@@ -76,9 +71,7 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
             </Link>
           </figure>
         )}
-      </section>
-
-      <section className="home-continue" aria-label={t("পাঠ ও অনুশীলন", "Reading and practice")}>
+        <div className="home-continue">
         <div>
           <h2>{t("শেষ পাঠ", "Last read")}</h2>
           <p>{surah(id)} · {t("আয়াত", "Verse")} {number(num)} · {number(progressPct)}% {t("পড়া হয়েছে", "read")}</p>
@@ -88,6 +81,7 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
           <h2>{t("শব্দ অনুশীলন", "Word practice")}</h2>
           <p>{t(`${number(p.learned.length)}টি শব্দ শিখেছেন।`, `Words learned: ${number(p.learned.length)}`)}</p>
           <Link href="/learn" className="view-all">{t("অনুশীলনে যান", "Start practicing")} <ArrowRight size={15} /></Link>
+        </div>
         </div>
       </section>
 

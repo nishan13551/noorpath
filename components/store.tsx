@@ -13,9 +13,10 @@ import {
 import useSWR from "swr";
 import { createClient } from "@supabase/supabase-js";
 import { initial, Progress, schema, add, dayKey, ReciterId } from "@/lib/progress";
-import { Verse, stream, reciters } from "@/lib/content";
+import { Verse, stream, reciters, chapters, surahStream } from "@/lib/content";
 import { interfaceLanguage } from "@/lib/ui";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
 export const db =
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -43,6 +44,13 @@ type Store = {
   study: (key: string) => void;
   toggle: (field: "saved" | "bookmarks" | "learned", key: string) => void;
   play: (list: Verse[], at: number, continuous?: boolean, reciter?: ReciterId) => void;
+  surahTrack: { id: number; reciter: ReciterId } | null;
+  playSurah: (id: number, reciter: ReciterId, autoplay?: boolean) => void;
+  playing: boolean;
+  time: number;
+  duration: number;
+  togglePlayback: () => void;
+  seek: (seconds: number) => void;
   wordAudio: (url: string) => void;
   active: string;
   word: number;
@@ -71,6 +79,8 @@ export function Provider({ children }: { children: ReactNode }) {
     continuous = useRef(false);
   const activeTrack = useRef<Verse | null>(null);
   const initialSeek = useRef<number | null>(null);
+  const [surahTrack, setSurahTrack] = useState<Store["surahTrack"]>(null);
+  const pathname = usePathname();
   const [mediaReciter, setMediaReciter] = useState<ReciterId>("7");
   const { t, number, surah } = interfaceLanguage(p.language);
   const localKey = user ? `noor:${user}` : "noor:guest";
@@ -113,6 +123,15 @@ export function Provider({ children }: { children: ReactNode }) {
     if (audio.current) audio.current.playbackRate = p.speed;
     if (clip.current) clip.current.playbackRate = p.speed;
   }, [p.speed]);
+  useEffect(() => {
+    for (const el of [audio.current, clip.current]) {
+      if (!el) continue;
+      el.volume = p.volume;
+      if (el !== audio.current || !el.seeking && initialSeek.current === null) {
+        el.muted = p.volume === 0;
+      }
+    }
+  }, [p.volume]);
   const study = (key: string) =>
     set((old) => ({
       ...old,
@@ -132,6 +151,7 @@ export function Provider({ children }: { children: ReactNode }) {
     clip.current?.pause();
     const el = audio.current;
     if (!el) return;
+    if (el.error) el.load();
     const timing = activeTrack.current?.audio.timing;
     if (el.ended || (timing && el.currentTime * 1000 >= timing.end)) {
       el.currentTime = timing ? timing.start / 1000 : 0;
@@ -140,10 +160,45 @@ export function Provider({ children }: { children: ReactNode }) {
       if (error.name !== "AbortError") notify(t("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", "Could not play the audio. Check your connection."));
     });
   }
+  function togglePlayback() {
+    if (audio.current?.paused === false) audio.current.pause();
+    else resumeRecitation();
+  }
+  function seek(seconds: number) {
+    if (!audio.current || !duration || audio.current.readyState === 0) return;
+    const target = Math.max(0, Math.min(seconds, duration));
+    audio.current.currentTime = windowStart + target;
+    setTime(target);
+  }
+  function playSurah(id: number, reciter: ReciterId, autoplay = true) {
+    const el = audio.current;
+    if (!el || !chapters[id - 1]) return;
+    activeTrack.current = null;
+    initialSeek.current = null;
+    setList([]);
+    setSurahTrack({ id, reciter });
+    setWindowStart(0);
+    setTime(0);
+    setWord(0);
+    const url = surahStream(id, reciter);
+    el.pause();
+    setPlaying(false);
+    el.muted = p.volume === 0;
+    if (el.src !== url) {
+      setDuration(0);
+      el.src = url;
+    } else {
+      el.currentTime = 0;
+      setDuration(Number.isFinite(el.duration) ? el.duration : 0);
+    }
+    el.playbackRate = p.speed;
+    if (autoplay) resumeRecitation();
+  }
   function play(items: Verse[], index: number, full = false, reciter = mediaReciter, startMode: "manual" | "advance" | "repeat" = "manual") {
     const el = audio.current,
       v = items[index];
     if (!el || !v) return;
+    setSurahTrack(null);
     activeTrack.current = v;
     continuous.current = full;
     setMediaReciter(reciter);
@@ -160,7 +215,7 @@ export function Provider({ children }: { children: ReactNode }) {
     const newSource = el.src !== url;
     // WebKit can stall if a cold media element is asked to seek before play starts.
     initialSeek.current = !keepPosition && start > 0 && (newSource || el.readyState === 0) ? start : null;
-    el.muted = initialSeek.current !== null;
+    el.muted = initialSeek.current !== null || p.volume === 0;
     if (newSource) el.src = url;
     if (!keepPosition && initialSeek.current === null) el.currentTime = start;
     el.playbackRate = p.speed;
@@ -183,6 +238,8 @@ export function Provider({ children }: { children: ReactNode }) {
   const current = list[at];
   const active = current?.verse_key || "";
   const timing = current?.audio.timing;
+  const playerSurah = surahTrack?.id ?? Number(active.split(":")[0]);
+  const playerReciter = surahTrack?.reciter ?? mediaReciter;
 
   function finishVerse(el: HTMLAudioElement) {
     if (!current || activeTrack.current !== current) return;
@@ -196,6 +253,10 @@ export function Provider({ children }: { children: ReactNode }) {
   }
 
   function syncPlayback(el: HTMLAudioElement, updateSlider = false) {
+    if (surahTrack) {
+      if (updateSlider) setTime(el.currentTime);
+      return;
+    }
     if (!current || activeTrack.current !== current) return;
     const milliseconds = el.currentTime * 1000;
     if (updateSlider) setTime(Math.max(0, Math.min(duration, el.currentTime - windowStart)));
@@ -218,7 +279,7 @@ export function Provider({ children }: { children: ReactNode }) {
     if (audio.current) syncPlayback(audio.current);
   });
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || surahTrack) return;
     let frame = 0;
     const tick = () => {
       trackFrame();
@@ -226,7 +287,7 @@ export function Provider({ children }: { children: ReactNode }) {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, surahTrack]);
 
   return (
     <C.Provider
@@ -237,6 +298,13 @@ export function Provider({ children }: { children: ReactNode }) {
         study,
         toggle,
         play,
+        surahTrack,
+        playSurah,
+        playing,
+        time,
+        duration,
+        togglePlayback,
+        seek,
         wordAudio,
         active,
         word: playing ? word : 0,
@@ -251,14 +319,15 @@ export function Provider({ children }: { children: ReactNode }) {
       <audio
         ref={audio}
         data-audio="recitation"
-        preload="none"
+        preload={surahTrack ? "metadata" : "none"}
+        onPlay={() => setPlaying(true)}
         onPlaying={(event) => {
           const el = event.currentTarget;
           const start = initialSeek.current;
           if (start !== null) {
             initialSeek.current = null;
             if (Math.abs(el.currentTime - start) > 0.02) el.currentTime = start;
-            else el.muted = false;
+            else el.muted = p.volume === 0;
           }
           setPlaying(true);
         }}
@@ -266,47 +335,52 @@ export function Provider({ children }: { children: ReactNode }) {
         onWaiting={() => setWord(0)}
         onTimeUpdate={(e) => syncPlayback(e.currentTarget, true)}
         onSeeked={(event) => {
-          if (initialSeek.current === null) event.currentTarget.muted = false;
+          if (initialSeek.current === null) event.currentTarget.muted = p.volume === 0;
           syncPlayback(event.currentTarget, true);
         }}
-        onLoadedMetadata={(e) => {
-          if (!activeTrack.current?.audio.timing) setDuration(e.currentTarget.duration);
+        onDurationChange={(e) => {
+          if (!activeTrack.current?.audio.timing && Number.isFinite(e.currentTarget.duration)) setDuration(e.currentTarget.duration);
         }}
         onError={() => {
           setPlaying(false);
           notify(t("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", "Could not play the audio. Check your connection."));
         }}
-        onEnded={(event) => finishVerse(event.currentTarget)}
+        onEnded={(event) => {
+          if (surahTrack) {
+            setPlaying(false);
+            setTime(event.currentTarget.currentTime);
+          } else finishVerse(event.currentTarget);
+        }}
       />
-      {current && (
+      {(current || (surahTrack && pathname !== "/")) && (
         <aside className="player" aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}>
           <div className="player-info">
             <strong className="player-title">
-              <Link href={`/surah/${active.replace(":", "#a")}`}>{surah(+active.split(":")[0])} · {number(active)}</Link>
+              <Link href={`/surah/${surahTrack?.id ?? active.replace(":", "#a")}`}>{surah(playerSurah)}{active && ` · ${number(active)}`}</Link>
             </strong>
-            <small className="player-reciter">{t(reciters[mediaReciter].name, reciters[mediaReciter].en)}</small>
+            <small className="player-reciter">{t(reciters[playerReciter].name, reciters[playerReciter].en)}</small>
           </div>
           <div className="player-controls">
             <button
               className="player-btn"
-              disabled={!at}
-              aria-label={t("আগের আয়াত", "Previous verse")}
-              onClick={() => play(list, at - 1, continuous.current)}
+              disabled={surahTrack ? playerSurah <= 1 : !at}
+              aria-label={surahTrack ? t("আগের সূরা", "Previous surah") : t("আগের আয়াত", "Previous verse")}
+              onClick={() => surahTrack ? playSurah(playerSurah - 1, playerReciter, playing) : play(list, at - 1, continuous.current)}
             >
               <SkipBack size={20} />
             </button>
             <button
               className="player-btn primary"
               aria-label={playing ? t("বিরতি", "Pause") : t("শুনুন", "Play")}
-              onClick={() => audio.current?.paused === false ? audio.current.pause() : resumeRecitation()}
+              onClick={togglePlayback}
             >
               {playing ? <Pause size={20} /> : <Play size={20} />}
             </button>
             <button
               className="player-btn"
-              disabled={at === list.length - 1}
-              aria-label={t("পরের আয়াত", "Next verse")}
-              onClick={() => play(list, at + 1, continuous.current)}
+              disabled={surahTrack ? playerSurah >= chapters.length : at === list.length - 1}
+              aria-label={surahTrack ? t("পরের সূরা", "Next surah") : t("পরের আয়াত", "Next verse")}
+              onClick={() => surahTrack ? playSurah(playerSurah + 1, playerReciter, playing) : play(list, at + 1, continuous.current)}
             >
               <SkipForward size={20} />
             </button>
@@ -318,13 +392,8 @@ export function Provider({ children }: { children: ReactNode }) {
               max={duration || 1}
               step=".01"
               value={time}
-              onChange={(e) => {
-                if (audio.current && duration) {
-                  const seconds = +e.target.value;
-                  audio.current.currentTime = windowStart + seconds;
-                  setTime(seconds);
-                }
-              }}
+              disabled={!duration}
+              onChange={(e) => seek(+e.target.value)}
             />
             <select
               className="player-speed"
@@ -338,20 +407,21 @@ export function Provider({ children }: { children: ReactNode }) {
                 </option>
               ))}
             </select>
-            <button
+            {!surahTrack && <button
               className="player-btn player-repeat"
               aria-label={t("আয়াত পুনরাবৃত্তি", "Repeat verse")}
               aria-pressed={p.repeat}
               onClick={() => set((o) => ({ ...o, repeat: !o.repeat }))}
             >
               <Repeat size={20} />
-            </button>
+            </button>}
             <button
               className="player-btn"
               aria-label={t("প্লেয়ার বন্ধ করুন", "Close player")}
               onClick={() => {
                 audio.current?.pause();
                 activeTrack.current = null;
+                setSurahTrack(null);
                 setList([]);
               }}
             >
