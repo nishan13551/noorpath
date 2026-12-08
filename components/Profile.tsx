@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Flame, BookOpenCheck, Layers } from "lucide-react";
+import Link from "next/link";
+import { Bookmark, Flame, BookOpenCheck, Layers } from "lucide-react";
 import { db, useApp, useUI } from "./store";
 import { schema } from "@/lib/progress";
 import ReciterSelect from "./ReciterSelect";
@@ -54,6 +55,7 @@ export default function Profile() {
             <div className="stat"><span className="stat-value">{number(s)}</span><span className="stat-label">{t("ধারাবাহিকতা (দিন)", "Streak (days)")}</span></div>
           </div>
           <p className="caption">{t(`কুইজ: ${number(p.attempts)}টি উত্তরের মধ্যে ${number(p.correct)}টি সঠিক।`, `Quizzes: ${number(p.correct)} of ${number(p.attempts)} answers correct.`)}</p>
+          <Link href="/saved" className="view-all"><Bookmark size={16} /> {t("সংরক্ষিত আয়াত ও শব্দ", "Saved verses and words")}</Link>
         </section>
 
         <section className="card card-padded">

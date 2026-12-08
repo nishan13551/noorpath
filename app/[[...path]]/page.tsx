@@ -6,7 +6,11 @@ import { Browser, Saved } from "@/components/Library";
 import Learn from "@/components/Learn";
 import Profile from "@/components/Profile";
 import InfoPage from "@/components/InfoPage";
+import MeaningReader from "@/components/MeaningReader";
+import { chapters } from "@/lib/content";
+import { bengaliMeaning } from "@/lib/bengali-translation";
 import { chapter, live } from "@/lib/provider";
+import { tanzilText } from "@/lib/tanzil";
 
 export const dynamic = "force-dynamic";
 
@@ -22,6 +26,15 @@ export default async function Page({
 
   if (!page) return <Home demo={!live} seed={await chapter(1, "7").catch(() => [])} />;
   if (page === "quran") return <Browser />;
+  if (page === "meaning") return <Browser meaning />;
+  if (/^meaning\/[1-9]\d*(?:\/[1-9]\d*)?$/.test(page)) {
+    const id = Number(path[1]);
+    const ayah = Number(path[2] ?? 1);
+    const surah = chapters[id - 1];
+    if (!surah || ayah > surah.count) notFound();
+    const [arabic, passage] = await Promise.all([tanzilText(id), bengaliMeaning(id, ayah)]);
+    return <MeaningReader id={id} ayah={ayah} arabic={arabic[ayah - 1].text_uthmani} passage={passage} />;
+  }
   if (page === "learn") {
     const target = (await searchParams).word;
     return <Learn key={target} target={target} />;
@@ -39,6 +52,7 @@ export default async function Page({
           <h2>কুরআন পড়তে পড়তেই কুরআনিক আরবি শিখুন।</h2>
           <p>নূরপাঠ বাংলা ভাষাভাষী পাঠকদের জন্য স্বাধীন একটি শিক্ষামূলক উদ্যোগ। শব্দের আক্ষরিক অর্থ ও আয়াতের সাবলীল অনুবাদ আলাদা করে দেখানো হয়।</p>
           <h2>উৎস ও স্বীকৃতি</h2>
+          <p><Link href="/meaning" className="link">বাংলা অর্থ</Link> বিভাগে সব ১১৪টি সূরার আয়াতভিত্তিক অনুবাদ ও প্রকাশিত টীকা রয়েছে। অনুবাদক: ড. আবু বকর মুহাম্মাদ যাকারিয়া। প্রকাশক ও উৎস: <a className="link" href="https://quranenc.com/en/browse/bengali_zakaria">Encyclopedia of the Noble Quran (QuranEnc.com)</a>, সংস্করণ ১.১.১।</p>
           {live ? (
             <p>
               Quran data provided by <a href="https://quran.foundation/" className="link">Quran Foundation</a>। উসমানি আরবি পাঠ, বাংলা শব্দার্থ, সূরার তথ্য, লাতিন উচ্চারণ ও অডিও তাঁদের কনটেন্ট এপিআই থেকে নেওয়া।
@@ -67,6 +81,7 @@ export default async function Page({
           <h2>Read and learn Quranic Arabic</h2>
           <p>Noorpath is an independent learning app. The language switch changes the interface. Quran text remains Arabic and the translations and word meanings remain Bengali.</p>
           <h2>Sources</h2>
+          <p><Link href="/meaning" className="link">Quran meanings in Bangla</Link> uses the published Bengali translation and notes by Dr. Abu Bakr Muhammad Zakaria for all 114 surahs. Publisher and source: <a className="link" href="https://quranenc.com/en/browse/bengali_zakaria">Encyclopedia of the Noble Quran (QuranEnc.com)</a>, version 1.1.1.</p>
           {live ? (
             <p>Quran data provided by <a href="https://quran.foundation/" className="link">Quran Foundation</a>. Bengali translation: Taisirul Quran, Tawheed Publication (161).</p>
           ) : (

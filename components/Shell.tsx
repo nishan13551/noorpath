@@ -1,14 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, List, Layers, Bookmark, UserRound, Sun, Moon, EllipsisVertical } from "lucide-react";
+import { House, BookOpen, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical } from "lucide-react";
 import { useApp, useUI } from "./store";
 
 const links = [
   ["/", "হোম", "Home", House],
   ["/quran", "সূরা", "Surahs", List],
   ["/learn", "শিখুন", "Learn", Layers],
-  ["/saved", "সংরক্ষিত", "Saved", Bookmark],
+  ["/meaning", "বাংলা অর্থ", "Meanings", Languages],
 ] as const;
 
 export function BrandMark() {
@@ -25,7 +25,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const { t, english } = useUI();
 
   const current = (href: string) =>
-    path === href || (href === "/quran" && path.startsWith("/surah/"));
+    path === href ||
+    (href === "/quran" && path.startsWith("/surah/")) ||
+    (href === "/meaning" && path.startsWith("/meaning/"));
   const themeAction = p.dark ? t("লাইট মোড", "Light mode") : t("ডার্ক মোড", "Dark mode");
   const ThemeIcon = p.dark ? Sun : Moon;
 

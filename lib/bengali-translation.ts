@@ -1,0 +1,21 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+type Edition = {
+  metadata: { translator: string; version: string; publisher: string; source: string };
+  verses: [translation: string, notes: string][][];
+};
+
+let edition: Promise<Edition> | undefined;
+
+export async function bengaliMeaning(chapter: number, verse: number) {
+  edition ??= readFile(path.join(process.cwd(), "data", "translations", "bengali-zakaria.json"), "utf8")
+    .then((text): Edition => JSON.parse(text))
+    .catch((error) => {
+      edition = undefined;
+      throw error;
+    });
+  const { metadata, verses } = await edition;
+  const [translation, notes] = verses[chapter - 1][verse - 1];
+  return { metadata, translation, notes };
+}

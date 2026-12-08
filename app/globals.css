@@ -234,6 +234,31 @@ footer.with-player { padding-bottom: 100px; }
 .surah-number { width: 33px; color: var(--accent); font: 15px Georgia, "Hind Siliguri", serif; flex-shrink: 0; }
 .catalog { max-width: 930px; width: 92%; }
 .catalog-count { font-size: 14px; color: var(--text-muted); margin-bottom: 4px; }
+
+/* Bengali meaning reader */
+.meaning-index-intro { padding: clamp(18px, 4vw, 36px); background: var(--bg-elevated); border-block: 3px double var(--line-strong); }
+.meaning-index-intro .btn { margin-top: 16px; }
+.meaning-reader { max-width: 700px; }
+.meaning-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 20px; margin: 12px 0 18px; }
+.meaning-kicker { color: var(--accent); font-size: 14px; font-weight: 600; }
+.meaning-jump label { display: block; color: var(--text-muted); font-size: 13px; }
+.meaning-jump > div { display: flex; align-items: center; gap: 6px; }
+.meaning-jump select { width: auto; min-width: 76px; }
+.meaning-jump .btn { padding-inline: 12px; }
+.meaning-page { padding: clamp(14px, 4vw, 32px); background: var(--bg-elevated); border: 1px solid var(--line); border-top: 3px solid var(--primary); border-radius: var(--radius-lg); }
+.meaning-folio { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--text-muted); font-size: 13px; }
+.meaning-folio h2 { color: var(--primary); font-size: 15px; font-weight: 700; }
+.meaning-arabic { padding-block: clamp(16px, 4vw, 30px); text-align: center; font-size: clamp(27px, 6vw, 38px); line-height: 1.95; }
+.meaning-translation { border-top: 1px solid var(--line); padding-top: 15px; }
+.meaning-translation p { margin-top: 6px; font-size: clamp(20px, 3.6vw, 24px); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.meaning-notes { margin-top: 18px; border-top: 1px solid var(--line); }
+.meaning-notes summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; color: var(--primary); font-size: 14px; cursor: pointer; list-style: none; }
+.meaning-notes summary::-webkit-details-marker { display: none; }
+.meaning-notes[open] summary svg { rotate: 180deg; }
+.meaning-notes p { padding: 8px 0 4px; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.meaning-steps { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meaning-steps .btn { padding-inline: clamp(10px, 3vw, 18px); }
+.meaning-credits { margin-top: 10px; color: var(--text-muted); font-size: 13px; }
 .surah-info { min-width: 0; flex: 1; }
 .surah-name-ar { font-family: "Amiri Quran", serif; font-size: 20px; color: var(--primary); opacity: .9; margin-top: 2px; }
 .surah-name-bn { font-weight: 600; font-size: 15px; color: var(--text); }

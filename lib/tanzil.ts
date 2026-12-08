@@ -4,7 +4,7 @@ import { chapters, verseTokens, Verse } from "./content";
 
 let textByChapter: Promise<string[][]> | undefined;
 
-export async function tanzilChapter(id: number, audioUrl: (verse: number) => string): Promise<Verse[]> {
+export async function tanzilText(id: number) {
   textByChapter ??= readFile(path.join(process.cwd(), "data", "tanzil-uthmani.txt"), "utf8").then((text) => {
     const verses = chapters.map((): string[] => []);
     for (const line of text.split(/\r?\n/)) {
@@ -23,22 +23,27 @@ export async function tanzilChapter(id: number, audioUrl: (verse: number) => str
     const firstAyah = index === 0 && id !== 1 && id !== 9
       ? /^(ب[ِّ]+سْمِ \S+ \S+ ٱلرَّحِيمِ) (.+)$/u.exec(line)
       : null;
-    const arabic = firstAyah?.[2] ?? line;
     return {
       verse_key: `${id}:${index + 1}`,
       verse_number: index + 1,
       preface: firstAyah?.[1],
-      text_uthmani: arabic,
-      words: verseTokens(arabic).filter(({ position }) => position !== 0).map(({ text, position }) => ({
-        position,
-        char_type_name: "word",
-        text_uthmani: text,
-        audio_url: null,
-        translation: { text: "" },
-        transliteration: { text: null },
-      })),
-      translations: [],
-      audio: { url: audioUrl(index + 1) },
+      text_uthmani: firstAyah?.[2] ?? line,
     };
   });
+}
+
+export async function tanzilChapter(id: number, audioUrl: (verse: number) => string): Promise<Verse[]> {
+  return (await tanzilText(id)).map((verse) => ({
+    ...verse,
+    words: verseTokens(verse.text_uthmani).filter(({ position }) => position !== 0).map(({ text, position }) => ({
+      position,
+      char_type_name: "word",
+      text_uthmani: text,
+      audio_url: null,
+      translation: { text: "" },
+      transliteration: { text: null },
+    })),
+    translations: [],
+    audio: { url: audioUrl(verse.verse_number) },
+  }));
 }

@@ -1,6 +1,6 @@
 # নূরপাঠ · Noorpath
 
-A Bengali-first Quran reader and vocabulary practice app. Read Arabic and listen to all 114 surahs without credentials. Six surahs also include Bengali translations, word meanings, and practice.
+A Bengali-first Quran reader and vocabulary practice app. Read Arabic, study a published Bengali translation, and listen to all 114 surahs without credentials. Six surahs also include word meanings and vocabulary practice.
 
 ## Run locally
 
@@ -19,7 +19,8 @@ Open **http://localhost:3000**. No environment file is necessary for guest mode.
 - `/quran`: Arabic, Bengali, transliterated and numeric search; revelation-place and studied filters.
 - `/surah/1`: seven ayahs, RTL word controls, Bengali ayah pronunciation, contextual meanings, sourced morphology, concordance links, and vocabulary takeaways. Native modal dialogs support Escape and restore focus.
 - `/learn`: five-word daily practice, reversible flashcards, meaning matching and in-ayah word recognition. A saved word can start a targeted session.
-- `/saved`: bookmarks, saved words and learned words. Guest progress survives refresh.
+- `/meaning`: searchable index of all 114 surahs, with a focused Arabic-and-Bengali ayah reader, direct ayah links, and the translator’s notes.
+- `/saved`: bookmarks, saved words and learned words, accessible from Profile. Guest progress survives refresh.
 - `/profile`: preferences, quiz totals and optional account backup/restore.
 - `/about`, `/privacy`, `/terms`: visible credits and data-use disclosures.
 
@@ -33,6 +34,7 @@ Audio starts only on request. Full-surah playback advances through ayahs; indivi
 |---|---|
 | Metadata, Uthmani text, Bengali translation | [quran-json 3.1.2](https://www.npmjs.com/package/quran-json/v/3.1.2), Risan Bagja Pradana, CC BY-SA 4.0. Upstream credits Noble Qur’an Encyclopedia for Arabic and Muhiuddin Khan via Tanzil for Bengali. Included extracts are reformatted into verse/word records; original text is preserved. See `data/QURAN-JSON-LICENSE.txt`. |
 | Arabic for the other surahs | [Tanzil Project](https://tanzil.net/), Uthmani 1.1, preserved verbatim in `data/tanzil-uthmani.txt`, including its [copyright notice and terms](https://tanzil.net/docs/text_license). |
+| Bengali meaning reader | [Dr. Abu Bakr Muhammad Zakaria, Encyclopedia of the Noble Quran (QuranEnc.com), v1.1.1](https://quranenc.com/en/browse/bengali_zakaria). Translation and footnote strings for all 6,236 ayahs are preserved as published via the API. Each lesson links to the original ayah and to Quran.com for comparison. Run `node scripts/bengali-translation.mjs` after checking the source edition version and terms. |
 | Contextual Bengali glosses, Latin word pronunciation, Bengali ayah pronunciation | [Khalid Hassan / al_quran](https://github.com/Khalidhassan3011/al_quran), `lib/src/data/full_quran_data.dart`; repository MIT notice in `data/PRONUNCIATION-LICENSE.txt`. |
 | Roots, segment categories and concordances | [Quranic Arabic Corpus](https://corpus.quran.com/), Kais Dukes / University of Leeds. `scripts/corpus.mjs` extracts attested facts for the 29 Al-Fatihah positions. Counts refer to the linked **lemma and part-of-speech query**, not every occurrence of a root. |
 | Word-level Bengali pronunciation aid | Derived deterministically from the Uthmani Arabic in `lib/pronounce.ts`. Shown as a reading aid alongside the sourced Latin spelling; recitation audio remains the reference for tajwid. |
@@ -76,6 +78,6 @@ To use installed Chrome for tests, set `PLAYWRIGHT_CHANNEL=chrome`. Set `PLAYWRI
 
 The site and its API are publicly accessible without Vercel sign-in. The GitHub repository remains private. The site sends `X-Robots-Tag: noindex, nofollow` to ask search engines to keep it out of search results.
 
-The deployment includes all surahs’ Arabic and recitation without credentials. To extend the Bengali study content or enable account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
+The deployment includes all surahs’ Arabic, Bengali meanings, and recitation without credentials. To enable account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
 
 The header’s বাংলা / EN switch changes the interface and remembers the choice in this browser. Quran text stays in Arabic; verses and word meanings keep their sourced Bengali translations.

@@ -1,13 +1,13 @@
 "use client";
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { BookOpen, Bookmark, Search, Trash2 } from "lucide-react";
+import { ArrowRight, BookOpen, Bookmark, Search, Trash2 } from "lucide-react";
 import { chapters, matchesSurah, plain, words } from "@/lib/content";
 import { SurahCard } from "./Home";
 import { useApp, useChapter, useUI } from "./store";
 import { Loading } from "./Reader";
 
-export function Browser() {
+export function Browser({ meaning = false }: { meaning?: boolean }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "makkah" | "madinah" | "studied">("all");
   const { p, ready } = useApp();
@@ -28,9 +28,12 @@ export function Browser() {
 
   return (
     <div className="container catalog">
-      <header className="page-header">
-        <h1>{t("সূরা সংগ্রহ", "Surah index")}</h1>
-        <p className="subtitle">{t("সব ১১৪টি সূরা শুনুন। নাম বা নম্বর দিয়ে খুঁজুন।", "All 114 surahs are available to listen to. Search by name or number.")}</p>
+      <header className={`page-header${meaning ? " meaning-index-intro" : ""}`}>
+        <h1>{meaning ? t("কুরআনের বাংলা অর্থ", "Quran meanings in Bangla") : t("সূরা সংগ্রহ", "Surah index")}</h1>
+        <p className="subtitle">{meaning
+          ? t("একবারে একটি আয়াত পড়ুন। মূল আরবি পাঠের নিচে পাবেন প্রকাশিত বাংলা অনুবাদ।", "Read one ayah at a time, with a published Bengali translation beneath the original Arabic.")
+          : t("সব ১১৪টি সূরা শুনুন। নাম বা নম্বর দিয়ে খুঁজুন।", "All 114 surahs are available to listen to. Search by name or number.")}</p>
+        {meaning && <Link href="/meaning/1" className="btn btn-primary">{t("আল-ফাতিহা দিয়ে শুরু করুন", "Start with Al-Fatihah")} <ArrowRight size={16} /></Link>}
       </header>
 
       <div className="search-box" style={{ marginBottom: "16px" }}>
@@ -46,7 +49,7 @@ export function Browser() {
         />
       </div>
 
-      <div className="tabs" role="group" aria-label={t("সূরা ফিল্টার", "Filter surahs")} style={{ marginBottom: "16px" }}>
+      {!meaning && <div className="tabs" role="group" aria-label={t("সূরা ফিল্টার", "Filter surahs")} style={{ marginBottom: "16px" }}>
         {[
           ["all", t("সকল সূরা", "All surahs")],
           ["makkah", t("মাক্কী", "Meccan")],
@@ -61,7 +64,7 @@ export function Browser() {
             {n}
           </button>
         ))}
-      </div>
+      </div>}
 
       <p className="catalog-count">{t(`${number(shown.length)}টি সূরা`, `${number(shown.length)} surahs`)}</p>
 
@@ -69,7 +72,7 @@ export function Browser() {
         <div className="surah-grid" role="list">
           {shown.map((c) => (
             <div key={c.id} role="listitem">
-              <SurahCard id={c.id} />
+              <SurahCard id={c.id} meaning={meaning} />
             </div>
           ))}
         </div>
@@ -77,7 +80,7 @@ export function Browser() {
         <div className="empty">
           <BookOpen size={48} style={{ color: "var(--text-subtle)", marginBottom: "16px" }} />
           <h2>{t("কোনো সূরা পাওয়া যায়নি", "No surahs found")}</h2>
-          <p>{t("অন্য শব্দ দিয়ে চেষ্টা করুন বা ফিল্টার বদলান।", "Try another search or change the filter.")}</p>
+          <p>{meaning ? t("অন্য নাম বা নম্বর দিয়ে চেষ্টা করুন।", "Try another name or number.") : t("অন্য শব্দ দিয়ে চেষ্টা করুন বা ফিল্টার বদলান।", "Try another search or change the filter.")}</p>
         </div>
       )}
     </div>

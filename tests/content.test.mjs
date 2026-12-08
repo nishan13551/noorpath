@@ -19,6 +19,21 @@ test('official Tanzil text includes all 114 surahs with the expected ayah number
  }
  assert.equal(index, lines.length);
 });
+test('the QuranEnc Bengali edition covers every numbered ayah', () => {
+ const { metadata, verses } = read('translations/bengali-zakaria');
+ const chapters = read('chapters');
+ assert.equal(metadata.source, 'https://quranenc.com/en/browse/bengali_zakaria');
+ assert.match(metadata.version, /^\d+\.\d+\.\d+$/);
+ assert.equal(verses.length, chapters.length);
+ assert.equal(verses.flat().length, 6236);
+ for (const { id, count } of chapters) {
+  assert.equal(verses[id - 1].length, count);
+  for (const [translation, notes] of verses[id - 1]) {
+   assert.match(translation, /\p{Script=Bengali}/u);
+   assert.equal(typeof notes, 'string');
+  }
+ }
+});
 test('all six demo chapters preserve verse order, text and word alignment',()=>{
  const chapters=read('chapters');assert.equal(chapters.length,114);
  for(const id of [1,112,113,114,108,103]){
