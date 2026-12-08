@@ -76,6 +76,8 @@ To use installed Chrome for tests, set `PLAYWRIGHT_CHANNEL=chrome`. Set `PLAYWRI
 
 [surah-nishan.vercel.app](https://surah-nishan.vercel.app) is linked to the private [GitHub repository](https://github.com/nishan13551/surah-nishan). Push or merge to `main` to deploy to production. Other branches get preview deployments.
 
+Server functions run in Singapore (`sin1`, set in `vercel.json`), the closest Vercel region to Bangladesh, so pages load faster for readers there.
+
 The site and its API are publicly accessible without Vercel sign-in. The GitHub repository remains private. The site sends `X-Robots-Tag: noindex, nofollow` to ask search engines to keep it out of search results.
 
 The deployment includes all surahs’ Arabic, Bengali meanings, and recitation without credentials. To enable account sync, set the optional environment variables in Vercel and add the production `/profile` URL to Supabase's redirect allowlist.
