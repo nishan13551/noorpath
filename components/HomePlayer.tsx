@@ -18,7 +18,7 @@ export default function HomePlayer() {
   const [picker, setPicker] = useState<"surah" | "reciter" | null>(null);
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const search = useRef<HTMLInputElement>(null);
+  const surahList = useRef<HTMLUListElement>(null);
   const pickerTrigger = useRef<HTMLButtonElement | null>(null);
   const previousVolume = useRef(1);
   const id = surahTrack?.id ?? 1;
@@ -34,7 +34,6 @@ export default function HomePlayer() {
     const panel = dialog.current;
     if (!picker || !panel) return;
     panel.showModal();
-    if (picker === "surah") search.current?.focus();
   }, [picker]);
 
   function chooseReciter(next: ReciterId) {
@@ -51,18 +50,22 @@ export default function HomePlayer() {
   return (
     <section className="listening-room" aria-labelledby="listen-title">
       <header className="listen-header">
-        <div>
-          <h1 id="listen-title">{t("কুরআন শুনুন", "Listen to the Quran")}</h1>
-          <p>{t("১১৪টি সূরা · ৩ জন কারি", "114 surahs · 3 reciters")}</p>
-        </div>
-        <button className="listen-search" disabled={!ready} aria-haspopup="dialog" aria-label={t("সূরা খুঁজুন", "Find a surah")} onClick={(event) => { pickerTrigger.current = event.currentTarget; setQuery(""); setPicker("surah"); }}>
-          <Search size={18} /> <span>{t("সূরা খুঁজুন", "Find a surah")}</span>
-        </button>
+        <h1 id="listen-title">{t("কুরআন শুনুন", "Listen to the Quran")}</h1>
+        <p>{t("১১৪টি সূরা · ৩ জন কারি", "114 surahs · 3 reciters")}</p>
       </header>
 
       <div className="home-deck">
         <div className="deck-art">
-          <span className="deck-number">{t("সূরা", "Surah")} {number(id)} / {number(chapters.length)}</span>
+          <div className="deck-art-header">
+            <span className="deck-number">{t("সূরা", "Surah")} {number(id)} / {number(chapters.length)}</span>
+            <button className="listen-search" disabled={!ready} aria-haspopup="dialog" aria-label={t("সূরা খুঁজুন", "Find a surah")} onClick={(event) => {
+              pickerTrigger.current = event.currentTarget;
+              setQuery("");
+              setPicker("surah");
+            }}>
+              <Search size={16} aria-hidden="true" /> <span>{t("সূরা খুঁজুন", "Find a surah")}</span>
+            </button>
+          </div>
           <p lang="ar" dir="rtl" className="arabic">{chapter.ar}</p>
           <BookOpen size={22} strokeWidth={1.4} aria-hidden="true" />
         </div>
@@ -118,12 +121,15 @@ export default function HomePlayer() {
         {picker === "surah" ? <>
           <div className="search-box">
             <Search size={20} aria-hidden="true" />
-            <input ref={search} type="search" aria-label={t("সূরার নাম বা নম্বর", "Surah name or number")} placeholder={t("সূরার নাম বা নম্বর…", "Surah name or number…")} value={query} onChange={(event) => setQuery(event.target.value)} />
+            <input type="search" aria-label={t("সূরার নাম বা নম্বর", "Surah name or number")} placeholder={t("সূরার নাম বা নম্বর…", "Surah name or number…")} value={query} onChange={(event) => {
+              setQuery(event.target.value);
+              if (surahList.current) surahList.current.scrollTop = 0;
+            }} />
           </div>
-          <ul className="picker-options">
+          <ul ref={surahList} className="picker-options" aria-label={t("সূরার তালিকা", "Surah list")}>
             {visibleSurahs.map((item) => (
               <li key={item.id}>
-                <button onClick={() => { playSurah(item.id, reciter); dialog.current?.close(); }}>
+                <button aria-current={item.id === id ? "true" : undefined} onClick={() => { playSurah(item.id, reciter); dialog.current?.close(); }}>
                   <span className="picker-number">{number(item.id)}</span><span>{surah(item.id)}</span><span className="arabic" lang="ar" dir="rtl">{item.ar}</span><Play size={16} aria-hidden="true" />
                 </button>
               </li>

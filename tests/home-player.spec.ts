@@ -103,10 +103,16 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   await region.getByRole('button', { name: 'Previous surah' }).click();
   await expect(region.getByRole('heading', { name: 'Al-Fatihah' })).toBeVisible();
 
-  await region.getByRole('button', { name: 'Find a surah' }).click();
+  await region.locator('.home-deck').getByRole('button', { name: 'Find a surah' }).click();
   const picker = page.getByRole('dialog', { name: 'Find a surah' });
   await expect(picker.getByRole('listitem')).toHaveCount(114);
-  await picker.getByRole('searchbox').fill('১১৪');
+  const search = picker.getByRole('searchbox');
+  const searchTop = (await search.boundingBox())?.y;
+  const list = picker.getByRole('list', { name: 'Surah list' });
+  await list.getByRole('listitem').last().scrollIntoViewIfNeeded();
+  expect(await list.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  expect((await search.boundingBox())?.y).toBe(searchTop);
+  await search.fill('১১৪');
   await picker.getByRole('button', { name: /An-Nas/ }).click();
   await expect(picker).not.toBeVisible();
   await expect(audio).toHaveAttribute('data-test-recording', /mishari_al_afasy\/murattal\/114\.mp3$/);
