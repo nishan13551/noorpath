@@ -84,8 +84,16 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   const timeline = region.getByRole('slider', { name: 'Surah playback position' });
   await expect(timeline).toHaveAttribute('max', '40');
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(0);
+  const captions = page.getByRole('region', { name: 'Follow the recitation' });
+  await expect(captions.locator('header')).toContainText('Al-Fatihah · Ayah 1');
+  await expect(captions.locator('[lang="ar"]')).toContainText('بِسْمِ');
+  await expect(captions.locator('[lang="bn"]')).toContainText('নামে');
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 5.8; });
+  await expect(captions.locator('header')).toContainText('Al-Fatihah · Ayah 2');
   await region.getByRole('button', { name: 'Pause' }).click();
   await expect(region.getByRole('button', { name: 'Play surah' })).toBeVisible();
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 1; });
+  await expect(captions.locator('header')).toContainText('Al-Fatihah · Ayah 1');
   await timeline.press('End');
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThan(38);
 
