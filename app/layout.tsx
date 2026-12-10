@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://surah-nishan.vercel.app"),
   title: siteTitle,
   description: siteDescription,
+  appleWebApp: { capable: true, title: "নূরপাঠ" },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
