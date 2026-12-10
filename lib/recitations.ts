@@ -13,7 +13,7 @@ const chapterAudio = z.object({
   })),
 });
 
-export async function attachTimings(verses: Verse[], id: number, reciter: ReciterId) {
+export async function recordingTimings(id: number, reciter: ReciterId) {
   const audioId = reciters[reciter].chapterAudioId;
   const key = `${audioId}:${id}`;
   let source = bundled[key as keyof typeof bundled] as unknown;
@@ -30,8 +30,13 @@ export async function attachTimings(verses: Verse[], id: number, reciter: Recite
     }
   }
   const result = chapterAudio.safeParse(source);
-  if (!result.success) return;
-  const { audio_url, timestamps } = result.data;
+  if (result.success) return result.data;
+}
+
+export async function attachTimings(verses: Verse[], id: number, reciter: ReciterId) {
+  const recording = await recordingTimings(id, reciter);
+  if (!recording) return;
+  const { audio_url, timestamps } = recording;
   const byVerse = new Map(timestamps.map((stamp) => [stamp.verse_key, stamp]));
   for (const verse of verses) {
     const stamp = byVerse.get(verse.verse_key);

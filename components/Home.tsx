@@ -5,6 +5,7 @@ import { ArrowRight, Bookmark, Play } from "lucide-react";
 import { chapters, featured, plain, Verse } from "@/lib/content";
 import { useApp, useChapter, useUI } from "./store";
 import HomePlayer from "./HomePlayer";
+import NowReciting from "./NowReciting";
 
 export function SurahCard({ id, meaning = false }: { id: number; meaning?: boolean }) {
   const c = chapters[id - 1];
@@ -49,6 +50,7 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
   return (
     <div className="container home-page">
       <HomePlayer />
+      <NowReciting />
 
       <section className="home-study" aria-label={t("পাঠ ও অনুশীলন", "Reading and practice")}>
         {v && (
