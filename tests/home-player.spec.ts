@@ -130,6 +130,14 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   await reciters.getByRole('button', { name: 'Yasser Al-Dossary' }).click();
   await expect(audio).toHaveAttribute('data-test-recording', /yasser_ad-dussary\/+114\.mp3$/);
   await expect(region.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await region.getByRole('button', { name: 'Pause' }).click();
+  // Yasser pauses between 5.71 and 6.03; keep ayah 1 until ayah 2 begins.
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 5.9; });
+  await expect(captions.locator('header')).toContainText('An-Nas · Ayah 1');
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 6.1; });
+  await expect(captions.locator('header')).toContainText('An-Nas · Ayah 2');
+  await timeline.press('End');
+  await expect(captions.locator('header')).toContainText('An-Nas · Ayah 6');
   await region.getByRole('link', { name: 'Read surah' }).click();
   await expect(page).toHaveURL(/\/surah\/114$/);
   await expect(page.getByRole('complementary', { name: 'Recitation player' })).toBeVisible();

@@ -12,8 +12,22 @@ type Caption = {
   timing: { start: number; end: number } | null;
 };
 
+function captionAt(captions: Caption[], time: number, duration: number) {
+  const milliseconds = time * 1000;
+  return captions.find(({ timing }, index) => {
+    if (!timing || milliseconds < timing.start) return false;
+    if (milliseconds < timing.end) return true;
+    if (index === captions.length - 1) return duration > 0 && time >= duration;
+
+    // Keep the verse readable through a short breath, without bridging missing
+    // timings or claiming that a longer silence is part of a verse.
+    const next = captions[index + 1].timing;
+    return next && next.start - timing.end <= 1500 && milliseconds < next.start;
+  });
+}
+
 export default function NowReciting() {
-  const { surahTrack, active, time, playing } = useApp();
+  const { surahTrack, active, time, duration, playing } = useApp();
   const { t, number, surah } = useUI();
   const [chapter, verse] = active.split(":").map(Number);
   const id = surahTrack?.id ?? chapter;
@@ -26,16 +40,13 @@ export default function NowReciting() {
     },
     { errorRetryCount: 2 },
   );
-  const milliseconds = time * 1000;
-  const caption = surahTrack
-    ? data?.find(({ timing }) => timing && timing.start <= milliseconds && milliseconds < timing.end)
-    : data?.[verse - 1];
+  const caption = data && (surahTrack ? captionAt(data, time, duration) : data[verse - 1]);
   let message = t("এই অবস্থানে কোনো আয়াত নেই।", "There’s no ayah at this playback position.");
   if (!id) message = t("তিলাওয়াত চালু করলে এখানে আয়াত ও বাংলা অর্থ দেখা যাবে।", "Press play to see each ayah and its Bengali meaning here.");
   else if (error || (surahTrack && data && !data.some(({ timing }) => timing))) {
     message = t("এই তিলাওয়াতের সঙ্গে আয়াত মেলানো যাচ্ছে না।", "Ayah sync is unavailable for this recording.");
   } else if (!data) message = t("আয়াত লোড হচ্ছে…", "Loading ayahs…");
-  else if (playing) message = t("পরের আয়াতের অপেক্ষায়…", "Waiting for the next ayah…");
+  else if (playing) message = t("এই মুহূর্তে কোনো আয়াত দেখানো যাচ্ছে না।", "No ayah to display at this moment.");
 
   return (
     <section className="now-reciting" aria-labelledby="now-reciting-title">
