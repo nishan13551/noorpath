@@ -111,6 +111,13 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   await region.getByRole('button', { name: 'Previous surah' }).click();
   await expect(region.getByRole('heading', { name: 'Al-Fatihah' })).toBeVisible();
 
+  await region.getByRole('button', { name: 'Play surah' }).click();
+  await expect(timeline).toHaveAttribute('max', '40');
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 39.5; });
+  await expect(audio).toHaveAttribute('data-test-recording', /mishari_al_afasy\/murattal\/2\.mp3$/);
+  await expect(region.getByRole('heading', { name: 'Al-Baqarah' })).toBeVisible();
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime > 0 && el.currentTime < 39)).toBe(true);
+
   await region.locator('.home-deck').getByRole('button', { name: 'Find a surah' }).click();
   const picker = page.getByRole('dialog', { name: 'Find a surah' });
   await expect(picker.getByRole('listitem')).toHaveCount(114);
@@ -136,7 +143,10 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   await expect(captions.locator('header')).toContainText('An-Nas · Ayah 1');
   await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 6.1; });
   await expect(captions.locator('header')).toContainText('An-Nas · Ayah 2');
-  await timeline.press('End');
+  await region.getByRole('button', { name: 'Play surah' }).click();
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 39.5; });
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.ended)).toBe(true);
+  await expect(region.getByRole('button', { name: 'Play surah' })).toBeVisible();
   await expect(captions.locator('header')).toContainText('An-Nas · Ayah 6');
   await region.getByRole('link', { name: 'Read surah' }).click();
   await expect(page).toHaveURL(/\/surah\/114$/);
