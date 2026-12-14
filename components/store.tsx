@@ -80,6 +80,7 @@ export function Provider({ children }: { children: ReactNode }) {
   const activeTrack = useRef<Verse | null>(null);
   const initialSeek = useRef<number | null>(null);
   const [surahTrack, setSurahTrack] = useState<Store["surahTrack"]>(null);
+  const advanceOnEnd = useRef(false);
   const pathname = usePathname();
   const [mediaReciter, setMediaReciter] = useState<ReciterId>("7");
   const { t, number, surah } = interfaceLanguage(p.language);
@@ -166,6 +167,7 @@ export function Provider({ children }: { children: ReactNode }) {
   }
   function seek(seconds: number) {
     if (!audio.current || !duration || audio.current.readyState === 0) return;
+    if (audio.current.paused) advanceOnEnd.current = false;
     const target = Math.max(0, Math.min(seconds, duration));
     audio.current.currentTime = windowStart + target;
     setTime(target);
@@ -173,6 +175,7 @@ export function Provider({ children }: { children: ReactNode }) {
   function playSurah(id: number, reciter: ReciterId, autoplay = true) {
     const el = audio.current;
     if (!el || !chapters[id - 1]) return;
+    advanceOnEnd.current = false;
     activeTrack.current = null;
     initialSeek.current = null;
     setList([]);
@@ -245,6 +248,7 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!current || activeTrack.current !== current) return;
     if (p.repeat) play(list, at, continuous.current, mediaReciter, "repeat");
     else if (continuous.current && at + 1 < list.length) play(list, at + 1, true, mediaReciter, "advance");
+    else if (continuous.current && playerSurah < chapters.length) playSurah(playerSurah + 1, mediaReciter);
     else {
       el.pause();
       setPlaying(false);
@@ -320,7 +324,10 @@ export function Provider({ children }: { children: ReactNode }) {
         ref={audio}
         data-audio="recitation"
         preload={surahTrack ? "metadata" : "none"}
-        onPlay={() => setPlaying(true)}
+        onPlay={() => {
+          advanceOnEnd.current = true;
+          setPlaying(true);
+        }}
         onPlaying={(event) => {
           const el = event.currentTarget;
           const start = initialSeek.current;
@@ -331,7 +338,11 @@ export function Provider({ children }: { children: ReactNode }) {
           }
           setPlaying(true);
         }}
-        onPause={() => setPlaying(false)}
+        onPause={(event) => {
+          // The browser also fires pause immediately before a natural ended event.
+          if (!event.currentTarget.ended) advanceOnEnd.current = false;
+          setPlaying(false);
+        }}
         onWaiting={() => setWord(0)}
         onTimeUpdate={(e) => syncPlayback(e.currentTarget, true)}
         onSeeked={(event) => {
@@ -346,10 +357,16 @@ export function Provider({ children }: { children: ReactNode }) {
           notify(t("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", "Could not play the audio. Check your connection."));
         }}
         onEnded={(event) => {
+          const el = event.currentTarget;
+          if (!el.ended) return;
           if (surahTrack) {
-            setPlaying(false);
-            setTime(event.currentTarget.currentTime);
-          } else finishVerse(event.currentTarget);
+            if (advanceOnEnd.current && surahTrack.id < chapters.length) {
+              playSurah(surahTrack.id + 1, surahTrack.reciter);
+            } else {
+              setPlaying(false);
+              setTime(el.currentTime);
+            }
+          } else finishVerse(el);
         }}
       />
       {(current || (surahTrack && pathname !== "/")) && (
