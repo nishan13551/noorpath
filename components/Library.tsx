@@ -1,11 +1,12 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Bookmark, Search, Trash2 } from "lucide-react";
-import { chapters, matchesSurah, plain, words } from "@/lib/content";
+import { plain, words } from "@/lib/content";
 import { SurahCard } from "./Home";
 import { useApp, useChapter, useUI } from "./store";
 import { Loading } from "./Reader";
+import { useSurahSearch } from "./useSurahSearch";
 
 export function Browser({ meaning = false }: { meaning?: boolean }) {
   const [q, setQ] = useState("");
@@ -13,17 +14,9 @@ export function Browser({ meaning = false }: { meaning?: boolean }) {
   const { p, ready } = useApp();
   const { t, number } = useUI();
 
-  const shown = useMemo(
-    () =>
-      chapters.filter(
-        (c) =>
-          matchesSurah(c, q) &&
-          (filter === "all" ||
-            (filter === "studied"
-              ? p.studied.some((k) => k.startsWith(`${c.id}:`))
-              : c.place === filter)),
-      ),
-    [q, filter, p.studied]
+  const shown = useSurahSearch(q).filter(
+    (c) => filter === "all" ||
+      (filter === "studied" ? p.studied.some((k) => k.startsWith(`${c.id}:`)) : c.place === filter),
   );
 
   return (
@@ -42,7 +35,7 @@ export function Browser({ meaning = false }: { meaning?: boolean }) {
           type="search"
           disabled={!ready}
           aria-label={t("সূরা খুঁজুন", "Find a surah")}
-          placeholder={t("সূরার নাম বা নম্বর লিখুন…", "Surah name or number…")}
+          placeholder={t("নাম, নম্বর বা আয়াতের লাতিন উচ্চারণ…", "Name, number, or ayah pronunciation…")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
           style={{ paddingLeft: "48px" }}

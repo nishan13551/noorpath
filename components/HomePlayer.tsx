@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Check, ChevronDown, Headphones, Pause, Play, Search, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
-import { chapters, matchesSurah, reciterOrder, reciters } from "@/lib/content";
+import { chapters, reciterOrder, reciters } from "@/lib/content";
 import type { ReciterId } from "@/lib/progress";
 import { useApp, useUI } from "./store";
+import { useSurahSearch } from "./useSurahSearch";
 
 function clock(seconds: number) {
   const total = Math.floor(seconds);
@@ -28,7 +29,7 @@ export default function HomePlayer() {
   const elapsed = surahTrack ? time : 0;
   const total = surahTrack ? duration : 0;
   const reciterName = ({ name, en }: (typeof reciters)[ReciterId]) => t(name, en);
-  const visibleSurahs = picker === "surah" ? chapters.filter((item) => matchesSurah(item, query)) : [];
+  const visibleSurahs = useSurahSearch(query, picker === "surah");
 
   useEffect(() => {
     const panel = dialog.current;
@@ -121,7 +122,7 @@ export default function HomePlayer() {
         {picker === "surah" ? <>
           <div className="search-box">
             <Search size={20} aria-hidden="true" />
-            <input type="search" aria-label={t("সূরার নাম বা নম্বর", "Surah name or number")} placeholder={t("সূরার নাম বা নম্বর…", "Surah name or number…")} value={query} onChange={(event) => {
+            <input type="search" aria-label={t("সূরা খুঁজতে নাম, নম্বর বা আয়াতের লাতিন উচ্চারণ লিখুন", "Search by surah name, number, or ayah pronunciation")} placeholder={t("নাম, নম্বর বা আয়াতের লাতিন উচ্চারণ…", "Name, number, or ayah pronunciation…")} value={query} onChange={(event) => {
               setQuery(event.target.value);
               if (surahList.current) surahList.current.scrollTop = 0;
             }} />
