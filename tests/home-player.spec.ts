@@ -181,3 +181,24 @@ test('the primary player fits narrow phones in Bangla and English', async ({ pag
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Find a surah' })).toBeFocused();
 });
+
+test('surah search finds ayah pronunciations after name matches', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'সূরা খুঁজুন', exact: true }).click();
+  const picker = page.getByRole('dialog');
+  const search = picker.getByRole('searchbox');
+  await search.fill('mulk');
+  const results = picker.getByRole('listitem');
+  await expect(results.first()).toContainText('আল-মুলক');
+  await expect.poll(() => results.count()).toBeGreaterThan(1);
+  await search.fill('Qul huwallahu ahad');
+  await expect(results.first()).toContainText('আল-ইখলাস');
+  await search.fill('১১৪');
+  await expect(results).toHaveCount(1);
+  await expect(results.first()).toContainText('আন-নাস');
+
+  await picker.getByRole('button', { name: 'বন্ধ করুন', exact: true }).click();
+  await page.getByRole('link', { name: 'বাংলা অর্থ', exact: true }).click();
+  await page.getByRole('searchbox').fill('fa bi ayyi alaa i rabbikuma tukaththibaan');
+  await expect(page.locator('.surah-card').first()).toHaveAttribute('href', '/meaning/55');
+});
