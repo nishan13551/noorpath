@@ -43,7 +43,8 @@ export const viewport: Viewport = {
 // Self-hosted at build time. The Bangla font is preloaded and gets a
 // size-matched fallback, so text does not jump when it arrives.
 const bangla = Hind_Siliguri({
-  weight: ["400", "500", "600", "700"],
+  // 700 is drawn with the 600 face: two fewer files on the first visit.
+  weight: ["400", "500", "600"],
   subsets: ["bengali", "latin"],
   display: "swap",
   variable: "--font-bangla",

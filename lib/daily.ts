@@ -7,3 +7,6 @@ export const dailyAyahs = [
   "20:25", "2:216", "10:62", "35:2", "59:22", "3:185", "25:63", "67:2", "2:256", "11:88",
   "13:11", "17:80", "21:83", "23:118", "8:46", "3:200", "7:156", "24:35", "112:1", "103:1",
 ] as const;
+
+/** Today's date in Bangladesh (UTC+6), for choosing the verse on the server. */
+export const dhakaDay = (now = Date.now()) => new Date(now + 6 * 3600 * 1000).toISOString().slice(0, 10);

@@ -35,7 +35,8 @@ export default function NightSky({ palette, dark }: { palette: string; dark: boo
     let timer: ReturnType<typeof setTimeout> | undefined;
     const whenIdle = () => {
       if (typeof requestIdleCallback === "function") idle = requestIdleCallback(begin, { timeout: 2500 });
-      else timer = setTimeout(begin, 600);
+      // Safari (iPhone) has no idle callback: wait a little longer instead.
+      else timer = setTimeout(begin, 3000);
     };
     if (document.readyState === "complete") whenIdle();
     else window.addEventListener("load", whenIdle, { once: true });
@@ -60,7 +61,10 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: devicePixelRatio < 2, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Phones: a slow, soft sky does not need full sharpness, and drawing fewer
+  // pixels keeps scrolling smooth.
+  const phone = matchMedia("(pointer: coarse)").matches;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.25 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.style.display = "block";
   el.appendChild(renderer.domElement);
@@ -202,7 +206,10 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
   const parent = el.parentElement;
   parent?.addEventListener("pointermove", onPointer);
 
-  let frame = 0, visible = true, shoot = 4;
+  let frame = 0, visible = true, shoot = 4, last = 0, scrolled = 0;
+  // Skip drawing while the page scrolls, so scrolling gets the whole frame.
+  const onScroll = () => (scrolled = performance.now());
+  addEventListener("scroll", onScroll, { passive: true });
   const begin = performance.now();
   const draw = (now: number) => {
     const t = (now - begin) / 1000;
@@ -223,9 +230,12 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
     }
     renderer.render(scene, camera);
   };
+  // About 30 frames a second is plenty for drifting stars, and halves the work.
   const loop = (now: number) => {
-    draw(now);
     frame = requestAnimationFrame(loop);
+    if (now - last < 32 || now - scrolled < 180) return;
+    last = now;
+    draw(now);
   };
   const run = () => {
     cancelAnimationFrame(frame);
@@ -254,6 +264,7 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
     observer.disconnect();
     seen.disconnect();
     document.removeEventListener("visibilitychange", run);
+    removeEventListener("scroll", onScroll);
     parent?.removeEventListener("pointermove", onPointer);
     disposables.forEach((item) => item.dispose());
     renderer.dispose();
