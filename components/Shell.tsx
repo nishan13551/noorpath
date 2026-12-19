@@ -99,7 +99,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
-      <main id="main" role="main">{children}</main>
+      <main id="main" role="main" tabIndex={-1}>{children}</main>
 
       <footer role="contentinfo" className={active || (surahTrack && path !== "/") ? "with-player" : undefined}>
         <div className="container footer-inner">

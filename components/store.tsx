@@ -11,7 +11,7 @@ import {
   SetStateAction,
 } from "react";
 import useSWR from "swr";
-import { createClient } from "@supabase/supabase-js";
+import { getDb } from "@/lib/db";
 import { initial, Progress, schema, add, dayKey, ReciterId, nextSurahRepeat } from "@/lib/progress";
 import { Verse, stream, reciters, chapters, surahStream } from "@/lib/content";
 import { interfaceLanguage } from "@/lib/ui";
@@ -21,14 +21,6 @@ import { Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
 import { SurahRepeatButton } from "./SurahRepeatButton";
 import { captionAt, useRecitationText, type Caption } from "./recitationText";
 import { registerServiceWorker } from "@/lib/offline";
-export const db =
-  process.env.NEXT_PUBLIC_SUPABASE_URL &&
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-    ? createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-      )
-    : null;
 export function useChapter(id: number | null, reciter: ReciterId = "7", keepPreviousData = false) {
   return useSWR<Verse[]>(
     id === null ? null : `/api/chapter/${id}?reciter=${reciter}`,
@@ -115,11 +107,19 @@ export function Provider({ children }: { children: ReactNode }) {
   const { t, number, surah } = interfaceLanguage(p.language);
   const localKey = user ? `noor:${user}` : "noor:guest";
   useEffect(() => {
-    if (!db) return;
-    const { data } = db.auth.onAuthStateChange((_, session) =>
-      setUser(session?.user.id || null),
-    );
-    return () => data.subscription.unsubscribe();
+    const pending = getDb();
+    if (!pending) return;
+    let stop = () => {};
+    let cancelled = false;
+    void pending.then((db) => {
+      if (cancelled) return;
+      const { data } = db.auth.onAuthStateChange((_, session) => setUser(session?.user.id || null));
+      stop = () => data.subscription.unsubscribe();
+    });
+    return () => {
+      cancelled = true;
+      stop();
+    };
   }, []);
   useEffect(() => {
     try {

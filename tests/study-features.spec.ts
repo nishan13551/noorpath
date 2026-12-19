@@ -132,3 +132,19 @@ test('the meaning page shows the chosen Bengali tafsir', async ({ page }) => {
   expect((await saved(page)).tafsir).toBe('fathulmajid');
 });
 });
+
+test('a long surah renders every ayah and still opens at a linked ayah', async ({ page }) => {
+  await seed(page);
+  await page.goto('/surah/2#a255');
+  await expect(page.locator('#a255')).toBeInViewport();
+  await expect(page.locator('.ayah')).toHaveCount(286);
+});
+
+test('an unknown address shows a bilingual not-found page', async ({ page }) => {
+  await seed(page);
+  const response = await page.goto('/no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await page.getByRole('link', { name: 'All surahs' }).click();
+  await expect(page).toHaveURL(/\/quran$/);
+});

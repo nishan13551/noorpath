@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
 import { BookOpen, Bookmark, Check, Headphones, Play, Volume2, X, List } from "lucide-react";
 import { chapters, plain, verseTokens, words, Verse, Word, surahStream } from "@/lib/content";
@@ -7,6 +7,8 @@ import morphology from "@/data/morphology.json";
 import { useApp, useChapter, useUI } from "./store";
 import ReciterSelect from "./ReciterSelect";
 import WordReading from "./WordReading";
+import type { Progress } from "@/lib/progress";
+import { interfaceLanguage } from "@/lib/ui";
 
 const categories: Record<string, [string, string]> = {
   ADJ: ["গুণবাচক শব্দ", "Adjective"],
@@ -214,6 +216,70 @@ function WordDetailSheet({
   );
 }
 
+type AyahApi = { play: (index: number) => void; bookmark: (key: string) => void; study: (key: string) => void; open: (v: Verse, w: Word) => void };
+type AyahProps = {
+  v: Verse; index: number; surahId: number; language: Progress["language"]; api: RefObject<AyahApi | null>;
+  active: boolean; spokenWord: number; selectedWord: number; showWords: boolean; pron: boolean;
+  canPlay: boolean; bookmarked: boolean; studied: boolean;
+};
+
+/** One ayah card. Memoised so the audio clock and new render slices only
+ * update the ayahs whose state changed, not all 286 of Al-Baqarah. */
+const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, active, spokenWord, selectedWord, showWords, pron, canPlay, bookmarked, studied }: AyahProps) {
+  const { t, number } = interfaceLanguage(language);
+  const n = index + 1;
+  return (
+    <article id={`a${n}`} className={`ayah ${active ? "active" : ""}`} aria-labelledby={`ayah-${n}-label`}>
+      <div className="ayah-header">
+        <span id={`ayah-${n}-label`} className="ayah-number">{t("আয়াত", "Verse")} {number(v.verse_number)}</span>
+        <div className="ayah-actions">
+          <button className="icon-btn" aria-label={t(`আয়াত ${number(n)} শুনুন`, `Play verse ${number(n)}`)} disabled={!canPlay} onClick={() => api.current?.play(index)}>
+            <Play size={18} />
+          </button>
+          <button className="icon-btn" aria-label={bookmarked ? t("বুকমার্ক সরান", "Remove bookmark") : t("বুকমার্ক করুন", "Bookmark verse")} aria-pressed={bookmarked} onClick={() => api.current?.bookmark(v.verse_key)}>
+            <Bookmark size={18} />
+          </button>
+        </div>
+      </div>
+
+      <div translate="no" dir="rtl" lang="ar" className="arabic ayah-text">
+        {showWords && words(v).length ? words(v).map((w) => (
+            <button
+              key={w.position}
+              className={selectedWord === w.position ? "selected" : undefined}
+              data-spoken={spokenWord === w.position || undefined}
+              aria-label={`${w.text_uthmani} — ${t("শব্দের অর্থ দেখুন", "See word meaning")}`}
+              onClick={() => api.current?.open(v, w)}
+            >
+              {w.text_uthmani}
+            </button>
+          ))
+          : spokenWord > 0 ? verseTokens(v.text_uthmani).map(({ text, position }, i) =>
+            position === spokenWord ? <span key={i} data-spoken="true">{text}</span> : text
+          ) : v.text_uthmani}
+      </div>
+
+      {pron && v.pronunciation && (
+        <p className="ayah-pronunciation">
+          {t("উচ্চারণ", "Bangla pronunciation")} · <span lang="bn">{v.pronunciation}</span>
+        </p>
+      )}
+
+      {v.translations[0] && <p className="translation" lang="bn">{plain(v.translations[0].text)}</p>}
+
+      <button className="btn btn-ghost mark-read" onClick={() => api.current?.study(v.verse_key)} style={{ marginTop: "10px" }}>
+        <Check size={16} /> {studied ? t("পড়া হয়েছে", "Read") : t("পড়া শেষ করুন", "Mark as read")}
+      </button>
+      <Link className="btn btn-ghost mark-read" href={v.verse_number === 1 ? `/meaning/${surahId}` : `/meaning/${surahId}/${v.verse_number}`} style={{ marginTop: "10px" }}>
+        <BookOpen size={16} /> {t("ব্যাখ্যা ও তাফসীর", "Notes & tafsir")}
+      </Link>
+    </article>
+  );
+});
+
+const firstSlice = 24;
+const slice = 12;
+
 export default function Reader({ id, demo }: { id: number; demo: boolean }) {
   const { p, ready, study, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
   const { t, number, surah } = useUI();
@@ -233,6 +299,31 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
   const [pron, setPron] = useState(false);
   const [selected, select] = useState<{ v: Verse; w: Word } | null>(null);
   const followedHash = useRef("");
+  const api = useRef<AyahApi | null>(null);
+  useEffect(() => {
+    api.current = {
+      play: (index) => { if (data) play(data, index, false, p.reciter); },
+      bookmark: (key) => toggle("bookmarks", key),
+      study,
+      open: (v, w) => {
+        select({ v, w });
+        study(v.verse_key);
+      },
+    };
+  });
+  // Long surahs render in slices so the first ayahs appear without one long
+  // blocking task; a linked ayah (#a255) is included in the first slice.
+  const [shown, setShown] = useState(() => {
+    const linked = typeof location === "undefined" ? 0 : Number(/^#a(\d+)$/.exec(location.hash)?.[1] ?? 0);
+    return Math.max(firstSlice, linked + 4);
+  });
+  const total = data?.length ?? 0;
+
+  useEffect(() => {
+    if (shown >= total) return;
+    const timer = setTimeout(() => setShown((n) => n + slice), 30);
+    return () => clearTimeout(timer);
+  }, [shown, total]);
 
   useEffect(() => {
     const hash = location.hash;
@@ -242,7 +333,7 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
       anchor.scrollIntoView();
       followedHash.current = hash;
     }
-  }, [data]);
+  }, [data, shown]);
 
   return (
     <div className="container reader-page">
@@ -312,58 +403,23 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
 
           <div className="ayahs">
           {data[0]?.preface && <p className="arabic reader-preface" lang="ar" dir="rtl">{data[0].preface}</p>}
-          {data.map((v, i) => (
-            <article key={v.verse_key} id={`a${i + 1}`} className={`ayah ${active === v.verse_key ? "active" : ""}`} aria-labelledby={`ayah-${i + 1}-label`}>
-              <div className="ayah-header">
-                <span id={`ayah-${i + 1}-label`} className="ayah-number">{t("আয়াত", "Verse")} {number(v.verse_number)}</span>
-                <div className="ayah-actions">
-                  <button className="icon-btn" aria-label={t(`আয়াত ${number(i + 1)} শুনুন`, `Play verse ${number(i + 1)}`)} disabled={!canPlay} onClick={() => play(data, i, false, p.reciter)}>
-                    <Play size={18} />
-                  </button>
-                  <button className="icon-btn" aria-label={p.bookmarks.includes(v.verse_key) ? t("বুকমার্ক সরান", "Remove bookmark") : t("বুকমার্ক করুন", "Bookmark verse")} aria-pressed={p.bookmarks.includes(v.verse_key)} onClick={() => toggle("bookmarks", v.verse_key)}>
-                    <Bookmark size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div translate="no" dir="rtl" lang="ar" className="arabic ayah-text">
-                {hasStudy && mode && words(v).length ? words(v).map((w) => {
-                    const spoken = active === v.verse_key && word === w.position;
-                    return (
-                      <button
-                        key={w.position}
-                        className={selected?.v.verse_key === v.verse_key && selected.w.position === w.position ? "selected" : undefined}
-                        data-spoken={spoken || undefined}
-                        aria-label={`${w.text_uthmani} — ${t("শব্দের অর্থ দেখুন", "See word meaning")}`}
-                        onClick={() => {
-                          select({ v, w });
-                          study(v.verse_key);
-                        }}
-                      >
-                        {w.text_uthmani}
-                      </button>
-                    );
-                  })
-                  : active === v.verse_key && word > 0 ? verseTokens(v.text_uthmani).map(({ text, position }, index) =>
-                    position === word ? <span key={index} data-spoken="true">{text}</span> : text
-                  ) : v.text_uthmani}
-              </div>
-
-              {pron && v.pronunciation && (
-                <p className="ayah-pronunciation">
-                  {t("উচ্চারণ", "Bangla pronunciation")} · <span lang="bn">{v.pronunciation}</span>
-                </p>
-              )}
-
-              {v.translations[0] && <p className="translation" lang="bn">{plain(v.translations[0].text)}</p>}
-
-              <button className="btn btn-ghost mark-read" onClick={() => study(v.verse_key)} style={{ marginTop: "10px" }}>
-                <Check size={16} /> {p.studied.includes(v.verse_key) ? t("পড়া হয়েছে", "Read") : t("পড়া শেষ করুন", "Mark as read")}
-              </button>
-              <Link className="btn btn-ghost mark-read" href={v.verse_number === 1 ? `/meaning/${id}` : `/meaning/${id}/${v.verse_number}`} style={{ marginTop: "10px" }}>
-                <BookOpen size={16} /> {t("ব্যাখ্যা ও তাফসীর", "Notes & tafsir")}
-              </Link>
-            </article>
+          {data.slice(0, shown).map((v, i) => (
+            <AyahItem
+              key={v.verse_key}
+              v={v}
+              index={i}
+              surahId={id}
+              language={p.language}
+              api={api}
+              active={active === v.verse_key}
+              spokenWord={active === v.verse_key ? word : 0}
+              selectedWord={selected?.v.verse_key === v.verse_key ? selected.w.position : 0}
+              showWords={hasStudy && mode}
+              pron={pron}
+              canPlay={canPlay}
+              bookmarked={p.bookmarks.includes(v.verse_key)}
+              studied={p.studied.includes(v.verse_key)}
+            />
           ))}
           </div>
         </>
