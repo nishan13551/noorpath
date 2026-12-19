@@ -30,7 +30,7 @@ export default function ThemePicker() {
       <p className="theme-group-label">{t("ডিজাইন", "Design")}</p>
       <div className="theme-options layout-options" role="group" aria-label={t("ডিজাইন", "Design")}>
         {layouts.map(({ id, bn, en, hint, Icon }) => (
-          <button key={id} className="theme-option layout-option" aria-pressed={p.layout === id} disabled={!ready} onClick={() => set((o) => ({ ...o, layout: id }))}>
+          <button key={id} className="theme-option layout-option" aria-pressed={p.layout === id} disabled={!ready} onClick={() => set((o) => ({ ...o, layout: id, layoutChosen: true }))}>
             <span className="layout-icon" aria-hidden="true"><Icon size={16} /></span>
             <span className="theme-name">
               {t(bn, en)}

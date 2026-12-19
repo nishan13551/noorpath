@@ -11,7 +11,7 @@ import HomePlayer from "./HomePlayer";
 import NowReciting from "./NowReciting";
 import { useLayout } from "./useLayout";
 
-const PulseHome = dynamic(() => import("./designs/PulseHome"));
+import PulseHome from "./designs/PulseHome";
 const BentoHome = dynamic(() => import("./designs/BentoHome"));
 
 const ShareAyah = dynamic(() => import("./ShareAyah"), { ssr: false });

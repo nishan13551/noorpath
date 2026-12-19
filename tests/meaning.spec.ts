@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './classic';
 
 test('find a surah and study its Bengali meaning one ayah at a time', async ({ page }) => {
   await page.goto('/');

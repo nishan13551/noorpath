@@ -58,11 +58,11 @@ const arabic = Amiri_Quran({
   variable: "--font-arabic",
 });
 
-const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette;if(/^(mushaf|studio|zen|pulse|bento)$/.test(l.layout))d.dataset.layout=l.layout}catch(e){}`;
+const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette;var y=l.layout;if(!/^(classic|mushaf|studio|zen|pulse|bento)$/.test(y)||(y==="classic"&&!l.chosen))y="pulse";d.dataset.layout=y}catch(e){}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" className={`${bangla.variable} ${arabic.variable}`} suppressHydrationWarning>
+    <html lang="bn" data-layout="pulse" className={`${bangla.variable} ${arabic.variable}`} suppressHydrationWarning>
       <head>
         {/* Apply the saved colour theme before the first paint, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: lookScript }} />

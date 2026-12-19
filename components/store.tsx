@@ -12,7 +12,7 @@ import {
 } from "react";
 import useSWR from "swr";
 import { getDb } from "@/lib/db";
-import { initial, Progress, schema, add, dayKey, ReciterId, nextSurahRepeat } from "@/lib/progress";
+import { initial, Progress, schema, withDefaults, add, dayKey, ReciterId, nextSurahRepeat } from "@/lib/progress";
 import { Verse, stream, reciters, chapters, surahStream } from "@/lib/content";
 import { interfaceLanguage } from "@/lib/ui";
 import Link from "next/link";
@@ -117,6 +117,11 @@ export function Provider({ children }: { children: ReactNode }) {
   const initialSeek = useRef<number | null>(null);
   const [surahTrack, setSurahTrack] = useState<Store["surahTrack"]>(null);
   const advanceOnEnd = useRef(false);
+  // A surah keeps going on a weak connection: the listener wants it playing
+  // until they pause, so a dropped stream is reloaded at the same place.
+  const wantsPlay = useRef(false);
+  const retries = useRef(0);
+  const lastGood = useRef(0);
   const pathname = usePathname();
   const [mediaReciter, setMediaReciter] = useState<ReciterId>("7");
   const [sleep, setSleep] = useState<SleepTimer>(null);
@@ -143,7 +148,7 @@ export function Provider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     try {
-      set(schema.parse(JSON.parse(localStorage.getItem(localKey) || "{}")));
+      set(withDefaults(schema.parse(JSON.parse(localStorage.getItem(localKey) || "{}"))));
     } catch {
       set(initial);
     }
@@ -158,7 +163,7 @@ export function Provider({ children }: { children: ReactNode }) {
     document.documentElement.lang = p.language;
     try {
       localStorage.setItem(localKey, JSON.stringify(p));
-      localStorage.setItem("noor:look", JSON.stringify({ dark: p.dark, palette: p.palette, layout: p.layout }));
+      localStorage.setItem("noor:look", JSON.stringify({ dark: p.dark, palette: p.palette, layout: p.layout, chosen: p.layoutChosen }));
     } catch {
       notify(p.language === "en" ? "Progress cannot be saved in this browser." : "এই ব্রাউজারে অগ্রগতি সংরক্ষণ করা যাচ্ছে না।");
     }
@@ -372,6 +377,54 @@ export function Provider({ children }: { children: ReactNode }) {
         if (error.name !== "AbortError") notify(t("শব্দের অডিও এখন পাওয়া যাচ্ছে না।", "Word audio is unavailable."));
       });
   }
+  /** Reloads a dropped surah stream at the last good position; false when giving up. */
+  function reconnect(el: HTMLAudioElement) {
+    if (!surahTrack || !wantsPlay.current || retries.current >= 8) return false;
+    const src = el.src;
+    retries.current += 1;
+    if (retries.current === 1) notify(t("সংযোগ দুর্বল — আবার চালু হচ্ছে…", "Weak connection — reconnecting…"));
+    setTimeout(() => {
+      if (el.src !== src || !wantsPlay.current) return;
+      if (!navigator.onLine) {
+        // Wait for the connection, then try again.
+        window.addEventListener("online", () => reconnect(el) || undefined, { once: true });
+        retries.current -= 1;
+        return;
+      }
+      initialSeek.current = lastGood.current > 0 ? lastGood.current : null;
+      el.muted = initialSeek.current !== null || p.volume === 0;
+      el.load();
+      void el.play().catch(() => {
+        if (!reconnect(el)) setPlaying(false);
+      });
+    }, Math.min(1500 * retries.current, 8000));
+    return true;
+  }
+  const stuck = useEffectEvent(() => {
+    const el = audio.current;
+    if (!el || !surahTrack || !wantsPlay.current || el.paused || el.ended || el.seeking) return false;
+    return true;
+  });
+  const reconnectStalled = useEffectEvent((el: HTMLAudioElement) => { reconnect(el); });
+  // If a playing surah makes no progress for 20 seconds, the stream has stalled.
+  useEffect(() => {
+    if (!surahTrack) return;
+    let previous = -1;
+    let still = 0;
+    const timer = setInterval(() => {
+      const el = audio.current;
+      if (!el || !stuck()) { still = 0; previous = -1; return; }
+      if (el.currentTime === previous) still += 1;
+      else still = 0;
+      previous = el.currentTime;
+      if (still >= 4) {
+        still = 0;
+        reconnectStalled(el);
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [surahTrack]);
+
   const current = list[at];
   const active = current?.verse_key || "";
   const timing = current?.audio.timing;
@@ -550,6 +603,7 @@ export function Provider({ children }: { children: ReactNode }) {
         data-audio="recitation"
         preload={surahTrack ? "metadata" : "none"}
         onPlay={() => {
+          wantsPlay.current = true;
           advanceOnEnd.current = true;
           setPlaying(true);
         }}
@@ -564,12 +618,19 @@ export function Provider({ children }: { children: ReactNode }) {
           setPlaying(true);
         }}
         onPause={(event) => {
+          if (!event.currentTarget.ended && !event.currentTarget.error) wantsPlay.current = false;
           // The browser also fires pause immediately before a natural ended event.
           if (!event.currentTarget.ended) advanceOnEnd.current = false;
           setPlaying(false);
         }}
         onWaiting={() => setWord(0)}
-        onTimeUpdate={(e) => syncPlayback(e.currentTarget, true)}
+        onTimeUpdate={(e) => {
+          if (surahTrack && initialSeek.current === null && e.currentTarget.currentTime > 0) {
+            lastGood.current = e.currentTarget.currentTime;
+            retries.current = 0;
+          }
+          syncPlayback(e.currentTarget, true);
+        }}
         onSeeked={(event) => {
           if (initialSeek.current === null) event.currentTarget.muted = p.volume === 0;
           syncPlayback(event.currentTarget, true);
@@ -577,7 +638,8 @@ export function Provider({ children }: { children: ReactNode }) {
         onDurationChange={(e) => {
           if (!activeTrack.current?.audio.timing && Number.isFinite(e.currentTarget.duration)) setDuration(e.currentTarget.duration);
         }}
-        onError={() => {
+        onError={(event) => {
+          if (reconnect(event.currentTarget)) return;
           setPlaying(false);
           notify(t("অডিও চালানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।", "Could not play the audio. Check your connection."));
         }}

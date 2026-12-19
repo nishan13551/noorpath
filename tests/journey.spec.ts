@@ -1,4 +1,4 @@
-import { expect,test } from '@playwright/test';
+import { expect,test } from './classic';
 test('guest can discover a chapter, learn a word, bookmark and return',async({page})=>{
  await page.goto('/');await page.getByRole('link',{name:'সূরা পড়ুন',exact:true}).click();
  await expect(page.locator('.ayah')).toHaveCount(7);

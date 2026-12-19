@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import { useLayout } from "./useLayout";
 
 // Whole new interfaces, loaded only for people who pick them.
-const PulseShell = dynamic(() => import("./designs/PulseShell"));
+import PulseShell from "./designs/PulseShell";
 const BentoShell = dynamic(() => import("./designs/BentoShell"));
 
 const links = [
