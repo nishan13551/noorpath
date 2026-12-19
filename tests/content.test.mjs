@@ -49,17 +49,18 @@ test('all six demo chapters preserve verse order, text and word alignment',()=>{
  }
 });
 test('Al-Fatihah learning references resolve by word position',()=>{
- const {verses}=read(1),facts=read('morphology');assert.equal(read('pronunciation').length,7);
+ const {verses}=read(1),facts=read('morphology');assert.ok(verses.every(v=>v.pronunciation));
  for(const v of verses)for(const w of v.words){
   const key=`${v.verse_key}:${w.position}`;assert.ok(facts[key]?.tags.length);
   if(facts[key].count){assert.ok(facts[key].examples.length);assert.ok(facts[key].concordance.startsWith('https://corpus.quran.com/'))}
  }
 });
 test('Bengali pronunciation aid renders every demo word in Bengali script',()=>{
- for(const id of [1,112,113,114,108,103]){
+ for(let id=1;id<=114;id++){
   for(const v of read(id).verses)for(const w of v.words){
    const hint=bnPronounce(w.text_uthmani);
    assert.match(hint,/\p{Script=Bengali}/u,`${w.text_uthmani} → "${hint}"`);
+   assert.doesNotMatch(hint,/[\u0600-\u06FF]/u,`${w.text_uthmani} → "${hint}"`);
   }
  }
  assert.equal(bnPronounce('ٱللَّهِ'),'আল্লাহি');
@@ -77,4 +78,18 @@ test('verse-end reading drops the short vowel only at a stop', () => {
  assert.equal(wordReading('أَحَدُۢ', 'ahadun', true).latin, 'ahad');
  assert.equal(wordReading('رَحْمَةٌ', 'raḥmatun', true).latin, 'raḥmah');
  assert.equal(wordReading('كِتَابًا', 'kitāban', true).latin, 'kitābā');
+});
+test('all 114 surahs carry study data that lines up with the chapter list',()=>{
+ const chapters=read('chapters');
+ const noGloss=new Set(['2:72','2:181','8:6','13:37','15:7','27:20','36:22','37:130','37:164','41:47']);
+ const noPronunciation=new Set(['26:1','26:227']);
+ for(const {id,count} of chapters){
+  const {verses}=read(id);
+  assert.equal(verses.length,count,`surah ${id}`);
+  for(const v of verses){
+   assert.ok(v.words.length&&v.translations[0]?.text,v.verse_key);
+   assert.equal(v.words.every(w=>w.translation.text),!noGloss.has(v.verse_key),v.verse_key);
+   assert.equal(Boolean(v.pronunciation),!noPronunciation.has(v.verse_key),v.verse_key);
+  }
+ }
 });

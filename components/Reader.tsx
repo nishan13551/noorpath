@@ -2,8 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Bookmark, Check, Headphones, Play, Volume2, X, List } from "lucide-react";
-import { chapters, plain, verseTokens, words, Verse, Word, featured, surahStream } from "@/lib/content";
-import pronunciation from "@/data/pronunciation.json";
+import { chapters, plain, verseTokens, words, Verse, Word, surahStream } from "@/lib/content";
 import morphology from "@/data/morphology.json";
 import { useApp, useChapter, useUI } from "./store";
 import ReciterSelect from "./ReciterSelect";
@@ -117,7 +116,7 @@ function WordDetailSheet({
 
       <div className="word-meaning">
         <div className="word-meaning-label">{t("এই আয়াতে শব্দের অর্থ", "Meaning in this verse (Bangla)")}</div>
-        <div className="word-meaning-text" lang="bn">{w.translation.text}</div>
+        <div className="word-meaning-text" lang="bn">{w.translation.text || t("এই শব্দের অর্থ এখনো যোগ করা হয়নি — নিচের আয়াতের অনুবাদ দেখুন।", "No meaning for this word yet — see the verse translation.")}</div>
       </div>
 
       {facts?.root && (
@@ -218,8 +217,10 @@ function WordDetailSheet({
 export default function Reader({ id, demo }: { id: number; demo: boolean }) {
   const { p, ready, study, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
   const { t, number, surah } = useUI();
-  const hasStudy = !demo || featured.includes(id);
   const { data, error, mutate, isLoading } = useChapter(ready ? id : null, p.reciter, true);
+  // Word study needs word data; only the Tanzil fallback lacks it.
+  const hasStudy = !demo || !data || data.some((v) => words(v).some((w) => w.translation.text));
+  const hasPron = !!data?.some((v) => v.pronunciation);
   const milliseconds = time * 1000;
   const wholeSurahVerse = surahTrack?.id === id && playing ? data?.find(({ audio }) =>
     audio.url === surahStream(id, surahTrack.reciter) && audio.timing &&
@@ -266,7 +267,7 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
             <button className="btn btn-ghost btn-sm" aria-pressed={mode} onClick={() => setMode(!mode)}>
               {mode && <Check size={16} />} {t("শব্দে শব্দে", "Word by word")}
             </button>
-            {id === 1 && (
+            {hasPron && (
               <button className="btn btn-ghost btn-sm" aria-pressed={pron} onClick={() => setPron(!pron)}>
                 {pron && <Check size={16} />} {t("বাংলা উচ্চারণ", "Bangla pronunciation")}
               </button>
@@ -295,7 +296,7 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
           <p className="reader-credit">
             {!hasStudy ? (
               <>
-                {t("আরবি পাঠ", "Arabic text")}: <a href="https://tanzil.net/" className="link">Tanzil Project</a> · {t("বাংলা অনুবাদ ও শব্দার্থ নির্বাচিত সূরায় আছে।", "Bengali translations and glosses are available on selected surahs.")}
+                {t("আরবি পাঠ", "Arabic text")}: <a href="https://tanzil.net/" className="link">Tanzil Project</a> · {t("শব্দার্থ এই মুহূর্তে লোড করা যায়নি।", "Word meanings could not be loaded right now.")}
               </>
             ) : demo ? (
               <>
@@ -348,9 +349,9 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
                   ) : v.text_uthmani}
               </div>
 
-              {pron && id === 1 && (
+              {pron && v.pronunciation && (
                 <p className="ayah-pronunciation">
-                  {t("উচ্চারণ", "Bangla pronunciation")} · <span lang="bn">{pronunciation[i]}</span>
+                  {t("উচ্চারণ", "Bangla pronunciation")} · <span lang="bn">{v.pronunciation}</span>
                 </p>
               )}
 
@@ -359,6 +360,9 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
               <button className="btn btn-ghost mark-read" onClick={() => study(v.verse_key)} style={{ marginTop: "10px" }}>
                 <Check size={16} /> {p.studied.includes(v.verse_key) ? t("পড়া হয়েছে", "Read") : t("পড়া শেষ করুন", "Mark as read")}
               </button>
+              <Link className="btn btn-ghost mark-read" href={v.verse_number === 1 ? `/meaning/${id}` : `/meaning/${id}/${v.verse_number}`} style={{ marginTop: "10px" }}>
+                <BookOpen size={16} /> {t("ব্যাখ্যা ও তাফসীর", "Notes & tafsir")}
+              </Link>
             </article>
           ))}
           </div>

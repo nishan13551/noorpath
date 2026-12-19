@@ -30,11 +30,13 @@ export default function HomePlayer() {
   const surahList = useRef<HTMLUListElement>(null);
   const pickerTrigger = useRef<HTMLButtonElement | null>(null);
   const previousVolume = useRef(1);
-  const id = surahTrack?.id ?? 1;
+  // Before anything plays, the deck shows where the listener left off.
+  const id = surahTrack?.id ?? p.resume?.id ?? 1;
   const reciter = surahTrack?.reciter ?? p.reciter;
+  const resumeFrom = !surahTrack && p.resume?.id === id && p.resume.reciter === reciter ? p.resume.t : 0;
   const chapter = chapters[id - 1];
   const isPlaying = Boolean(surahTrack && playing);
-  const elapsed = surahTrack ? time : 0;
+  const elapsed = surahTrack ? time : resumeFrom;
   const total = surahTrack ? duration : 0;
   const reciterName = ({ name, en }: (typeof reciters)[ReciterId]) => t(name, en);
   const visibleSurahs = useSurahSearch(query, picker === "surah");
@@ -44,6 +46,23 @@ export default function HomePlayer() {
   const sleepMinutes = sleep?.kind === "time" && now ? Math.max(1, Math.ceil((sleep.at - now) / 60000)) : 0;
 
   useEffect(() => setDownloadable(canDownload()), []);
+
+  // Deep links such as /?surah=36&t=90&reciter=7 open the deck at that place.
+  const openedLink = useRef(false);
+  useEffect(() => {
+    if (!ready || openedLink.current) return;
+    openedLink.current = true;
+    const query = new URLSearchParams(location.search);
+    const linked = Number(query.get("surah"));
+    if (!Number.isInteger(linked) || !chapters[linked - 1]) return;
+    const start = Math.max(0, Number(query.get("t")) || 0);
+    const linkedReciter = query.get("reciter");
+    set((state) => {
+      const next = reciterOrder.includes(linkedReciter as ReciterId) ? (linkedReciter as ReciterId) : state.reciter;
+      return { ...state, reciter: next, resume: { id: linked, reciter: next, t: start } };
+    });
+    history.replaceState(history.state, "", location.pathname);
+  }, [ready, set]);
   useEffect(() => {
     if (sleep?.kind !== "time") return;
     setNow(Date.now());
@@ -62,7 +81,7 @@ export default function HomePlayer() {
     if (key === " " || key === "k") {
       handled();
       if (surahTrack) togglePlayback();
-      else playSurah(id, reciter);
+      else playSurah(id, reciter, true, true, resumeFrom);
     } else if (key === "ArrowRight" || key === "l") {
       handled();
       seekBy(10);
@@ -179,8 +198,16 @@ export default function HomePlayer() {
 
           <div className="deck-timeline">
             <input type="range" aria-label={t("সূরার অডিওর অবস্থান", "Surah playback position")} aria-valuetext={total ? `${number(clock(elapsed))} / ${number(clock(total))}` : undefined}
-              min={0} max={total || 1} step="any" value={elapsed} disabled={!total} onChange={(event) => seek(event.currentTarget.valueAsNumber)} />
+              min={0} max={total || 1} step="any" value={total ? elapsed : 0} disabled={!total} onChange={(event) => seek(event.currentTarget.valueAsNumber)} />
             <div className="deck-times"><span>{number(clock(elapsed))}</span><span>{total ? number(clock(total)) : "—:—"}</span></div>
+            {resumeFrom > 0 && (
+              <p className="deck-resume">
+                <span>{t(`${number(clock(resumeFrom))} থেকে চলবে`, `Continues from ${clock(resumeFrom)}`)}</span>
+                <button type="button" className="link" onClick={() => set((state) => ({ ...state, resume: state.resume && { ...state.resume, t: 0 } }))}>
+                  {t("শুরু থেকে", "Start over")}
+                </button>
+              </p>
+            )}
           </div>
 
           <div className="deck-transport">
@@ -192,7 +219,7 @@ export default function HomePlayer() {
               <SkipBack size={23} />
             </button>
             <button className="deck-play btn btn-primary" disabled={!ready} aria-label={isPlaying ? t("বিরতি", "Pause") : t("সূরা শুনুন", "Play surah")}
-              onClick={() => surahTrack ? togglePlayback() : playSurah(id, reciter)}>
+              onClick={() => surahTrack ? togglePlayback() : playSurah(id, reciter, true, true, resumeFrom)}>
               {isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
             </button>
             <button className="icon-btn" aria-label={t("পরের সূরা", "Next surah")} disabled={!ready || (surahTrack ? !canSkip(1) : id === chapters.length)} onClick={() => surahTrack ? skipSurah(1) : playSurah(id + 1, reciter, false)}>

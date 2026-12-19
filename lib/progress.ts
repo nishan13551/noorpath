@@ -14,6 +14,19 @@ export const schema = z.object({
   repeat: z.boolean().default(false),
   shuffle: z.boolean().default(false),
   surahRepeat: z.enum(["all", "one", "off"]).catch("all").default("all"),
+  /** Where the surah player last was, for "continue listening". */
+  resume: z
+    .object({ id: z.number().int().min(1).max(114), reciter: z.enum(["7", "1", "8"]), t: z.number().min(0) })
+    .nullable()
+    .catch(null)
+    .default(null),
+  /** Memorised ayahs ("2:255") in Leitner boxes, with the next review day. */
+  hifz: z
+    .record(z.string(), z.object({ box: z.number().int().min(0).max(6), due: z.string() }))
+    .catch({})
+    .default({}),
+  hifzSurah: z.number().int().min(1).max(114).catch(1).default(1),
+  tafsir: z.enum(["ahsanul", "zakaria", "mokhtasar", "ibnkathir", "fathulmajid"]).catch("ahsanul").default("ahsanul"),
   attempts: z.number().default(0),
   correct: z.number().default(0),
 });
@@ -37,3 +50,10 @@ export function streak(days: string[]) {
   return n;
 }
 export const add = (a: string[], v: string) => Array.from(new Set([...a, v]));
+
+/** Days until the next review for each Leitner box. */
+export const hifzIntervals = [1, 1, 3, 7, 14, 30, 60];
+export function addDays(day: string, days: number) {
+  const [y, m, d] = day.split("-").map(Number);
+  return dayKey(new Date(y, m - 1, d + days));
+}

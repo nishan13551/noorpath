@@ -51,7 +51,7 @@ type Store = {
   toggle: (field: "saved" | "bookmarks" | "learned", key: string) => void;
   play: (list: Verse[], at: number, continuous?: boolean, reciter?: ReciterId) => void;
   surahTrack: { id: number; reciter: ReciterId } | null;
-  playSurah: (id: number, reciter: ReciterId, autoplay?: boolean) => void;
+  playSurah: (id: number, reciter: ReciterId, autoplay?: boolean, remember?: boolean, start?: number) => void;
   skipSurah: (direction: 1 | -1) => void;
   canSkip: (direction: 1 | -1) => boolean;
   surahAyah: number;
@@ -140,6 +140,17 @@ export function Provider({ children }: { children: ReactNode }) {
     }
   }, [p, loadedKey, localKey]);
   useEffect(() => registerServiceWorker(), []);
+  // Remember the surah player's place (in 5-second steps) for "continue listening".
+  const resumeAt = surahTrack ? (duration > 0 && time >= duration - 3 ? 0 : Math.floor(time / 5) * 5) : null;
+  useEffect(() => {
+    if (!surahTrack || resumeAt === null) return;
+    const { id, reciter } = surahTrack;
+    set((old) =>
+      old.resume?.id === id && old.resume.reciter === reciter && old.resume.t === resumeAt
+        ? old
+        : { ...old, resume: { id, reciter, t: resumeAt } },
+    );
+  }, [surahTrack, resumeAt]);
   useEffect(()=>{
     const update=()=>setOffline(!navigator.onLine);
     update();window.addEventListener("offline",update);window.addEventListener("online",update);
@@ -199,6 +210,7 @@ export function Provider({ children }: { children: ReactNode }) {
     if (!audio.current || !duration || audio.current.readyState === 0) return;
     if (audio.current.paused) advanceOnEnd.current = false;
     const target = Math.max(0, Math.min(seconds, duration));
+    initialSeek.current = null;
     audio.current.currentTime = windowStart + target;
     setTime(target);
   }
@@ -206,7 +218,7 @@ export function Provider({ children }: { children: ReactNode }) {
     const el = audio.current;
     if (el) seek(el.currentTime - windowStart + seconds);
   }
-  function playSurah(id: number, reciter: ReciterId, autoplay = true, remember = true) {
+  function playSurah(id: number, reciter: ReciterId, autoplay = true, remember = true, start = 0) {
     const el = audio.current;
     if (!el || !chapters[id - 1]) return;
     if (remember && surahTrack && surahTrack.id !== id) setShuffleHistory((history) => [...history, surahTrack.id].slice(-50));
@@ -217,17 +229,21 @@ export function Provider({ children }: { children: ReactNode }) {
     setList([]);
     setSurahTrack({ id, reciter });
     setWindowStart(0);
-    setTime(0);
+    setTime(start);
     setWord(0);
     const url = surahStream(id, reciter);
     el.pause();
     setPlaying(false);
-    el.muted = p.volume === 0;
+    // A resumed position is applied once playback starts, like a verse start.
+    initialSeek.current = start > 0 ? start : null;
+    el.muted = initialSeek.current !== null || p.volume === 0;
     if (el.src !== url) {
       setDuration(0);
       el.src = url;
     } else {
-      el.currentTime = 0;
+      el.currentTime = start;
+      initialSeek.current = null;
+      el.muted = p.volume === 0;
       setDuration(Number.isFinite(el.duration) ? el.duration : 0);
     }
     el.playbackRate = p.speed;
@@ -353,7 +369,8 @@ export function Provider({ children }: { children: ReactNode }) {
   function syncPlayback(el: HTMLAudioElement, updateSlider = false) {
     if (surahTrack) {
       if (checkLoop(el)) return;
-      if (updateSlider) setTime(el.currentTime);
+      // Until a resumed position is applied, keep showing that position.
+      if (updateSlider && initialSeek.current === null) setTime(el.currentTime);
       return;
     }
     if (!current || activeTrack.current !== current) return;

@@ -7,6 +7,7 @@ import "@fontsource/amiri-quran/400.css";
 import "./globals.css";
 import Shell from "@/components/Shell";
 import { Provider } from "@/components/store";
+import { siteUrl } from "@/lib/site";
 
 const siteTitle = "নূরপাঠ — কুরআন পড়ুন, শব্দে শব্দে বুঝুন";
 const siteDescription = "তিলাওয়াত শুনুন, আয়াত পড়ুন এবং বাংলায় শব্দের অর্থ শিখুন।";
@@ -18,7 +19,7 @@ const shareImage = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://surah-nishan.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
   appleWebApp: { capable: true, title: "নূরপাঠ" },
