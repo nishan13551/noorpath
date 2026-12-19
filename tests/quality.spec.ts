@@ -7,6 +7,7 @@ const routes = [
   ['/surah/114', '.ayah'],
   ['/surah/2', '.ayah'],
   ['/learn', '.practice-reading'],
+  ['/hifz', '.hifz-card'],
   ['/saved', '.empty'],
   ['/profile', '#profile-reciter'],
   ['/about', '.prose'],

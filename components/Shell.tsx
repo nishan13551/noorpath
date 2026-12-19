@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical } from "lucide-react";
+import { House, BookOpen, BookMarked, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical } from "lucide-react";
 import { useApp, useUI } from "./store";
 
 const links = [
@@ -10,6 +10,8 @@ const links = [
   ["/learn", "শিখুন", "Learn", Layers],
   ["/meaning", "বাংলা অর্থ", "Meanings", Languages],
 ] as const;
+// The mobile bar has room for five items; hifz is reached from Home there.
+const desktopLinks = [...links.slice(0, 3), ["/hifz", "হিফজ", "Hifz", BookMarked] as const, links[3]];
 
 export function BrandMark() {
   return (
@@ -57,7 +59,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <nav className="nav-desktop" aria-label={t("প্রধান নেভিগেশন", "Main navigation")}>
-            {links.map(([href, label, en, Icon]) => (
+            {desktopLinks.map(([href, label, en, Icon]) => (
               <Link key={href} className={current(href) ? "current" : ""} href={href} aria-current={current(href) ? "page" : undefined}>
                 <Icon size={18} />
                 {t(label, en)}

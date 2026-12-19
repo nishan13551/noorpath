@@ -42,6 +42,7 @@ export const verseSchema = z.object({
   verse_number: z.number(),
   text_uthmani: z.string(),
   preface: z.string().optional(),
+  pronunciation: z.string().optional(),
   words: z.array(
     z.object({
       position: z.number(),

@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { featured, reciters, verseSchema, Verse } from "./content";
+import { reciters, verseSchema, Verse } from "./content";
 import type { ReciterId } from "./progress";
 import { attachTimings } from "./recitations";
-import { tanzilChapter } from "./tanzil";
+import { tanzilChapter, tanzilText } from "./tanzil";
 export const live = process.env.QURAN_PROVIDER === "foundation";
 let token = "",
   expires = 0;
@@ -49,18 +49,19 @@ export async function chapter(id: number, reciter: string): Promise<Verse[]> {
     `https://everyayah.com/data/${audioFolder}/${padded(id)}${padded(verse)}.mp3`;
 
   if (!live) {
-    if (!featured.includes(id)) {
+    let raw: string;
+    try {
+      raw = await readFile(path.join(process.cwd(), "data", `${id}.json`), "utf8");
+    } catch {
+      // Study data is bundled for all 114 surahs; Tanzil is only a safety net.
       const verses = await tanzilChapter(id, recitationFile);
       await attachTimings(verses, id, reciter as ReciterId);
       return verses;
     }
-    const local = async (file: string) =>
-      JSON.parse(
-        await readFile(path.join(process.cwd(), "data", file), "utf8"),
-      );
-    const verses = z
-      .array(verseSchema)
-      .parse((await local(`${id}.json`)).verses);
+    const verses = z.array(verseSchema).parse(JSON.parse(raw).verses);
+    // The basmala heading each surah (except 1 and 9) comes from Tanzil.
+    const preface = id === 1 || id === 9 ? undefined : (await tanzilText(id))[0]?.preface;
+    if (preface && verses[0] && !verses[0].preface) verses[0].preface = preface;
     for (const verse of verses) {
       verse.audio = { url: recitationFile(verse.verse_number) };
       for (const word of verse.words) {
@@ -104,6 +105,13 @@ export async function chapter(id: number, reciter: string): Promise<Verse[]> {
     }
     page = result.pagination.next_page;
   }
+  try {
+    // Bangla pronunciation is bundled locally; the live API does not carry it.
+    const local = z.array(verseSchema).parse(
+      JSON.parse(await readFile(path.join(process.cwd(), "data", `${id}.json`), "utf8")).verses,
+    );
+    for (const verse of all) verse.pronunciation ??= local[verse.verse_number - 1]?.pronunciation;
+  } catch {}
   await attachTimings(all, id, reciter as ReciterId);
   return all;
 }

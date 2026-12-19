@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { ArrowRight, Bookmark, Play } from "lucide-react";
 import { chapters, featured, plain, Verse } from "@/lib/content";
+import { dayKey } from "@/lib/progress";
 import { useApp, useChapter, useUI } from "./store";
 import HomePlayer from "./HomePlayer";
 import NowReciting from "./NowReciting";
@@ -46,6 +47,9 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
   const studied = p.studied.filter((k) => k.startsWith(`${id}:`)).length;
   const count = chapters[id - 1]?.count || 7;
   const progressPct = count > 0 ? Math.round((studied / count) * 100) : 0;
+  const hifzCount = Object.keys(p.hifz).length;
+  const today = dayKey();
+  const hifzDue = Object.values(p.hifz).filter(({ due }) => due <= today).length;
 
   return (
     <div className="container home-page">
@@ -83,6 +87,11 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
           <h2>{t("শব্দ অনুশীলন", "Word practice")}</h2>
           <p>{t(`${number(p.learned.length)}টি শব্দ শিখেছেন।`, `Words learned: ${number(p.learned.length)}`)}</p>
           <Link href="/learn" className="view-all">{t("অনুশীলনে যান", "Start practicing")} <ArrowRight size={15} /></Link>
+        </div>
+        <div>
+          <h2>{t("হিফজ", "Hifz")}</h2>
+          <p>{hifzCount ? t(`${number(hifzCount)}টি আয়াত মুখস্থ · আজ ${number(hifzDue)}টি রিভিউ`, `${hifzCount} ayahs memorised · ${hifzDue} due today`) : t("আয়াত লুকিয়ে মুখস্থ করুন, সময়মতো রিভিউ পান।", "Memorise ayah by ayah, with reviews on time.")}</p>
+          <Link href="/hifz" className="view-all">{hifzDue ? t("রিভিউ করুন", "Review now") : t("হিফজ শুরু করুন", "Start memorising")} <ArrowRight size={15} /></Link>
         </div>
         </div>
       </section>

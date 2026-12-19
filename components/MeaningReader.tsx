@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen, ChevronDown } from "lucide-react";
 import { chapters } from "@/lib/content";
 import type { bengaliMeaning } from "@/lib/bengali-translation";
 import { useUI } from "./store";
+import Tafsir from "./Tafsir";
 
 function ayahLink(id: number, ayah: number) {
   return ayah === 1 ? `/meaning/${id}` : `/meaning/${id}/${ayah}`;
@@ -76,6 +77,7 @@ export default function MeaningReader({
             <p lang="bn">{editionText(notes)}</p>
           </details>
         )}
+        <Tafsir key={`tafsir-${reference}`} id={id} ayah={ayah} />
       </article>
 
       <nav className="meaning-steps" aria-label={t("আয়াতের নেভিগেশন", "Ayah navigation")}>
