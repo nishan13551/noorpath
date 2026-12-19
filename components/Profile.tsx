@@ -6,6 +6,7 @@ import { Bookmark, Flame, BookOpenCheck, Layers } from "lucide-react";
 import { useApp, useUI } from "./store";
 import { getDb, hasDb } from "@/lib/db";
 import { schema } from "@/lib/progress";
+import ThemePicker from "./ThemePicker";
 import ReciterSelect from "./ReciterSelect";
 import { streak } from "@/lib/progress";
 
@@ -76,6 +77,10 @@ export default function Profile() {
               {t("রাতের থিম", "Dark theme")}
               <input type="checkbox" checked={p.dark} onChange={(e) => set((o) => ({ ...o, dark: e.target.checked }))} style={{ width: "24px", height: "24px", accentColor: "var(--primary)" }} />
             </label>
+          </div>
+          <div className="setting-row setting-theme">
+            <p className="setting-label" style={{ fontWeight: 500, margin: "0 0 8px" }}>{t("থিম", "Theme")}</p>
+            <ThemePicker />
           </div>
           <div className="setting-row setting-reciter">
             <ReciterSelect id="profile-reciter" />

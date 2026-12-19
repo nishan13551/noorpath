@@ -132,9 +132,12 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loadedKey !== localKey) return;
     document.documentElement.dataset.theme = p.dark ? "dark" : "light";
+    document.documentElement.dataset.palette = p.palette;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
     document.documentElement.lang = p.language;
     try {
       localStorage.setItem(localKey, JSON.stringify(p));
+      localStorage.setItem("noor:look", JSON.stringify({ dark: p.dark, palette: p.palette }));
     } catch {
       notify(p.language === "en" ? "Progress cannot be saved in this browser." : "এই ব্রাউজারে অগ্রগতি সংরক্ষণ করা যাচ্ছে না।");
     }
