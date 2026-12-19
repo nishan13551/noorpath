@@ -143,7 +143,19 @@ test('the home player searches all surahs, plays on demand, and supports transpo
   await expect(captions.locator('header')).toContainText('An-Nas · Ayah 1');
   await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 6.1; });
   await expect(captions.locator('header')).toContainText('An-Nas · Ayah 2');
+
+  // Spotify-style repeat: keep playing → repeat this surah → stop after this surah.
+  const repeat = region.getByRole('button', { name: /^Repeat:/ });
+  await expect(repeat).toHaveAccessibleName('Repeat: Keep playing');
+  await repeat.click();
+  await expect(repeat).toHaveAccessibleName('Repeat: Repeat this surah');
   await region.getByRole('button', { name: 'Play surah' }).click();
+  await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 39.5; });
+  await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime > 0 && el.currentTime < 39)).toBe(true);
+  await expect(audio).toHaveAttribute('data-test-recording', /yasser_ad-dussary\/+114\.mp3$/);
+  await expect(region.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await repeat.click();
+  await expect(repeat).toHaveAccessibleName('Repeat: Stop after this surah');
   await audio.evaluate((el: HTMLAudioElement) => { el.currentTime = 39.5; });
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.ended)).toBe(true);
   await expect(region.getByRole('button', { name: 'Play surah' })).toBeVisible();
