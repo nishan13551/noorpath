@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bookmark, Flame, BookOpenCheck, Layers } from "lucide-react";
 import { useApp, useUI } from "./store";
 import { getDb, hasDb } from "@/lib/db";
-import { schema } from "@/lib/progress";
+import { schema, withDefaults } from "@/lib/progress";
 import ThemePicker from "./ThemePicker";
 import ReciterSelect from "./ReciterSelect";
 import { GoalSettings, OfflineSurahs, ReminderSettings } from "./ProfilePlans";
@@ -27,7 +27,7 @@ export default function Profile() {
         const { data, error } = await db.from("user_progress").select("progress").eq("user_id", user).maybeSingle();
         if (error) throw error;
         if (!data) { notify(t("অ্যাকাউন্টে এখনও কোনো অগ্রগতি নেই।", "Your account has no saved progress yet.")); return; }
-        set(schema.parse(data.progress));
+        set(withDefaults(schema.parse(data.progress)));
       } else {
         const { error } = await db.from("user_progress").upsert({ user_id: user, progress: p, updated_at: new Date().toISOString() });
         if (error) throw error;

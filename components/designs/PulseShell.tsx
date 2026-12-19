@@ -120,12 +120,15 @@ function PulseBar({ onExpand }: { onExpand: () => void }) {
   const { p, set, ready, playerOpen, seek, closePlayer } = deck;
   const { t, number } = useUI();
   const previousVolume = useRef(1);
+  const swipe = useRef(0);
   const changeVolume = (volume: number) => {
     if (volume > 0) previousVolume.current = volume;
     set((state) => ({ ...state, volume }));
   };
   return (
-    <aside className={`pulse-bar${playerOpen ? " is-open" : ""}`} aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}>
+    <aside className={`pulse-bar${playerOpen ? " is-open" : ""}`} aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}
+      onTouchStart={(event) => { swipe.current = event.touches[0].clientY; }}
+      onTouchEnd={(event) => { if (ready && swipe.current - event.changedTouches[0].clientY > 40) onExpand(); }}>
       <span className="pulse-bar-line" style={{ width: `${deck.percent}%` }} aria-hidden="true" />
       <button className="pulse-bar-track" onClick={onExpand} disabled={!ready} aria-label={`${t("প্লেয়ার খুলুন", "Open player")}: ${deck.title}`}>
         <SurahArt id={deck.id} size="sm" />
@@ -171,15 +174,46 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
   const { p, ready, surahTrack, captions, surahAyah, seek, sleep, setSleep } = deck;
   const { t, number } = useUI();
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current?.showModal(), []);
+  const inner = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; dy: number } | null>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+    // Focus the sheet itself, not the first button, so no focus ring shows on a phone.
+    inner.current?.focus({ preventScroll: true });
+  }, []);
+  // Swipe down anywhere (except on the sliders) to minimise, like a music app.
+  function dragStart(event: React.TouchEvent) {
+    if ((event.target as HTMLElement).closest("input") || (dialog.current?.scrollTop ?? 0) > 0) return;
+    drag.current = { y: event.touches[0].clientY, dy: 0 };
+  }
+  function dragMove(event: React.TouchEvent) {
+    const sheet = dialog.current;
+    if (!drag.current || !sheet) return;
+    drag.current.dy = Math.max(0, event.touches[0].clientY - drag.current.y);
+    sheet.style.transition = "none";
+    sheet.style.transform = `translateY(${drag.current.dy}px)`;
+  }
+  function dragEnd() {
+    const sheet = dialog.current;
+    const moved = drag.current?.dy ?? 0;
+    drag.current = null;
+    if (!sheet) return;
+    sheet.style.transition = "transform .22s ease";
+    if (moved > 110) {
+      sheet.style.transform = "translateY(100%)";
+      setTimeout(() => sheet.close(), 200);
+    } else sheet.style.transform = "";
+  }
   const caption = surahTrack ? captions?.find(({ ayah }) => ayah === surahAyah) : undefined;
   const close = () => dialog.current?.close();
   const sleepChoices = [[15, "১৫ মি.", "15 min"], [30, "৩০ মি.", "30 min"], [60, "৬০ মি.", "60 min"]] as const;
 
   return (
     <dialog ref={dialog} className="pulse-now" aria-labelledby="pulse-now-title" onClose={onClose}
+      onTouchStart={dragStart} onTouchMove={dragMove} onTouchEnd={dragEnd} onTouchCancel={dragEnd}
       style={{ "--hue": surahHue(deck.id) } as React.CSSProperties}>
-      <div className="pulse-now-inner">
+      <div ref={inner} className="pulse-now-inner" tabIndex={-1}>
+        <span className="pulse-now-handle" aria-hidden="true" />
         <header className="pulse-now-head">
           <button className="icon-btn" aria-label={t("ছোট করুন", "Minimise player")} onClick={close}><ChevronDown /></button>
           <p>{t("এখন বাজছে", "Now playing")}</p>

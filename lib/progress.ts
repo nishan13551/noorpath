@@ -12,8 +12,10 @@ export const schema = z.object({
   days: d(z.array(z.string()), []),
   last: d(z.string(), "1:1"),
   dark: d(z.boolean(), false),
-  /** Whole-site design; classic is the original. */
-  layout: safe(z.enum(["classic", "mushaf", "studio", "zen", "pulse", "bento"]), "classic"),
+  /** Whole-site design; Pulse is the default, classic the original. */
+  layout: safe(z.enum(["classic", "mushaf", "studio", "zen", "pulse", "bento"]), "pulse"),
+  /** True once the visitor picked a design themselves. */
+  layoutChosen: safe(z.boolean(), false),
   /** Colour theme; parchment is the original look and the default. */
   palette: safe(z.enum(["parchment", "madinah", "layl", "iznik", "desert"]), "parchment"),
   /** The moving 3D night sky behind the home player. */
@@ -51,6 +53,10 @@ export type SurahRepeat = Progress["surahRepeat"];
 export const nextSurahRepeat = (mode: SurahRepeat): SurahRepeat =>
   mode === "all" ? "one" : mode === "one" ? "off" : "all";
 export const initial = schema.parse({});
+/** Saved data from before Pulse became the default keeps classic only if it was picked. */
+export function withDefaults(progress: Progress): Progress {
+  return progress.layout === "classic" && !progress.layoutChosen ? { ...progress, layout: "pulse" } : progress;
+}
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export function streak(days: string[]) {

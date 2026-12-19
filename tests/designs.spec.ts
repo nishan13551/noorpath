@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './classic';
 
 test.beforeEach(async ({ page }) => {
   await page.route(/quranicaudio|everyayah|qurancdn/, (route) => route.abort());

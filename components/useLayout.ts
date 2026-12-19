@@ -8,15 +8,15 @@ const observe = (callback: () => void) => {
   watcher.observe(document.documentElement, { attributes: true, attributeFilter: ["data-layout"] });
   return () => watcher.disconnect();
 };
-const fromPage = () => (document.documentElement.dataset.layout || "classic") as Progress["layout"];
+const fromPage = () => (document.documentElement.dataset.layout || "pulse") as Progress["layout"];
 
 /**
- * The design in use. Before saved settings load, it comes from the attribute
- * set before the first paint, so the Pulse and Bento interfaces appear at once.
+ * The design in use. The server draws Pulse, the default; before saved settings
+ * load, the attribute set before the first paint says which design to show.
  */
 export function useLayout(): Progress["layout"] {
   const { p, ready } = useApp();
-  const page = useSyncExternalStore(observe, fromPage, () => "classic" as const);
+  const page = useSyncExternalStore(observe, fromPage, () => "pulse" as const);
   return ready ? p.layout : page;
 }
 

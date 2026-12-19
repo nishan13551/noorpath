@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { BookMarked, Bookmark, BookOpen, ChevronRight, Flag, Languages, Layers, Pause, Play, Share2 } from "lucide-react";
 import { chapters, featured, plain, reciterOrder, reciters, type Verse } from "@/lib/content";
@@ -55,8 +55,10 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
   const today = dayKey();
   const goal = p.goal ? goalStatus(p.goal, p.studied.length, today) : null;
   const hifzDue = Object.values(p.hifz).filter(({ due }) => due <= today).length;
-  const hour = new Date().getHours();
-  const greeting = hour < 5 || hour >= 19 ? t("শুভ রাত্রি", "Good evening") : hour < 12 ? t("শুভ সকাল", "Good morning") : t("শুভ দিন", "Good afternoon");
+  // The time of day is only known on the phone, so the greeting waits for it.
+  const [hour, setHour] = useState<number | null>(null);
+  useEffect(() => setHour(new Date().getHours()), []);
+  const greeting = hour === null ? "" : hour < 5 || hour >= 19 ? t("শুভ রাত্রি", "Good evening") : hour < 12 ? t("শুভ সকাল", "Good morning") : t("শুভ দিন", "Good afternoon");
 
   const quick = [
     { href: `/surah/${lastId}#a${lastAyah}`, label: t("শেষ পাঠ", "Last read"), sub: `${surah(lastId)} · ${number(lastAyah)}`, Icon: BookOpen },
@@ -69,7 +71,7 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
 
   return (
     <div className="pulse-home">
-      <h1 className="pulse-greeting">{t("আসসালামু আলাইকুম", "Assalamu alaikum")} <span>· {greeting}</span></h1>
+      <h1 className="pulse-greeting">{t("আসসালামু আলাইকুম", "Assalamu alaikum")} {greeting && <span>· {greeting}</span>}</h1>
 
       <ul className="pulse-quick">
         {quick.map(({ href, label, sub, Icon }) => (

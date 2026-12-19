@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './classic';
 
 test('parchment is the default and a theme picked from the menu is kept', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
