@@ -1,7 +1,15 @@
 "use client";
-import { Check, Sparkles } from "lucide-react";
+import { BookOpenText, Check, Feather, LayoutTemplate, PanelLeft, Sparkles } from "lucide-react";
 import type { Progress } from "@/lib/progress";
 import { useApp, useUI } from "./store";
+
+/** Whole-site designs: each changes the layout, shapes and type, not just colour. */
+export const layouts: { id: Progress["layout"]; bn: string; en: string; hint: [string, string]; Icon: typeof Feather }[] = [
+  { id: "classic", bn: "ক্লাসিক", en: "Classic", hint: ["এখনকার নকশা", "The original look"], Icon: LayoutTemplate },
+  { id: "mushaf", bn: "মুসহাফ", en: "Mushaf", hint: ["ছাপা কুরআনের পাতার মতো", "Like a printed Quran page"], Icon: BookOpenText },
+  { id: "studio", bn: "স্টুডিও", en: "Studio", hint: ["পাশে মেনু, অ্যাপের মতো", "App style with a side menu"], Icon: PanelLeft },
+  { id: "zen", bn: "জেন", en: "Zen", hint: ["নিরিবিলি, শুধু পাঠ", "Quiet and minimal"], Icon: Feather },
+];
 
 /** The colour themes, with the two colours shown in each swatch. */
 export const palettes: { id: Progress["palette"]; bn: string; en: string; swatch: [string, string] }[] = [
@@ -17,7 +25,21 @@ export default function ThemePicker() {
   const { t } = useUI();
   return (
     <div className="theme-picker">
-      <div className="theme-options" role="group" aria-label={t("থিম", "Theme")}>
+      <p className="theme-group-label">{t("ডিজাইন", "Design")}</p>
+      <div className="theme-options layout-options" role="group" aria-label={t("ডিজাইন", "Design")}>
+        {layouts.map(({ id, bn, en, hint, Icon }) => (
+          <button key={id} className="theme-option layout-option" aria-pressed={p.layout === id} disabled={!ready} onClick={() => set((o) => ({ ...o, layout: id }))}>
+            <span className="layout-icon" aria-hidden="true"><Icon size={16} /></span>
+            <span className="theme-name">
+              {t(bn, en)}
+              <small className="layout-hint">{t(...hint)}</small>
+            </span>
+            {p.layout === id && <Check size={16} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
+      <p className="theme-group-label">{t("রং", "Colours")}</p>
+      <div className="theme-options" role="group" aria-label={t("রং", "Colours")}>
         {palettes.map(({ id, bn, en, swatch: [a, b] }) => (
           <button key={id} className="theme-option" aria-pressed={p.palette === id} disabled={!ready} onClick={() => set((o) => ({ ...o, palette: id }))}>
             <span className="theme-swatch" style={{ background: `linear-gradient(135deg, ${a} 50%, ${b} 50%)` }} aria-hidden="true" />

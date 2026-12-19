@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri_Quran, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
+import "./layouts.css";
 import Shell from "@/components/Shell";
 import { Provider } from "@/components/store";
 import { siteUrl } from "@/lib/site";
@@ -55,7 +56,7 @@ const arabic = Amiri_Quran({
   variable: "--font-arabic",
 });
 
-const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette}catch(e){}`;
+const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette;if(/^(mushaf|studio|zen)$/.test(l.layout))d.dataset.layout=l.layout}catch(e){}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

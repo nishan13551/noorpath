@@ -8,6 +8,7 @@ export const schema = z.object({
   last: z.string().default("1:1"),
   dark: z.boolean().default(false),
   /** Colour theme; parchment is the original look and the default. */
+  layout: z.enum(["classic", "mushaf", "studio", "zen"]).catch("classic").default("classic"),
   palette: z.enum(["parchment", "madinah", "layl", "iznik", "desert"]).catch("parchment").default("parchment"),
   /** The moving 3D night sky behind the home player. */
   sky: z.boolean().catch(true).default(true),
