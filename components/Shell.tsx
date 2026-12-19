@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, BookMarked, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical } from "lucide-react";
+import { House, BookOpen, BookMarked, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical, Palette } from "lucide-react";
 import { useApp, useUI } from "./store";
+import ThemePicker from "./ThemePicker";
 
 const links = [
   ["/", "হোম", "Home", House],
@@ -44,6 +45,17 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           {mobile ? <span className="mobile-theme-icon"><ThemeIcon aria-hidden="true" /></span> : <ThemeIcon aria-hidden="true" />}
           {mobile && themeAction}
         </button>
+        {!mobile && (
+          <>
+            <button className="icon-btn theme-trigger" aria-label={t("থিম বদলান", "Change theme")} popoverTarget="theme-menu" disabled={!ready}>
+              <Palette aria-hidden="true" />
+            </button>
+            <div id="theme-menu" className="theme-popover" popover="auto" role="group" aria-label={t("থিম", "Theme")}>
+              <p className="mobile-settings-title">{t("থিম", "Theme")}</p>
+              <ThemePicker />
+            </div>
+          </>
+        )}
       </>
     );
   }
@@ -80,6 +92,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             <p className="mobile-settings-title">{t("সেটিংস", "Settings")}</p>
             <p className="mobile-settings-label">{t("ভাষা", "Language")}</p>
             {preferences(true)}
+            <p className="mobile-settings-label theme-label">{t("থিম", "Theme")}</p>
+            <ThemePicker />
           </div>
         </div>
       </header>

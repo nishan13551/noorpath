@@ -43,9 +43,15 @@ export const viewport: Viewport = {
   themeColor: "#f6f0e5",
   viewportFit: "cover",
 };
+const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette}catch(e){}`;
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn">
+    <html lang="bn" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved colour theme before the first paint, so it never flashes. */}
+        <script dangerouslySetInnerHTML={{ __html: lookScript }} />
+      </head>
       <body>
         <Provider>
           <Shell>{children}</Shell>
