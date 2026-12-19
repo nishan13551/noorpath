@@ -1,108 +1,33 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Home from "@/components/Home";
-import Reader from "@/components/Reader";
 import { Browser, Saved } from "@/components/Library";
-import { LearnFromAddress } from "@/components/Learn";
-import { Suspense } from "react";
-import Hifz from "@/components/Hifz";
-import Profile from "@/components/Profile";
 import InfoPage from "@/components/InfoPage";
-import MeaningReader from "@/components/MeaningReader";
 import type { Metadata } from "next";
-import { chapters, title } from "@/lib/content";
-import { bengaliMeaning } from "@/lib/bengali-translation";
-import { chapter, live } from "@/lib/provider";
-import { tanzilText } from "@/lib/tanzil";
+import { live } from "@/lib/provider";
+import { metadataFor } from "@/lib/page-meta";
 
 // Pages are prerendered (or rendered once on first visit and cached) so they
 // are served from Vercel's edge instead of running a function on every visit.
 export function generateStaticParams() {
-  const pages = ["", "quran", "meaning", "hifz", "learn", "about", "privacy", "terms", "saved", "profile"];
-  return [
-    ...pages.map((page) => ({ path: page ? [page] : [] })),
-    ...chapters.map((_, index) => ({ path: ["surah", String(index + 1)] })),
-  ];
-}
-
-const brand = "নূরপাঠ";
-const staticTitles: Record<string, [string, string]> = {
-  quran: ["সব সূরা — আরবি, বাংলা অনুবাদ ও তিলাওয়াত", "All 114 surahs with Bangla translation and recitation."],
-  meaning: ["কুরআনের বাংলা অর্থ", "Bangla meaning of every ayah, with the published notes."],
-  hifz: ["হিফজ — কুরআন মুখস্থ করুন", "Memorise surahs ayah by ayah with hidden text, repetition and daily review."],
-  learn: ["শব্দে শব্দে আরবি শিখুন", "Practise Quranic Arabic words with Bangla meanings."],
-  about: ["নূরপাঠ পরিচিতি ও উৎস", "About Noorpath and its sources."],
-  privacy: ["গোপনীয়তা", "Privacy policy."],
-  terms: ["ব্যবহারের শর্ত", "Terms of use."],
-  saved: ["সংরক্ষিত", "Saved verses."],
-  profile: ["প্রোফাইল", "Your profile."],
-};
-
-/** The first ayahs of a surah, sent with the page so reading starts at once. */
-async function readerPreview(id: number) {
-  const verses = await chapter(id, "7").catch(() => []);
-  return verses.slice(0, 5).map((verse) => ({ ...verse, audio: { url: verse.audio.url } }));
+  // Surah, meaning, hifz, learn and profile have their own routes (app/surah and
+  // so on), so each page only downloads its own code.
+  const pages = ["", "quran", "meaning", "about", "privacy", "terms", "saved"];
+  return pages.map((page) => ({ path: page ? [page] : [] }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ path?: string[] }> }): Promise<Metadata> {
-  const path = (await params).path || [];
-  const page = path.join("/");
-  const surah = /^(?:surah|meaning)\/(\d+)(?:\/(\d+))?$/.exec(page);
-  if (surah) {
-    const id = Number(surah[1]);
-    const info = chapters[id - 1];
-    if (!info) return {};
-    const ayah = surah[2] ? Number(surah[2]) : undefined;
-    const name = `সূরা ${title(id)} (${info.en})`;
-    const meaning = page.startsWith("meaning");
-    const heading = meaning
-      ? `${name}${ayah ? ` ${id}:${ayah}` : ""} — বাংলা অর্থ`
-      : `${name} — আরবি, বাংলা অনুবাদ, শব্দার্থ ও তিলাওয়াত`;
-    const description = meaning
-      ? `Surah ${info.en} ${ayah ? `${id}:${ayah} ` : ""}Bangla meaning with the translator's notes. ${info.count} ayahs.`
-      : `Surah ${info.en} (${info.ar}) — ${info.count} ayahs. Arabic text, Bangla translation, word-by-word meanings, Bangla pronunciation and recitation.`;
-    return {
-      title: `${heading} | ${brand}`,
-      description,
-      alternates: { canonical: ayah && ayah > 1 ? `/${page}` : `/${path[0]}/${id}` },
-    };
-  }
-  const known = staticTitles[page];
-  if (!known) return page ? {} : { alternates: { canonical: "/" } };
-  return {
-    title: `${known[0]} | ${brand}`,
-    description: known[1],
-    alternates: { canonical: `/${page}` },
-    ...(page === "saved" || page === "profile" ? { robots: { index: false } } : {}),
-  };
+  return metadataFor((await params).path || []);
 }
 
 export default async function Page({ params }: { params: Promise<{ path?: string[] }> }) {
   const path = (await params).path || [];
   const page = path.join("/");
 
-  if (!page) return <Home demo={!live} seed={await chapter(1, "7").catch(() => [])} />;
+  if (!page) return <Home demo={!live} />;
   if (page === "quran") return <Browser />;
   if (page === "meaning") return <Browser meaning />;
-  if (/^meaning\/[1-9]\d*(?:\/[1-9]\d*)?$/.test(page)) {
-    const id = Number(path[1]);
-    const ayah = Number(path[2] ?? 1);
-    const surah = chapters[id - 1];
-    if (!surah || ayah > surah.count) notFound();
-    const [arabic, passage] = await Promise.all([tanzilText(id), bengaliMeaning(id, ayah)]);
-    return <MeaningReader id={id} ayah={ayah} arabic={arabic[ayah - 1].text_uthmani} passage={passage} />;
-  }
-  if (page === "learn")
-    return (
-      <Suspense>
-        <LearnFromAddress />
-      </Suspense>
-    );
-  if (page === "hifz") return <Hifz />;
   if (page === "saved") return <Saved />;
-  if (page === "profile") return <Profile />;
-  if (/^surah\/\d+$/.test(page) && +path[1] >= 1 && +path[1] <= 114)
-    return <Reader key={path[1]} id={+path[1]} demo={!live} preview={await readerPreview(+path[1])} />;
 
   const pages: Record<string, { title: [string, string]; content: React.ReactNode; english: React.ReactNode }> = {
     about: {

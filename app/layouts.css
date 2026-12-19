@@ -305,3 +305,8 @@
   [data-layout="zen"] .nav-mobile a svg { width: 22px; height: 22px; }
   [data-layout="zen"] .ayah { padding-block: 28px; }
 }
+
+/* Reading goal card in each design */
+[data-layout="studio"] .home-goal { padding: 16px 20px; border: 0; border-radius: var(--radius-lg); background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
+[data-layout="zen"] .home-goal { border-color: transparent; }
+[data-layout="mushaf"] .home-goal { text-align: center; border-block: 3px double var(--line-strong); }

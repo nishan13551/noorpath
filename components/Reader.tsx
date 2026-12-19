@@ -1,13 +1,17 @@
 "use client";
 import { memo, useEffect, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { BookOpen, Bookmark, Check, Headphones, Play, Volume2, X, List } from "lucide-react";
+import { BookOpen, Bookmark, Check, CheckCheck, Headphones, Play, Share2, Volume2, X, List } from "lucide-react";
+import dynamic from "next/dynamic";
 import { chapters, plain, verseTokens, words, Verse, Word, surahStream } from "@/lib/content";
 import morphology from "@/data/morphology.json";
 import { useApp, useChapter, useUI } from "./store";
 import ReciterSelect from "./ReciterSelect";
 import WordReading from "./WordReading";
-import type { Progress } from "@/lib/progress";
+import SurahDownload from "./SurahDownload";
+
+const ShareAyah = dynamic(() => import("./ShareAyah"), { ssr: false });
+import { dayKey, type Progress } from "@/lib/progress";
 import { interfaceLanguage } from "@/lib/ui";
 
 const categories: Record<string, [string, string]> = {
@@ -216,7 +220,7 @@ function WordDetailSheet({
   );
 }
 
-type AyahApi = { play: (index: number) => void; bookmark: (key: string) => void; study: (key: string) => void; open: (v: Verse, w: Word) => void };
+type AyahApi = { play: (index: number) => void; share: (v: Verse) => void; bookmark: (key: string) => void; study: (key: string) => void; open: (v: Verse, w: Word) => void };
 type AyahProps = {
   v: Verse; index: number; surahId: number; language: Progress["language"]; api: RefObject<AyahApi | null>;
   active: boolean; spokenWord: number; selectedWord: number; showWords: boolean; pron: boolean;
@@ -235,6 +239,9 @@ const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, acti
         <div className="ayah-actions">
           <button className="icon-btn" aria-label={t(`আয়াত ${number(n)} শুনুন`, `Play verse ${number(n)}`)} disabled={!canPlay} onClick={() => api.current?.play(index)}>
             <Play size={18} />
+          </button>
+          <button className="icon-btn" aria-label={t(`আয়াত ${number(n)} ছবি হিসেবে শেয়ার করুন`, `Share verse ${number(n)} as a picture`)} onClick={() => api.current?.share(v)}>
+            <Share2 size={18} />
           </button>
           <button className="icon-btn" aria-label={bookmarked ? t("বুকমার্ক সরান", "Remove bookmark") : t("বুকমার্ক করুন", "Bookmark verse")} aria-pressed={bookmarked} onClick={() => api.current?.bookmark(v.verse_key)}>
             <Bookmark size={18} />
@@ -281,7 +288,7 @@ const firstSlice = 24;
 const slice = 12;
 
 export default function Reader({ id, demo, preview }: { id: number; demo: boolean; preview?: Verse[] }) {
-  const { p, ready, study, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
+  const { p, ready, study, set, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
   const { t, number, surah } = useUI();
   const { data, error, mutate, isLoading } = useChapter(ready ? id : null, p.reciter, true);
   // Word study needs word data; only the Tanzil fallback lacks it.
@@ -300,11 +307,13 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
   const [mode, setMode] = useState(true);
   const [pron, setPron] = useState(false);
   const [selected, select] = useState<{ v: Verse; w: Word } | null>(null);
+  const [sharing, setSharing] = useState<Verse | null>(null);
   const followedHash = useRef("");
   const api = useRef<AyahApi | null>(null);
   useEffect(() => {
     api.current = {
       play: (index) => { if (data) play(data, index, false, p.reciter); },
+      share: (verse) => setSharing(verse),
       bookmark: (key) => toggle("bookmarks", key),
       study,
       open: (v, w) => {
@@ -344,6 +353,7 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
           <p className="reader-index">{number(id)} / {number(114)}</p>
           <h1>{t("সূরা", "Surah")} {surah(id)}</h1>
           <p className="subtitle">{number(chapters[id - 1].count)} {t("আয়াত", "verses")} {!hasStudy && t(" · আরবি ও তিলাওয়াত", " · Arabic and audio")}</p>
+          <SurahDownload id={id} reciter={p.reciter} />
         </div>
         <p className="arabic reader-surah-ar" lang="ar" dir="rtl">{chapters[id - 1].ar}</p>
       </header>
@@ -424,9 +434,26 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
             />
           ))}
           </div>
+          {data && shown >= total && total > 0 && (() => {
+            const allRead = data.every((v) => p.studied.includes(v.verse_key));
+            return (
+              <div className="surah-finish">
+                <button className="btn btn-secondary" disabled={allRead} onClick={() => set((old) => ({
+                  ...old,
+                  studied: Array.from(new Set([...old.studied, ...data.map((v) => v.verse_key)])),
+                  last: data[data.length - 1].verse_key,
+                  days: Array.from(new Set([...old.days, dayKey()])),
+                }))}>
+                  <CheckCheck size={18} /> {allRead ? t("পুরো সূরা পড়া হয়েছে", "Whole surah read") : t("পুরো সূরা পড়া শেষ", "Mark whole surah as read")}
+                </button>
+                {id < 114 && <Link className="btn btn-primary" href={`/surah/${id + 1}`}>{t("পরের সূরা", "Next surah")}: {surah(id + 1)} →</Link>}
+              </div>
+            );
+          })()}
         </>
       )}
 
+      {sharing && <ShareAyah verse={sharing} onClose={() => setSharing(null)} />}
       {selected && data && <WordDetailSheet {...selected} all={data} canPlay={canPlay} onClose={() => select(null)} />}
     </div>
   );

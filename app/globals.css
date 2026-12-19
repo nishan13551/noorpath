@@ -847,3 +847,35 @@ html[lang="en"] h1, html[lang="en"] .brand { font-family: Georgia, serif; }
 .tafsir-select { display: grid; gap: 4px; max-width: 360px; margin: 4px 0 8px; }
 .tafsir-body p { color: var(--text); line-height: 1.85; }
 .meaning-notes .tafsir-credit { padding-top: 4px; font-size: 13px; white-space: normal; }
+
+/* Share an ayah as a picture */
+.share-ayah { width: min(440px, calc(100% - 24px)); max-height: 92dvh; }
+.share-preview { display: grid; place-items: center; min-height: 0; flex: 1 1 auto; aspect-ratio: 4 / 5; max-height: 62dvh; margin: 0 auto 12px; color: var(--text-muted); }
+.share-preview img { width: auto; height: 100%; max-width: 100%; object-fit: contain; border-radius: var(--radius); box-shadow: var(--shadow); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.share-actions .btn { flex: 1 1 140px; justify-content: center; }
+.surah-finish { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 28px 0 8px; }
+.daily-placeholder { display: grid; gap: 14px; padding: 18px 0 22px; }
+.daily-placeholder span { height: 22px; border-radius: 4px; background: var(--line); opacity: .45; }
+.daily-placeholder span:first-child { height: 40px; }
+.daily-placeholder span:last-child { width: 60%; }
+.home-goal { order: 3; grid-column: 1 / -1; display: grid; gap: 8px; padding: 14px 0 6px; border-block: 1px solid var(--line); }
+.home-goal h2 { font-size: 19px; }
+.home-goal p { color: var(--text-muted); font-size: 15px; }
+.home-goal strong { color: var(--danger); font-weight: 600; }
+.goal-bar { position: relative; height: 10px; border-radius: 999px; background: var(--primary-light); overflow: hidden; }
+.goal-bar span { position: absolute; inset: 0 auto 0 0; background: var(--primary); border-radius: inherit; transition: width .4s; }
+.home-goal .goal-count { font-size: 13px; font-variant-numeric: tabular-nums; }
+.plan-grid { margin-top: 16px; }
+.plan-card { display: grid; gap: 12px; align-content: start; scroll-margin-top: 90px; }
+.plan-heading { display: flex; align-items: center; gap: 8px; }
+.plan-heading > span { width: 32px; height: 32px; display: grid; place-items: center; background: var(--primary-light); color: var(--primary); border-radius: 8px; }
+.plan-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.plan-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.plan-row input[type="time"] { width: auto; min-height: 44px; }
+.offline-list { list-style: none; margin: 0; padding: 0; }
+.offline-list li { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--line); }
+.offline-list li a { font-weight: 600; color: var(--text); }
+.offline-list li .icon-btn { margin-inline-start: auto; }
+.plan-card > .btn { justify-self: start; }
+.reader-heading .surah-download { margin-top: 6px; margin-inline-start: -8px; }
