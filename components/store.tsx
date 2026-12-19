@@ -77,6 +77,14 @@ type Store = {
   notice: string;
   notify: (s: string) => void;
   user: string | null;
+  /** The shared player: whether it has something loaded, and what. */
+  playerOpen: boolean;
+  playerSurah: number;
+  playerReciter: ReciterId;
+  /** Previous/next surah, or verse when single verses are playing. */
+  canStep: (direction: 1 | -1) => boolean;
+  step: (direction: 1 | -1) => void;
+  closePlayer: () => void;
 };
 /** A random surah other than the current one, avoiding the last 20 heard. */
 function pickRandomSurah(current: number, history: number[]) {
@@ -369,6 +377,17 @@ export function Provider({ children }: { children: ReactNode }) {
   const timing = current?.audio.timing;
   const playerSurah = surahTrack?.id ?? Number(active.split(":")[0]);
   const playerReciter = surahTrack?.reciter ?? mediaReciter;
+  const playerOpen = Boolean(current || surahTrack);
+  const canStep = (direction: 1 | -1) => surahTrack ? canSkip(direction) : direction === 1 ? at < list.length - 1 : at > 0;
+  const step = (direction: 1 | -1) => surahTrack ? skipSurah(direction) : play(list, at + direction, continuous.current);
+  function closePlayer() {
+    audio.current?.pause();
+    activeTrack.current = null;
+    setSurahTrack(null);
+    setList([]);
+  }
+  // The Pulse and Bento designs draw their own player.
+  const ownPlayer = p.layout === "pulse" || p.layout === "bento";
 
   function finishVerse(el: HTMLAudioElement) {
     if (!current || activeTrack.current !== current) return;
@@ -515,6 +534,12 @@ export function Provider({ children }: { children: ReactNode }) {
         notice,
         notify,
         user,
+        playerOpen,
+        playerSurah,
+        playerReciter,
+        canStep,
+        step,
+        closePlayer,
       }}
     >
       {offline && <div role="status" className="offline">{t("আপনি অফলাইনে আছেন। খোলা পাঠ ও স্থানীয় অগ্রগতি ব্যবহার করতে পারবেন।", "You’re offline. Open readings and saved progress are still available.")}</div>}
@@ -576,7 +601,7 @@ export function Provider({ children }: { children: ReactNode }) {
           } else finishVerse(el);
         }}
       />
-      {(current || (surahTrack && pathname !== "/")) && (
+      {!ownPlayer && (current || (surahTrack && pathname !== "/")) && (
         <aside className="player" aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}>
           <div className="player-info">
             <strong className="player-title">
@@ -648,12 +673,7 @@ export function Provider({ children }: { children: ReactNode }) {
             <button
               className="player-btn"
               aria-label={t("প্লেয়ার বন্ধ করুন", "Close player")}
-              onClick={() => {
-                audio.current?.pause();
-                activeTrack.current = null;
-                setSurahTrack(null);
-                setList([]);
-              }}
+              onClick={closePlayer}
             >
               <X size={20} />
             </button>

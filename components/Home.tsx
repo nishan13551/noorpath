@@ -9,6 +9,10 @@ import { dailyPick, dayKey, goalStatus } from "@/lib/progress";
 import { useApp, useUI, useVerse } from "./store";
 import HomePlayer from "./HomePlayer";
 import NowReciting from "./NowReciting";
+import { useLayout } from "./useLayout";
+
+const PulseHome = dynamic(() => import("./designs/PulseHome"));
+const BentoHome = dynamic(() => import("./designs/BentoHome"));
 
 const ShareAyah = dynamic(() => import("./ShareAyah"), { ssr: false });
 
@@ -32,7 +36,14 @@ export function SurahCard({ id, meaning = false }: { id: number; meaning?: boole
   );
 }
 
-export default function Home({ demo, daily }: { demo: boolean; daily?: Verse }) {
+export default function Home(props: { demo: boolean; daily?: Verse }) {
+  const layout = useLayout();
+  if (layout === "pulse") return <PulseHome {...props} />;
+  if (layout === "bento") return <BentoHome {...props} />;
+  return <ClassicHome {...props} />;
+}
+
+function ClassicHome({ demo, daily }: { demo: boolean; daily?: Verse }) {
   const { p, ready, play, toggle } = useApp();
   const { t, number, surah } = useUI();
   // The page arrives with Bangladesh's verse of the day; a phone whose own date

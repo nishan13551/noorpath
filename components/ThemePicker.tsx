@@ -1,5 +1,5 @@
 "use client";
-import { BookOpenText, Check, Feather, LayoutTemplate, PanelLeft, Sparkles } from "lucide-react";
+import { AudioLines, BookOpenText, Check, Feather, LayoutGrid, LayoutTemplate, PanelLeft, Sparkles } from "lucide-react";
 import type { Progress } from "@/lib/progress";
 import { useApp, useUI } from "./store";
 
@@ -9,6 +9,8 @@ export const layouts: { id: Progress["layout"]; bn: string; en: string; hint: [s
   { id: "mushaf", bn: "মুসহাফ", en: "Mushaf", hint: ["ছাপা কুরআনের পাতার মতো", "Like a printed Quran page"], Icon: BookOpenText },
   { id: "studio", bn: "স্টুডিও", en: "Studio", hint: ["পাশে মেনু, অ্যাপের মতো", "App style with a side menu"], Icon: PanelLeft },
   { id: "zen", bn: "জেন", en: "Zen", hint: ["নিরিবিলি, শুধু পাঠ", "Quiet and minimal"], Icon: Feather },
+  { id: "pulse", bn: "পালস", en: "Pulse", hint: ["নতুন: গানের অ্যাপের মতো, নিচে প্লেয়ার", "New: music-app style, player at the bottom"], Icon: AudioLines },
+  { id: "bento", bn: "বেন্টো", en: "Bento", hint: ["নতুন: টাইল, সার্চ বার, ভাসমান প্লেয়ার", "New: tiles, search bar, floating player"], Icon: LayoutGrid },
 ];
 
 /** The colour themes, with the two colours shown in each swatch. */
