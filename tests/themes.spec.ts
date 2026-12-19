@@ -32,3 +32,25 @@ test('the moving sky can be switched off and the desktop header has a theme menu
   await expect(page.locator('.deck-art .night-sky')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('noor:guest') || '{}'))).toMatchObject({ palette: 'layl', sky: false });
 });
+
+test('a whole-site design can be picked and changes the page layout', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await page.addInitScript(() => { if (!localStorage.getItem('noor:guest')) localStorage.setItem('noor:guest', JSON.stringify({ language: 'en' })); });
+  await page.goto('/quran');
+  await expect(page.locator('html')).not.toHaveAttribute('data-layout', /mushaf|studio|zen/);
+  const header = page.locator('header[role="banner"]');
+  expect((await header.boundingBox())!.width).toBeGreaterThan(1000);
+
+  // Studio turns the header into a side menu.
+  await page.getByRole('button', { name: 'Change theme' }).click();
+  await page.locator('#theme-menu').getByRole('button', { name: /^Studio/ }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-layout', 'studio');
+  await expect.poll(async () => (await header.boundingBox())!.width).toBeLessThan(300);
+  await expect(page.getByRole('link', { name: 'Surahs' }).first()).toBeVisible();
+
+  // The design is kept and applied before the app loads.
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-layout', 'studio');
+  expect((await header.boundingBox())!.width).toBeLessThan(300);
+});

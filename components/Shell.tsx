@@ -67,10 +67,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="container header-inner">
           <Link href="/" className="brand" aria-label={t("নূরপাঠ - হোম", "Noorpath – Home")}>
             <BrandMark />
-            {t("নূরপাঠ", "Noorpath")}
+            <span className="brand-text">
+              {t("নূরপাঠ", "Noorpath")}
+              {/* Shown by the Mushaf and Studio designs only. */}
+              <span className="brand-tagline">{t("কুরআন পড়ুন, শব্দে শব্দে বুঝুন", "Read the Quran, word by word")}</span>
+            </span>
           </Link>
 
           <nav className="nav-desktop" aria-label={t("প্রধান নেভিগেশন", "Main navigation")}>
+            <span className="nav-heading" aria-hidden="true">{t("মেনু", "Menu")}</span>
             {desktopLinks.map(([href, label, en, Icon]) => (
               <Link key={href} className={current(href) ? "current" : ""} href={href} aria-current={current(href) ? "page" : undefined}>
                 <Icon size={18} />
