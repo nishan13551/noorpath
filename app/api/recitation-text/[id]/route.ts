@@ -38,5 +38,5 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       bengali: translations[index],
       timing,
     };
-  }), { headers: { "Cache-Control": "public, max-age=300, s-maxage=3600" } });
+  }), { headers: { "Cache-Control": "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400" } });
 }

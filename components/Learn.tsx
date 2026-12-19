@@ -1,12 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { RotateCcw, ArrowRight, Volume2, Check } from "lucide-react";
 import { useApp, useChapter, useUI } from "./store";
 import { Loading } from "./Reader";
 import { words } from "@/lib/content";
 import { dayKey, add } from "@/lib/progress";
 import WordReading from "./WordReading";
+
+/** Reads the word to practise from the address (/learn?word=2:255:3). */
+export function LearnFromAddress() {
+  const target = useSearchParams().get("word") ?? undefined;
+  return <Learn key={target} target={target} />;
+}
 
 export default function Learn({ target }: { target?: string }) {
   const { p, toggle, set, wordAudio, play } = useApp();

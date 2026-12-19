@@ -169,7 +169,7 @@ export default function HomePlayer() {
       </header>
 
       <div className="home-deck">
-        <div className={`deck-art${p.sky && ready ? " has-sky" : ""}`}>
+        <div className="deck-art">
           {p.sky && ready && <NightSky palette={p.palette} dark={p.dark} />}
           <div className="deck-art-header">
             <span className="deck-number">{t("সূরা", "Surah")} {number(id)} / {number(chapters.length)}</span>
