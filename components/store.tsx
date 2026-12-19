@@ -32,6 +32,18 @@ export function useChapter(id: number | null, reciter: ReciterId = "7", keepPrev
     { revalidateOnFocus: false, shouldRetryOnError: false, keepPreviousData },
   );
 }
+/** One ayah, e.g. for the verse of the day. */
+export function useVerse(key: string | null, reciter: ReciterId = "7") {
+  return useSWR<Verse>(
+    key === null ? null : `/api/verse/${key.replace(":", "/")}?reciter=${reciter}`,
+    async (url: string) => {
+      const r = await fetch(url);
+      if (!r.ok) throw Error();
+      return r.json();
+    },
+    { revalidateOnFocus: false, shouldRetryOnError: false },
+  );
+}
 export type SleepTimer = { kind: "time"; at: number } | { kind: "end" } | null;
 /** Repeat ayahs from–to of the playing surah; times 0 means until stopped. */
 export type AyahLoop = { id: number; from: number; to: number; times: number; done: number } | null;

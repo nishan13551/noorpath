@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { reciters, verseSchema, Verse } from "./content";
+import { reciters, type Verse } from "./content";
+import { verseSchema } from "./verse-schema";
 import type { ReciterId } from "./progress";
 import { attachTimings } from "./recitations";
 import { tanzilChapter, tanzilText } from "./tanzil";
@@ -36,7 +37,20 @@ async function authorize() {
   expires = Date.now() + (data.expires_in - 60) * 1000;
   return token;
 }
+/** Amiri Quran draws the open fathatan only at its standard code point (U+08F0), not U+065E. */
+const openTanween = (text: string) => text.replaceAll("\u065E", "\u08F0");
+
 export async function chapter(id: number, reciter: string): Promise<Verse[]> {
+  const verses = await sourceChapter(id, reciter);
+  for (const verse of verses) {
+    verse.text_uthmani = openTanween(verse.text_uthmani);
+    if (verse.preface) verse.preface = openTanween(verse.preface);
+    for (const word of verse.words) word.text_uthmani = openTanween(word.text_uthmani);
+  }
+  return verses;
+}
+
+async function sourceChapter(id: number, reciter: string): Promise<Verse[]> {
   if (
     !Number.isInteger(id) ||
     id < 1 ||

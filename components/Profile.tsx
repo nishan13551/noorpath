@@ -8,6 +8,7 @@ import { getDb, hasDb } from "@/lib/db";
 import { schema } from "@/lib/progress";
 import ThemePicker from "./ThemePicker";
 import ReciterSelect from "./ReciterSelect";
+import { GoalSettings, OfflineSurahs, ReminderSettings } from "./ProfilePlans";
 import { streak } from "@/lib/progress";
 
 export default function Profile() {
@@ -86,6 +87,12 @@ export default function Profile() {
             <ReciterSelect id="profile-reciter" />
           </div>
         </section>
+      </div>
+
+      <div className="profile-grid plan-grid">
+        <GoalSettings />
+        <ReminderSettings />
+        <OfflineSurahs />
       </div>
 
       <section className="card card-padded" style={{ marginTop: "16px" }}>

@@ -105,9 +105,42 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request, PAGE_CACHE, "/"));
   } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(?:woff2?|png|svg|ico|webmanifest)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
-  } else if (/^\/api\/(?:chapter|recitation-text|tafsir)\//.test(url.pathname)) {
+  } else if (/^\/api\/(?:chapter|recitation-text|tafsir|verse)\//.test(url.pathname)) {
     event.respondWith(staleWhileRevalidate(event, PAGE_CACHE));
   } else if (url.pathname.startsWith("/api/") || url.searchParams.has("_rsc")) {
     event.respondWith(networkFirst(request, PAGE_CACHE));
   }
+});
+
+// Daily reminder (Android Chrome, installed app): the phone wakes this about
+// once a day; the text follows the language saved by the page.
+self.addEventListener("periodicsync", (event) => {
+  if (event.tag !== "daily-reading") return;
+  event.waitUntil(
+    caches.open(PAGE_CACHE)
+      .then((cache) => cache.match("/reminder-language"))
+      .then((hit) => (hit ? hit.text() : "bn"))
+      .catch(() => "bn")
+      .then((language) => self.registration.showNotification(
+        language === "en" ? "Time for today's reading" : "আজকের তিলাওয়াতের সময়",
+        {
+          body: language === "en" ? "Read or listen to a few ayahs today." : "আজ কয়েকটি আয়াত পড়ুন বা শুনুন।",
+          icon: "/icons/noorpath-192.png",
+          badge: "/icons/noorpath-192.png",
+          tag: "daily-reading",
+          data: { url: "/" },
+        },
+      )),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => client.url.startsWith(self.location.origin));
+      return open ? open.focus().then((client) => client.navigate?.(target)) : self.clients.openWindow(target);
+    }),
+  );
 });

@@ -1,39 +1,48 @@
-import { z } from "zod";
+import { z } from "zod/mini";
+
+// zod/mini keeps the browser download small; each field falls back to its default.
+const d = <T extends z.core.$ZodType>(schema: T, value: z.core.util.NoUndefined<z.core.output<T>>) => z._default(schema, value);
+const safe = <T extends z.core.$ZodType>(schema: T, value: z.core.util.NoUndefined<z.core.output<T>>) => z._default(z.catch(schema, value), value);
+const reciter = z.enum(["7", "1", "8"]);
 export const schema = z.object({
-  bookmarks: z.array(z.string()).default([]),
-  saved: z.array(z.string()).default([]),
-  learned: z.array(z.string()).default([]),
-  studied: z.array(z.string()).default([]),
-  days: z.array(z.string()).default([]),
-  last: z.string().default("1:1"),
-  dark: z.boolean().default(false),
+  bookmarks: d(z.array(z.string()), []),
+  saved: d(z.array(z.string()), []),
+  learned: d(z.array(z.string()), []),
+  studied: d(z.array(z.string()), []),
+  days: d(z.array(z.string()), []),
+  last: d(z.string(), "1:1"),
+  dark: d(z.boolean(), false),
+  /** Whole-site design; classic is the original. */
+  layout: safe(z.enum(["classic", "mushaf", "studio", "zen"]), "classic"),
   /** Colour theme; parchment is the original look and the default. */
-  layout: z.enum(["classic", "mushaf", "studio", "zen"]).catch("classic").default("classic"),
-  palette: z.enum(["parchment", "madinah", "layl", "iznik", "desert"]).catch("parchment").default("parchment"),
+  palette: safe(z.enum(["parchment", "madinah", "layl", "iznik", "desert"]), "parchment"),
   /** The moving 3D night sky behind the home player. */
-  sky: z.boolean().catch(true).default(true),
-  language: z.enum(["bn", "en"]).default("bn"),
-  reciter: z.enum(["7", "1", "8"]).default("7"),
-  speed: z.number().default(1),
-  volume: z.number().min(0).max(1).catch(1).default(1),
-  repeat: z.boolean().default(false),
-  shuffle: z.boolean().default(false),
-  surahRepeat: z.enum(["all", "one", "off"]).catch("all").default("all"),
+  sky: safe(z.boolean(), true),
+  language: d(z.enum(["bn", "en"]), "bn"),
+  reciter: d(reciter, "7"),
+  speed: d(z.number(), 1),
+  volume: safe(z.number().check(z.minimum(0), z.maximum(1)), 1),
+  repeat: d(z.boolean(), false),
+  shuffle: d(z.boolean(), false),
+  surahRepeat: safe(z.enum(["all", "one", "off"]), "all"),
   /** Where the surah player last was, for "continue listening". */
-  resume: z
-    .object({ id: z.number().int().min(1).max(114), reciter: z.enum(["7", "1", "8"]), t: z.number().min(0) })
-    .nullable()
-    .catch(null)
-    .default(null),
+  resume: safe(
+    z.nullable(z.object({ id: z.number().check(z.int(), z.minimum(1), z.maximum(114)), reciter, t: z.number().check(z.minimum(0)) })),
+    null,
+  ),
   /** Memorised ayahs ("2:255") in Leitner boxes, with the next review day. */
-  hifz: z
-    .record(z.string(), z.object({ box: z.number().int().min(0).max(6), due: z.string() }))
-    .catch({})
-    .default({}),
-  hifzSurah: z.number().int().min(1).max(114).catch(1).default(1),
-  tafsir: z.enum(["ahsanul", "zakaria", "mokhtasar", "ibnkathir", "fathulmajid"]).catch("ahsanul").default("ahsanul"),
-  attempts: z.number().default(0),
-  correct: z.number().default(0),
+  hifz: safe(z.record(z.string(), z.object({ box: z.number().check(z.int(), z.minimum(0), z.maximum(6)), due: z.string() })), {}),
+  hifzSurah: safe(z.number().check(z.int(), z.minimum(1), z.maximum(114)), 1),
+  tafsir: safe(z.enum(["ahsanul", "zakaria", "mokhtasar", "ibnkathir", "fathulmajid"]), "ahsanul"),
+  /** Finish the whole Quran in `days` days, counted from `start` (ayahs already read: `base`). */
+  goal: safe(
+    z.nullable(z.object({ days: z.number().check(z.int(), z.minimum(1), z.maximum(3650)), start: z.string(), base: z.number().check(z.int(), z.minimum(0)) })),
+    null,
+  ),
+  /** Daily reading reminder: local time, and whether this device shows notifications. */
+  reminder: safe(z.nullable(z.object({ time: z.string().check(z.regex(/^([01]\d|2[0-3]):[0-5]\d$/)), notify: z.boolean() })), null),
+  attempts: d(z.number(), 0),
+  correct: d(z.number(), 0),
 });
 export type Progress = z.infer<typeof schema>;
 export type ReciterId = Progress["reciter"];
@@ -61,4 +70,34 @@ export const hifzIntervals = [1, 1, 3, 7, 14, 30, 60];
 export function addDays(day: string, days: number) {
   const [y, m, d] = day.split("-").map(Number);
   return dayKey(new Date(y, m - 1, d + days));
+}
+
+export const totalAyahs = 6236;
+export type Goal = NonNullable<Progress["goal"]>;
+const dayNumber = (day: string) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+};
+/** How a khatm goal is going: today's share, what is left and whether the reader is behind. */
+export function goalStatus(goal: Goal, read: number, today = dayKey()) {
+  const target = Math.max(1, totalAyahs - goal.base);
+  const done = Math.min(target, Math.max(0, read - goal.base));
+  const day = Math.min(goal.days, Math.max(1, dayNumber(today) - dayNumber(goal.start) + 1));
+  const expected = Math.ceil((target * day) / goal.days);
+  const daysLeft = Math.max(1, goal.days - day + 1);
+  const overdue = dayNumber(today) - dayNumber(goal.start) + 1 > goal.days;
+  return {
+    target,
+    done,
+    day,
+    percent: Math.floor((done / target) * 100),
+    perDay: Math.ceil((target - done) / daysLeft),
+    behind: Math.max(0, expected - done),
+    finished: done >= target,
+    overdue: overdue && done < target,
+  };
+}
+/** The same ayah all day, a different one each day. */
+export function dailyPick<T>(items: readonly T[], today = dayKey()) {
+  return items[((dayNumber(today) % items.length) + items.length) % items.length];
 }

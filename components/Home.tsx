@@ -1,12 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { ArrowRight, Bookmark, Play } from "lucide-react";
-import { chapters, featured, plain, Verse } from "@/lib/content";
-import { dayKey } from "@/lib/progress";
-import { useApp, useChapter, useUI } from "./store";
+import dynamic from "next/dynamic";
+import { ArrowRight, Bookmark, Play, Share2 } from "lucide-react";
+import { chapters, featured, plain } from "@/lib/content";
+import { dailyAyahs } from "@/lib/daily";
+import { dailyPick, dayKey, goalStatus } from "@/lib/progress";
+import { useApp, useUI, useVerse } from "./store";
 import HomePlayer from "./HomePlayer";
 import NowReciting from "./NowReciting";
+
+const ShareAyah = dynamic(() => import("./ShareAyah"), { ssr: false });
 
 export function SurahCard({ id, meaning = false }: { id: number; meaning?: boolean }) {
   const c = chapters[id - 1];
@@ -28,28 +32,25 @@ export function SurahCard({ id, meaning = false }: { id: number; meaning?: boole
   );
 }
 
-export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
+export default function Home({ demo }: { demo: boolean }) {
   const { p, ready, play, toggle } = useApp();
   const { t, number, surah } = useUI();
-  const [dailyIndex, setIndex] = useState(2);
-
-  useEffect(() => {
-    const d = new Date();
-    const shortAyahs = [2, 3, 5];
-    setIndex(shortAyahs[d.getDate() % shortAyahs.length]);
-  }, []);
+  // Chosen after loading so the page itself can be prebuilt once for every day.
+  const [dailyKey, setDailyKey] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+  useEffect(() => setDailyKey(dailyPick(dailyAyahs)), []);
+  const { data: v, error: dailyError } = useVerse(ready ? dailyKey : null, p.reciter);
+  const [dailySurah] = (dailyKey ?? "1:1").split(":").map(Number);
 
   const id = +p.last.split(":")[0];
   const num = +p.last.split(":")[1];
-  const { data: alternate } = useChapter(ready ? 1 : null, p.reciter);
-  const audioVerses = alternate ?? (p.reciter === "7" ? seed : undefined);
-  const v = (alternate ?? seed)[dailyIndex];
   const studied = p.studied.filter((k) => k.startsWith(`${id}:`)).length;
   const count = chapters[id - 1]?.count || 7;
   const progressPct = count > 0 ? Math.round((studied / count) * 100) : 0;
   const hifzCount = Object.keys(p.hifz).length;
   const today = dayKey();
   const hifzDue = Object.values(p.hifz).filter(({ due }) => due <= today).length;
+  const goal = p.goal ? goalStatus(p.goal, p.studied.length, today) : null;
 
   return (
     <div className="container home-page">
@@ -57,26 +58,62 @@ export default function Home({ seed, demo }: { seed: Verse[]; demo: boolean }) {
       <NowReciting />
 
       <section className="home-study" aria-label={t("পাঠ ও অনুশীলন", "Reading and practice")}>
-        {v && (
-          <figure className="daily-excerpt">
+        {!dailyError && (
+          <figure className="daily-excerpt" aria-busy={!v}>
             <figcaption>
-              <span>{t("আজকের আয়াত", "Verse of the day")}</span>
+              <span>{t("আজকের আয়াত", "Verse of the day")}</span>
               <div>
-                <button className="icon-btn" aria-label={t("আজকের আয়াত শুনুন", "Play today’s verse")} disabled={!ready || !audioVerses?.[dailyIndex]} onClick={() => audioVerses && play(audioVerses, dailyIndex, false, p.reciter)}>
+                <button className="icon-btn" aria-label={t("আজকের আয়াত শুনুন", "Play today’s verse")} disabled={!ready || !v} onClick={() => v && play([v], 0, false, p.reciter)}>
                   <Play size={18} />
                 </button>
-                <button className="icon-btn" aria-label={p.bookmarks.includes(v.verse_key) ? t("বুকমার্ক সরান", "Remove bookmark") : t("বুকমার্ক করুন", "Bookmark verse")} aria-pressed={p.bookmarks.includes(v.verse_key)} onClick={() => toggle("bookmarks", v.verse_key)}>
+                <button className="icon-btn" aria-label={t("ছবি হিসেবে শেয়ার করুন", "Share as a picture")} disabled={!v} onClick={() => setSharing(true)}>
+                  <Share2 size={18} />
+                </button>
+                <button className="icon-btn" disabled={!v} aria-label={v && p.bookmarks.includes(v.verse_key) ? t("বুকমার্ক সরান", "Remove bookmark") : t("বুকমার্ক করুন", "Bookmark verse")} aria-pressed={!!v && p.bookmarks.includes(v.verse_key)} onClick={() => v && toggle("bookmarks", v.verse_key)}>
                   <Bookmark size={18} />
                 </button>
               </div>
             </figcaption>
-            <p className="daily-verse arabic" lang="ar" dir="rtl">{v.text_uthmani}</p>
-            {v.translations[0] && <p className="daily-translation" lang="bn">{plain(v.translations[0].text)}</p>}
-            <Link className="daily-ref" href={`/surah/1#a${v.verse_number}`}>
-              {surah(1)} · {number(v.verse_key)} · {demo ? t("মুহিউদ্দীন খান", "Muhiuddin Khan") : t("তাইসিরুল কুরআন", "Taisirul Quran")}
-            </Link>
+            {v ? (
+              <>
+                <p className="daily-verse arabic" lang="ar" dir="rtl">{v.text_uthmani}</p>
+                {v.translations[0] && <p className="daily-translation" lang="bn">{plain(v.translations[0].text)}</p>}
+                <Link className="daily-ref" href={`/surah/${dailySurah}#a${v.verse_number}`}>
+                  {surah(dailySurah)} · {number(v.verse_key)} · {demo ? t("মুহিউদ্দীন খান", "Muhiuddin Khan") : t("তাইসিরুল কুরআন", "Taisirul Quran")}
+                </Link>
+              </>
+            ) : (
+              <div className="daily-placeholder" aria-hidden="true"><span /><span /><span /></div>
+            )}
           </figure>
         )}
+        {sharing && v && <ShareAyah verse={v} onClose={() => setSharing(false)} />}
+        <div className="home-goal">
+          <div className="home-goal-text">
+            <h2>{t("খতমের লক্ষ্য", "Reading goal")}</h2>
+            {!goal ? (
+              <p>{t("নির্দিষ্ট দিনে পুরো কুরআন পড়া শেষ করার লক্ষ্য ঠিক করুন।", "Set a goal to finish the whole Quran in a set number of days.")}</p>
+            ) : goal.finished ? (
+              <p>{t("মাশাআল্লাহ! লক্ষ্য পূরণ হয়েছে।", "MashaAllah! Goal complete.")}</p>
+            ) : (
+              <p>
+                {t(`দিন ${number(goal.day)} / ${number(p.goal!.days)} · আজ ${number(goal.perDay)}টি আয়াত পড়ুন`, `Day ${goal.day} of ${p.goal!.days} · read ${goal.perDay} ayahs today`)}
+                {goal.behind > 0 && <> · <strong>{t(`${number(goal.behind)}টি পিছিয়ে`, `${goal.behind} behind`)}</strong></>}
+              </p>
+            )}
+          </div>
+          {goal && (
+            <div className="goal-bar" role="progressbar" aria-label={t("খতমের অগ্রগতি", "Goal progress")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={goal.percent}>
+              <span style={{ width: `${Math.max(goal.percent, 1)}%` }} />
+            </div>
+          )}
+          {goal && (
+            <p className="goal-count">{number(goal.done)} / {number(goal.target)} {t("আয়াত", "ayahs")} · {number(goal.percent)}%</p>
+          )}
+          <Link href={goal ? `/surah/${id}#a${num}` : "/profile#goal"} className="view-all">
+            {goal ? t("পড়া চালিয়ে যান", "Keep reading") : t("লক্ষ্য ঠিক করুন", "Set a goal")} <ArrowRight size={15} />
+          </Link>
+        </div>
         <div className="home-continue">
         <div>
           <h2>{t("শেষ পাঠ", "Last read")}</h2>
