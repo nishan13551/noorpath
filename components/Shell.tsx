@@ -4,6 +4,12 @@ import { usePathname } from "next/navigation";
 import { House, BookOpen, BookMarked, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical, Palette } from "lucide-react";
 import { useApp, useUI } from "./store";
 import ThemePicker from "./ThemePicker";
+import dynamic from "next/dynamic";
+import { useLayout } from "./useLayout";
+
+// Whole new interfaces, loaded only for people who pick them.
+const PulseShell = dynamic(() => import("./designs/PulseShell"));
+const BentoShell = dynamic(() => import("./designs/BentoShell"));
 
 const links = [
   ["/", "হোম", "Home", House],
@@ -26,6 +32,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { p, set, ready, active, surahTrack } = useApp();
   const { t, english } = useUI();
+  const layout = useLayout();
 
   const current = (href: string) =>
     path === href ||
@@ -59,6 +66,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       </>
     );
   }
+
+  if (layout === "pulse") return <PulseShell>{children}</PulseShell>;
+  if (layout === "bento") return <BentoShell>{children}</BentoShell>;
 
   return (
     <>

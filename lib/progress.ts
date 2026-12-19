@@ -13,7 +13,7 @@ export const schema = z.object({
   last: d(z.string(), "1:1"),
   dark: d(z.boolean(), false),
   /** Whole-site design; classic is the original. */
-  layout: safe(z.enum(["classic", "mushaf", "studio", "zen"]), "classic"),
+  layout: safe(z.enum(["classic", "mushaf", "studio", "zen", "pulse", "bento"]), "classic"),
   /** Colour theme; parchment is the original look and the default. */
   palette: safe(z.enum(["parchment", "madinah", "layl", "iznik", "desert"]), "parchment"),
   /** The moving 3D night sky behind the home player. */
