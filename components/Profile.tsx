@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { Bookmark, Flame, BookOpenCheck, Layers } from "lucide-react";
-import { db, useApp, useUI } from "./store";
+import { useApp, useUI } from "./store";
+import { getDb, hasDb } from "@/lib/db";
 import { schema } from "@/lib/progress";
 import ReciterSelect from "./ReciterSelect";
 import { streak } from "@/lib/progress";
@@ -15,9 +16,11 @@ export default function Profile() {
   const [busy, lock] = useState(false);
 
   async function sync(load: boolean) {
-    if (!db || !user || busy) return;
+    const pending = getDb();
+    if (!pending || !user || busy) return;
     lock(true);
     try {
+      const db = await pending;
       if (load) {
         const { data, error } = await db.from("user_progress").select("progress").eq("user_id", user).maybeSingle();
         if (error) throw error;
@@ -82,7 +85,7 @@ export default function Profile() {
 
       <section className="card card-padded" style={{ marginTop: "16px" }}>
         <h2>{t("অ্যাকাউন্ট ও সিঙ্ক", "Account and sync")}</h2>
-        {!db ? (
+        {!hasDb ? (
           <p>{t("আপনি অতিথি হিসেবে শিখছেন। এই ডিভাইসেই অগ্রগতি সংরক্ষিত থাকে।", "You are studying as a guest. Progress is saved on this device.")}</p>
         ) : user ? (
           <>
@@ -90,13 +93,13 @@ export default function Profile() {
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
               <button className="btn btn-primary" disabled={busy} onClick={() => sync(false)}>{t("অনলাইনে রাখুন", "Back up online")}</button>
               <button className="btn btn-secondary" disabled={busy} onClick={() => sync(true)}>{t("ফিরিয়ে আনুন", "Restore progress")}</button>
-              <button className="btn btn-ghost" onClick={() => db?.auth.signOut()}>{t("সাইন আউট", "Sign out")}</button>
+              <button className="btn btn-ghost" onClick={() => void getDb()?.then((db) => db.auth.signOut())}>{t("সাইন আউট", "Sign out")}</button>
             </div>
           </>
         ) : (
           <form onSubmit={handleSubmit(async ({ email }) => {
             try {
-              const { error } = await db!.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/profile` } });
+              const { error } = await (await getDb())!.auth.signInWithOtp({ email, options: { emailRedirectTo: `${location.origin}/profile` } });
               notify(error ? t("লিংক পাঠানো যায়নি।", "Could not send the link.") : t("সাইন-ইন লিংকের জন্য ইমেইল দেখুন।", "Check your email for the sign-in link."));
             } catch { notify(t("সংযোগ পাওয়া যায়নি।", "Could not connect.")); }
           })} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
