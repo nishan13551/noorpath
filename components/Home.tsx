@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight, Bookmark, Play, Share2 } from "lucide-react";
-import { chapters, featured, plain } from "@/lib/content";
+import { chapters, featured, plain, type Verse } from "@/lib/content";
 import { dailyAyahs } from "@/lib/daily";
 import { dailyPick, dayKey, goalStatus } from "@/lib/progress";
 import { useApp, useUI, useVerse } from "./store";
@@ -32,14 +32,19 @@ export function SurahCard({ id, meaning = false }: { id: number; meaning?: boole
   );
 }
 
-export default function Home({ demo }: { demo: boolean }) {
+export default function Home({ demo, daily }: { demo: boolean; daily?: Verse }) {
   const { p, ready, play, toggle } = useApp();
   const { t, number, surah } = useUI();
-  // Chosen after loading so the page itself can be prebuilt once for every day.
-  const [dailyKey, setDailyKey] = useState<string | null>(null);
+  // The page arrives with Bangladesh's verse of the day; a phone whose own date
+  // differs (another time zone) switches to its local day's verse.
+  const [dailyKey, setDailyKey] = useState<string | null>(daily?.verse_key ?? null);
   const [sharing, setSharing] = useState(false);
   useEffect(() => setDailyKey(dailyPick(dailyAyahs)), []);
-  const { data: v, error: dailyError } = useVerse(ready ? dailyKey : null, p.reciter);
+  const { data, error: dailyError } = useVerse(ready ? dailyKey : null, p.reciter);
+  const prebuilt = daily && daily.verse_key === dailyKey ? daily : undefined;
+  const v = data ?? prebuilt;
+  // The prebuilt verse carries Alafasy's audio; other reciters wait for theirs.
+  const playable = data ?? (p.reciter === "7" ? prebuilt : undefined);
   const [dailySurah] = (dailyKey ?? "1:1").split(":").map(Number);
 
   const id = +p.last.split(":")[0];
@@ -58,12 +63,12 @@ export default function Home({ demo }: { demo: boolean }) {
       <NowReciting />
 
       <section className="home-study" aria-label={t("পাঠ ও অনুশীলন", "Reading and practice")}>
-        {!dailyError && (
+        {!(dailyError && !v) && (
           <figure className="daily-excerpt" aria-busy={!v}>
             <figcaption>
               <span>{t("আজকের আয়াত", "Verse of the day")}</span>
               <div>
-                <button className="icon-btn" aria-label={t("আজকের আয়াত শুনুন", "Play today’s verse")} disabled={!ready || !v} onClick={() => v && play([v], 0, false, p.reciter)}>
+                <button className="icon-btn" aria-label={t("আজকের আয়াত শুনুন", "Play today’s verse")} disabled={!ready || !playable} onClick={() => playable && play([playable], 0, false, p.reciter)}>
                   <Play size={18} />
                 </button>
                 <button className="icon-btn" aria-label={t("ছবি হিসেবে শেয়ার করুন", "Share as a picture")} disabled={!v} onClick={() => setSharing(true)}>

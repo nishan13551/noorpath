@@ -4,7 +4,9 @@ import Home from "@/components/Home";
 import { Browser, Saved } from "@/components/Library";
 import InfoPage from "@/components/InfoPage";
 import type { Metadata } from "next";
-import { live } from "@/lib/provider";
+import { chapter, live } from "@/lib/provider";
+import { dailyAyahs, dhakaDay } from "@/lib/daily";
+import { dailyPick } from "@/lib/progress";
 import { metadataFor } from "@/lib/page-meta";
 
 // Pages are prerendered (or rendered once on first visit and cached) so they
@@ -16,6 +18,16 @@ export function generateStaticParams() {
   return pages.map((page) => ({ path: page ? [page] : [] }));
 }
 
+// Rebuilt at most hourly, so the home page carries the day's verse ready to show.
+export const revalidate = 3600;
+
+/** The verse of the day for Bangladesh's date, without word data (the home page shows none). */
+async function todaysVerse() {
+  const [id, number] = dailyPick(dailyAyahs, dhakaDay()).split(":").map(Number);
+  const verse = (await chapter(id, "7").catch(() => []))[number - 1];
+  return verse ? { ...verse, words: [] } : undefined;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ path?: string[] }> }): Promise<Metadata> {
   return metadataFor((await params).path || []);
 }
@@ -24,7 +36,7 @@ export default async function Page({ params }: { params: Promise<{ path?: string
   const path = (await params).path || [];
   const page = path.join("/");
 
-  if (!page) return <Home demo={!live} />;
+  if (!page) return <Home demo={!live} daily={await todaysVerse()} />;
   if (page === "quran") return <Browser />;
   if (page === "meaning") return <Browser meaning />;
   if (page === "saved") return <Saved />;

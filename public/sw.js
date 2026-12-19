@@ -21,7 +21,7 @@ self.addEventListener("activate", (event) => {
 
 // Waits for the network, but on a slow connection falls back to the saved copy
 // after a few seconds (the fresh answer is still saved for next time).
-async function networkFirst(request, cacheName, fallback, wait = 4000) {
+async function networkFirst(request, cacheName, fallback, wait = 2500) {
   const cache = await caches.open(cacheName);
   const network = fetch(request).then((response) => {
     if (response.ok) cache.put(request, response.clone());
