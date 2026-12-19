@@ -12,11 +12,16 @@ export const schema = z.object({
   speed: z.number().default(1),
   volume: z.number().min(0).max(1).catch(1).default(1),
   repeat: z.boolean().default(false),
+  surahRepeat: z.enum(["all", "one", "off"]).catch("all").default("all"),
   attempts: z.number().default(0),
   correct: z.number().default(0),
 });
 export type Progress = z.infer<typeof schema>;
 export type ReciterId = Progress["reciter"];
+export type SurahRepeat = Progress["surahRepeat"];
+/** Spotify order: keep playing → repeat this surah → stop after this surah. */
+export const nextSurahRepeat = (mode: SurahRepeat): SurahRepeat =>
+  mode === "all" ? "one" : mode === "one" ? "off" : "all";
 export const initial = schema.parse({});
 export const dayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

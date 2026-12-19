@@ -296,6 +296,13 @@ html[lang="en"] h1, html[lang="en"] .brand { font-family: Georgia, serif; }
 .deck-times { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .deck-transport { display: flex; justify-content: center; align-items: center; gap: clamp(12px, 4vw, 24px); margin: 10px 0; }
 .deck-play { width: 62px; height: 62px; padding: 0; border-radius: 50%; }
+.deck-transport-spacer { width: 44px; flex-shrink: 0; }
+.surah-repeat { position: relative; }
+.surah-repeat[data-mode="off"] { color: var(--text-muted); opacity: .6; }
+.surah-repeat[data-mode="off"]:hover:not(:disabled) { opacity: 1; }
+.repeat-badge { position: absolute; top: 5px; right: 4px; min-width: 14px; height: 14px; padding: 0 2px; border-radius: 7px; background: var(--primary); color: var(--bg); font-size: 10px; font-weight: 700; line-height: 14px; text-align: center; }
+.surah-repeat:not([data-mode="off"]) { color: var(--primary); }
+.surah-repeat:not([data-mode="off"])::after { content: ""; position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: currentColor; }
 .deck-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 10px; padding-top: 6px; border-top: 1px solid var(--line); }
 .deck-volume { display: flex; align-items: center; gap: 4px; }
 .deck-volume input[type="range"] { width: clamp(66px, 14vw, 118px); }
@@ -362,6 +369,7 @@ html[lang="en"] h1, html[lang="en"] .brand { font-family: Georgia, serif; }
   .deck-timeline { margin-block: 0; }
   .deck-transport { grid-column: 2; grid-row: 1; gap: 0; margin: 0; }
   .deck-play { width: 48px; height: 48px; }
+  .deck-transport-spacer { display: none; }
 }
 @media (max-height: 450px) and (min-width: 480px) and (max-width: 740px) {
   .listen-search span { display: none; }

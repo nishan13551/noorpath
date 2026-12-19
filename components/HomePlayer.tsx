@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Check, ChevronDown, Headphones, Pause, Play, Search, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
 import { chapters, reciterOrder, reciters } from "@/lib/content";
-import type { ReciterId } from "@/lib/progress";
+import { nextSurahRepeat, type ReciterId } from "@/lib/progress";
+import { SurahRepeatButton } from "./SurahRepeatButton";
 import { useApp, useUI } from "./store";
 import { useSurahSearch } from "./useSurahSearch";
 
@@ -86,6 +87,7 @@ export default function HomePlayer() {
           </div>
 
           <div className="deck-transport">
+            <span className="deck-transport-spacer" aria-hidden="true" />
             <button className="icon-btn" aria-label={t("আগের সূরা", "Previous surah")} disabled={!ready || id === 1} onClick={() => playSurah(id - 1, reciter, isPlaying)}>
               <SkipBack size={23} />
             </button>
@@ -96,6 +98,8 @@ export default function HomePlayer() {
             <button className="icon-btn" aria-label={t("পরের সূরা", "Next surah")} disabled={!ready || id === chapters.length} onClick={() => playSurah(id + 1, reciter, isPlaying)}>
               <SkipForward size={23} />
             </button>
+            <SurahRepeatButton className="icon-btn deck-repeat" mode={p.surahRepeat} language={p.language} disabled={!ready}
+              onChange={() => set((state) => ({ ...state, surahRepeat: nextSurahRepeat(state.surahRepeat) }))} />
           </div>
 
           <div className="deck-footer">

@@ -12,12 +12,13 @@ import {
 } from "react";
 import useSWR from "swr";
 import { createClient } from "@supabase/supabase-js";
-import { initial, Progress, schema, add, dayKey, ReciterId } from "@/lib/progress";
+import { initial, Progress, schema, add, dayKey, ReciterId, nextSurahRepeat } from "@/lib/progress";
 import { Verse, stream, reciters, chapters, surahStream } from "@/lib/content";
 import { interfaceLanguage } from "@/lib/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
+import { SurahRepeatButton } from "./SurahRepeatButton";
 export const db =
   process.env.NEXT_PUBLIC_SUPABASE_URL &&
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -360,8 +361,11 @@ export function Provider({ children }: { children: ReactNode }) {
           const el = event.currentTarget;
           if (!el.ended) return;
           if (surahTrack) {
-            if (advanceOnEnd.current && surahTrack.id < chapters.length) {
-              playSurah(surahTrack.id + 1, surahTrack.reciter);
+            const mode = p.surahRepeat;
+            if (advanceOnEnd.current && mode === "one") {
+              playSurah(surahTrack.id, surahTrack.reciter);
+            } else if (advanceOnEnd.current && mode === "all") {
+              playSurah(surahTrack.id < chapters.length ? surahTrack.id + 1 : 1, surahTrack.reciter);
             } else {
               setPlaying(false);
               setTime(el.currentTime);
@@ -424,6 +428,12 @@ export function Provider({ children }: { children: ReactNode }) {
                 </option>
               ))}
             </select>
+            {surahTrack && <SurahRepeatButton
+              className="player-btn player-repeat"
+              mode={p.surahRepeat}
+              language={p.language}
+              onChange={() => set((o) => ({ ...o, surahRepeat: nextSurahRepeat(o.surahRepeat) }))}
+            />}
             {!surahTrack && <button
               className="player-btn player-repeat"
               aria-label={t("আয়াত পুনরাবৃত্তি", "Repeat verse")}
