@@ -3,7 +3,8 @@ import Link from "next/link";
 import Home from "@/components/Home";
 import Reader from "@/components/Reader";
 import { Browser, Saved } from "@/components/Library";
-import Learn from "@/components/Learn";
+import { LearnFromAddress } from "@/components/Learn";
+import { Suspense } from "react";
 import Hifz from "@/components/Hifz";
 import Profile from "@/components/Profile";
 import InfoPage from "@/components/InfoPage";
@@ -14,7 +15,15 @@ import { bengaliMeaning } from "@/lib/bengali-translation";
 import { chapter, live } from "@/lib/provider";
 import { tanzilText } from "@/lib/tanzil";
 
-export const dynamic = "force-dynamic";
+// Pages are prerendered (or rendered once on first visit and cached) so they
+// are served from Vercel's edge instead of running a function on every visit.
+export function generateStaticParams() {
+  const pages = ["", "quran", "meaning", "hifz", "learn", "about", "privacy", "terms", "saved", "profile"];
+  return [
+    ...pages.map((page) => ({ path: page ? [page] : [] })),
+    ...chapters.map((_, index) => ({ path: ["surah", String(index + 1)] })),
+  ];
+}
 
 const brand = "নূরপাঠ";
 const staticTitles: Record<string, [string, string]> = {
@@ -28,6 +37,12 @@ const staticTitles: Record<string, [string, string]> = {
   saved: ["সংরক্ষিত", "Saved verses."],
   profile: ["প্রোফাইল", "Your profile."],
 };
+
+/** The first ayahs of a surah, sent with the page so reading starts at once. */
+async function readerPreview(id: number) {
+  const verses = await chapter(id, "7").catch(() => []);
+  return verses.slice(0, 5).map((verse) => ({ ...verse, audio: { url: verse.audio.url } }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ path?: string[] }> }): Promise<Metadata> {
   const path = (await params).path || [];
@@ -62,13 +77,7 @@ export async function generateMetadata({ params }: { params: Promise<{ path?: st
   };
 }
 
-export default async function Page({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ path?: string[] }>;
-  searchParams: Promise<{ word?: string }>;
-}) {
+export default async function Page({ params }: { params: Promise<{ path?: string[] }> }) {
   const path = (await params).path || [];
   const page = path.join("/");
 
@@ -83,15 +92,17 @@ export default async function Page({
     const [arabic, passage] = await Promise.all([tanzilText(id), bengaliMeaning(id, ayah)]);
     return <MeaningReader id={id} ayah={ayah} arabic={arabic[ayah - 1].text_uthmani} passage={passage} />;
   }
-  if (page === "learn") {
-    const target = (await searchParams).word;
-    return <Learn key={target} target={target} />;
-  }
+  if (page === "learn")
+    return (
+      <Suspense>
+        <LearnFromAddress />
+      </Suspense>
+    );
   if (page === "hifz") return <Hifz />;
   if (page === "saved") return <Saved />;
   if (page === "profile") return <Profile />;
   if (/^surah\/\d+$/.test(page) && +path[1] >= 1 && +path[1] <= 114)
-    return <Reader key={path[1]} id={+path[1]} demo={!live} />;
+    return <Reader key={path[1]} id={+path[1]} demo={!live} preview={await readerPreview(+path[1])} />;
 
   const pages: Record<string, { title: [string, string]; content: React.ReactNode; english: React.ReactNode }> = {
     about: {

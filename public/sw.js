@@ -19,17 +19,44 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-async function networkFirst(request, cacheName, fallback) {
+// Waits for the network, but on a slow connection falls back to the saved copy
+// after a few seconds (the fresh answer is still saved for next time).
+async function networkFirst(request, cacheName, fallback, wait = 4000) {
   const cache = await caches.open(cacheName);
-  try {
-    const response = await fetch(request);
+  const network = fetch(request).then((response) => {
     if (response.ok) cache.put(request, response.clone());
     return response;
+  });
+  const saved = () => cache.match(request, { ignoreVary: true }).then((hit) => hit || (fallback && cache.match(fallback)));
+  let timer;
+  const slow = new Promise((resolve) => { timer = setTimeout(resolve, wait); })
+    .then(saved).then((hit) => hit || network);
+  try {
+    return await Promise.race([network, slow]);
   } catch (error) {
-    const cached = await cache.match(request, { ignoreVary: true }) || (fallback && await cache.match(fallback));
+    const cached = await saved();
     if (cached) return cached;
     throw error;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+// Surah text and tafsir only change with a deploy: answer from the saved copy
+// at once and refresh it in the background.
+async function staleWhileRevalidate(event, cacheName) {
+  const { request } = event;
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  const network = fetch(request).then((response) => {
+    if (response.ok) return cache.put(request, response.clone()).then(() => response);
+    return response;
+  });
+  if (cached) {
+    event.waitUntil(network.catch(() => undefined));
+    return cached;
+  }
+  return network;
 }
 
 async function cacheFirst(request) {
@@ -78,6 +105,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(networkFirst(request, PAGE_CACHE, "/"));
   } else if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || /\.(?:woff2?|png|svg|ico|webmanifest)$/.test(url.pathname)) {
     event.respondWith(cacheFirst(request));
+  } else if (/^\/api\/(?:chapter|recitation-text|tafsir)\//.test(url.pathname)) {
+    event.respondWith(staleWhileRevalidate(event, PAGE_CACHE));
   } else if (url.pathname.startsWith("/api/") || url.searchParams.has("_rsc")) {
     event.respondWith(networkFirst(request, PAGE_CACHE));
   }

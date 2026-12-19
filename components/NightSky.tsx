@@ -14,19 +14,38 @@ export default function NightSky({ palette, dark }: { palette: string; dark: boo
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    // On data saver or a very slow connection, keep the plain deck art.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || /2g/.test(connection?.effectiveType ?? "")) return;
     let stop = () => {};
     let cancelled = false;
-    import("three").then((THREE) => {
-      if (cancelled) return;
-      try {
-        stop = start(THREE, el);
-      } catch {
-        // No WebGL: the themed background stays as it is.
-      }
-    });
+    // Load the 3D library only once the page itself has finished loading and
+    // the browser is idle, so it never delays the player or the text.
+    const begin = () =>
+      import("three").then((THREE) => {
+        if (cancelled) return;
+        try {
+          stop = start(THREE, el);
+          el.classList.add("on");
+        } catch {
+          // No WebGL: the themed background stays as it is.
+        }
+      });
+    let idle = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const whenIdle = () => {
+      if (typeof requestIdleCallback === "function") idle = requestIdleCallback(begin, { timeout: 2500 });
+      else timer = setTimeout(begin, 600);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     return () => {
       cancelled = true;
+      window.removeEventListener("load", whenIdle);
+      if (idle) cancelIdleCallback(idle);
+      clearTimeout(timer);
       stop();
+      el.classList.remove("on");
     };
   }, [palette, dark]);
 
@@ -40,7 +59,7 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
   const duneColor = color("--deck-dune", "#3d241e");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: devicePixelRatio < 2, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.style.display = "block";
@@ -100,11 +119,11 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
   const shape = new THREE.Shape();
   shape.absarc(0, 0, R, outer, Math.PI * 2 - outer, false);
   shape.absarc(d, 0, r, -inner, inner, true);
-  const moonGeometry = keep(new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 3, curveSegments: 48 }));
+  const moonGeometry = keep(new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 3, curveSegments: 32 }));
   moonGeometry.center();
-  const moonMaterial = keep(new THREE.MeshStandardMaterial({ color: moonColor, emissive: moonColor, emissiveIntensity: 0.55, roughness: 0.45, metalness: 0.3 }));
+  const moonMaterial = keep(new THREE.MeshPhongMaterial({ color: moonColor, emissive: moonColor, emissiveIntensity: 0.55, shininess: 40, specular: 0x554433 }));
   const moon = new THREE.Mesh(moonGeometry, moonMaterial);
-  moon.scale.setScalar(0.62);
+  moon.scale.setScalar(0.5);
   moon.rotation.z = 0.5;
   const moonGroup = new THREE.Group();
   moonGroup.add(moon);
@@ -121,7 +140,7 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
   const haloTexture = keep(new THREE.CanvasTexture(halo));
   const haloMaterial = keep(new THREE.SpriteMaterial({ map: haloTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   const glow = new THREE.Sprite(haloMaterial);
-  glow.scale.setScalar(2.6);
+  glow.scale.setScalar(2.2);
   glow.position.z = -0.3;
   moonGroup.add(glow);
   scene.add(moonGroup);
@@ -168,7 +187,7 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
     starMaterial.uniforms.scale.value = Math.min(devicePixelRatio, 2) * (height / 250);
     // Keep the crescent in the upper left of the artwork, whatever its shape.
     const span = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
-    moonGroup.position.set(-span * camera.aspect * 0.55, span * 0.35, 0);
+    moonGroup.position.set(-span * camera.aspect * 0.5, span * 0.62, 0);
   };
   const observer = new ResizeObserver(resize);
   observer.observe(el);
@@ -220,9 +239,17 @@ function start(THREE: typeof Three, el: HTMLDivElement) {
   seen.observe(el);
   document.addEventListener("visibilitychange", run);
   shoot = 4;
-  run();
+  // Compile the shaders off the main thread where the browser allows it, so
+  // the first frame does not freeze the page.
+  let stopped = false;
+  if (renderer.extensions.has("KHR_parallel_shader_compile")) {
+    renderer.compileAsync(scene, camera).catch(() => undefined).then(() => {
+      if (!stopped) run();
+    });
+  } else run();
 
   return () => {
+    stopped = true;
     cancelAnimationFrame(frame);
     observer.disconnect();
     seen.disconnect();

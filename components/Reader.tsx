@@ -280,13 +280,15 @@ const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, acti
 const firstSlice = 24;
 const slice = 12;
 
-export default function Reader({ id, demo }: { id: number; demo: boolean }) {
+export default function Reader({ id, demo, preview }: { id: number; demo: boolean; preview?: Verse[] }) {
   const { p, ready, study, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
   const { t, number, surah } = useUI();
   const { data, error, mutate, isLoading } = useChapter(ready ? id : null, p.reciter, true);
   // Word study needs word data; only the Tanzil fallback lacks it.
   const hasStudy = !demo || !data || data.some((v) => words(v).some((w) => w.translation.text));
-  const hasPron = !!data?.some((v) => v.pronunciation);
+  // The first ayahs arrive with the page, so they show before the whole surah loads.
+  const list = data ?? (error ? undefined : preview?.length ? preview : undefined);
+  const hasPron = !!list?.some((v) => v.pronunciation);
   const milliseconds = time * 1000;
   const wholeSurahVerse = surahTrack?.id === id && playing ? data?.find(({ audio }) =>
     audio.url === surahStream(id, surahTrack.reciter) && audio.timing &&
@@ -373,7 +375,7 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
           <Link href="/quran" className="btn btn-secondary">{t("সূরা সংগ্রহ", "All surahs")}</Link>{" "}
           <Link href="/surah/1" className="btn btn-primary">{t("আল-ফাতিহা পড়ুন", "Read Al-Fatihah")}</Link>
         </div>
-      ) : !data ? (
+      ) : !list ? (
         <Loading error={error} retry={() => mutate()} />
       ) : (
         <>
@@ -402,8 +404,8 @@ export default function Reader({ id, demo }: { id: number; demo: boolean }) {
           </p>
 
           <div className="ayahs">
-          {data[0]?.preface && <p className="arabic reader-preface" lang="ar" dir="rtl">{data[0].preface}</p>}
-          {data.slice(0, shown).map((v, i) => (
+          {list[0]?.preface && <p className="arabic reader-preface" lang="ar" dir="rtl">{list[0].preface}</p>}
+          {list.slice(0, shown).map((v, i) => (
             <AyahItem
               key={v.verse_key}
               v={v}

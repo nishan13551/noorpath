@@ -136,7 +136,7 @@ body {
   background-image: var(--page-pattern);
   background-size: var(--page-pattern-size);
   color: var(--text);
-  font: 16px/1.6 "Hind Siliguri", system-ui, sans-serif;
+  font: 16px/1.6 var(--font-bangla), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -228,7 +228,7 @@ small, .caption { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
 
 /* Arabic text */
 .arabic {
-  font-family: "Amiri Quran", "Traditional Arabic", "Noto Naskh Arabic", serif;
+  font-family: var(--font-arabic), "Traditional Arabic", "Noto Naskh Arabic", serif;
   font-weight: 400;
   letter-spacing: 0;
   direction: rtl;
@@ -324,7 +324,7 @@ footer.with-player { padding-bottom: 100px; }
 .surah-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); column-gap: 28px; }
 .surah-card { display: flex; align-items: center; gap: 14px; padding: 12px 8px; border-bottom: 1px solid var(--line); text-decoration: none; }
 .surah-card:hover { background: var(--bg-elevated); }
-.surah-number { width: 33px; color: var(--accent); font: 15px Georgia, "Hind Siliguri", serif; flex-shrink: 0; }
+.surah-number { width: 33px; color: var(--accent); font: 15px Georgia, var(--font-bangla), serif; flex-shrink: 0; }
 .catalog { max-width: 930px; width: 92%; }
 .catalog-count { font-size: 14px; color: var(--text-muted); margin-bottom: 4px; }
 
@@ -353,7 +353,7 @@ footer.with-player { padding-bottom: 100px; }
 .meaning-steps .btn { padding-inline: clamp(10px, 3vw, 18px); }
 .meaning-credits { margin-top: 10px; color: var(--text-muted); font-size: 13px; }
 .surah-info { min-width: 0; flex: 1; }
-.surah-name-ar { font-family: "Amiri Quran", serif; font-size: 20px; color: var(--primary); opacity: .9; margin-top: 2px; }
+.surah-name-ar { font-family: var(--font-arabic), serif; font-size: 20px; color: var(--primary); opacity: .9; margin-top: 2px; }
 .surah-name-bn { font-weight: 600; font-size: 15px; color: var(--text); }
 .surah-meta { font-size: 12px; color: var(--text-subtle); margin-top: 2px; }
 
@@ -373,8 +373,8 @@ html[lang="en"] h1, html[lang="en"] .brand { font-family: Georgia, serif; }
 .home-deck { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); background: var(--bg-elevated); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .deck-art { display: grid; grid-template-rows: auto 1fr auto; place-items: center; position: relative; isolation: isolate; min-height: 250px; padding: 24px 18px; background: var(--deck-bg); color: var(--deck-text); overflow: hidden; }
 .night-sky { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
-.deck-art.has-sky::after { display: none; }
-.deck-art.has-sky p { text-shadow: 0 2px 14px rgb(0 0 0 / 45%); }
+.deck-art:has(> .night-sky.on)::after { display: none; }
+.deck-art:has(> .night-sky.on) p { text-shadow: 0 2px 14px rgb(0 0 0 / 45%); }
 .deck-art-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
 .deck-art::before { content: ""; position: absolute; inset: 10px; pointer-events: none; border: 1px solid var(--deck-frame); z-index: -1; }
 .deck-art::after { content: ""; position: absolute; width: 50%; aspect-ratio: 1; border: 1px solid var(--deck-diamond); outline: 1px solid var(--deck-diamond-outline); outline-offset: -8px; transform: rotate(45deg); z-index: -1; }

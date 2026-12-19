@@ -1,9 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/hind-siliguri/400.css";
-import "@fontsource/hind-siliguri/500.css";
-import "@fontsource/hind-siliguri/600.css";
-import "@fontsource/hind-siliguri/700.css";
-import "@fontsource/amiri-quran/400.css";
+import { Amiri_Quran, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import Shell from "@/components/Shell";
 import { Provider } from "@/components/store";
@@ -43,11 +39,27 @@ export const viewport: Viewport = {
   themeColor: "#f6f0e5",
   viewportFit: "cover",
 };
+// Self-hosted at build time. The Bangla font is preloaded and gets a
+// size-matched fallback, so text does not jump when it arrives.
+const bangla = Hind_Siliguri({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["bengali", "latin"],
+  display: "swap",
+  variable: "--font-bangla",
+});
+const arabic = Amiri_Quran({
+  weight: "400",
+  subsets: ["arabic"],
+  display: "swap",
+  preload: false,
+  variable: "--font-arabic",
+});
+
 const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette}catch(e){}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" suppressHydrationWarning>
+    <html lang="bn" className={`${bangla.variable} ${arabic.variable}`} suppressHydrationWarning>
       <head>
         {/* Apply the saved colour theme before the first paint, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: lookScript }} />
