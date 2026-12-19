@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { BookOpen, Check, ChevronDown, Headphones, Pause, Play, Search, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
-import { chapters, reciterOrder, reciters } from "@/lib/content";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { BookOpen, Check, ChevronDown, CircleCheckBig, Download, Headphones, ListRestart, Moon, Pause, Play, Search, Shuffle, SkipBack, SkipForward, Volume2, VolumeX, X } from "lucide-react";
+import { chapters, reciterOrder, reciters, surahStream } from "@/lib/content";
+import { canDownload, download, removeDownload, useDownloads } from "@/lib/offline";
 import { nextSurahRepeat, type ReciterId } from "@/lib/progress";
 import { SurahRepeatButton } from "./SurahRepeatButton";
 import { useApp, useUI } from "./store";
@@ -15,9 +16,15 @@ function clock(seconds: number) {
 }
 
 export default function HomePlayer() {
-  const { p, set, ready, surahTrack, playSurah, playing, time, duration, togglePlayback, seek } = useApp();
+  const { p, set, ready, surahTrack, playSurah, skipSurah, canSkip, surahAyah, captions, sleep, setSleep, loop, startLoop, stopLoop, playing, time, duration, togglePlayback, seek, seekBy, notify } = useApp();
   const { t, number, surah } = useUI();
-  const [picker, setPicker] = useState<"surah" | "reciter" | null>(null);
+  const [picker, setPicker] = useState<"surah" | "reciter" | "sleep" | "loop" | null>(null);
+  const [loopFrom, setLoopFrom] = useState(1);
+  const [loopTo, setLoopTo] = useState(1);
+  const [loopTimes, setLoopTimes] = useState(3);
+  const [now, setNow] = useState(0);
+  const downloads = useDownloads();
+  const [downloadable, setDownloadable] = useState(false);
   const [query, setQuery] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const surahList = useRef<HTMLUListElement>(null);
@@ -31,6 +38,91 @@ export default function HomePlayer() {
   const total = surahTrack ? duration : 0;
   const reciterName = ({ name, en }: (typeof reciters)[ReciterId]) => t(name, en);
   const visibleSurahs = useSurahSearch(query, picker === "surah");
+  const audioUrl = surahStream(id, reciter);
+  const saved = downloads[audioUrl];
+  const timed = Boolean(surahTrack && captions?.some(({ timing }) => timing));
+  const sleepMinutes = sleep?.kind === "time" && now ? Math.max(1, Math.ceil((sleep.at - now) / 60000)) : 0;
+
+  useEffect(() => setDownloadable(canDownload()), []);
+  useEffect(() => {
+    if (sleep?.kind !== "time") return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 10000);
+    return () => clearInterval(timer);
+  }, [sleep]);
+
+  // Keyboard shortcuts while the home player is on screen.
+  const shortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!ready || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || picker) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true'], dialog")) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if ((key === " " || key === "Enter") && target?.closest("button, a")) return;
+    const handled = () => event.preventDefault();
+    if (key === " " || key === "k") {
+      handled();
+      if (surahTrack) togglePlayback();
+      else playSurah(id, reciter);
+    } else if (key === "ArrowRight" || key === "l") {
+      handled();
+      seekBy(10);
+    } else if (key === "ArrowLeft" || key === "j") {
+      handled();
+      seekBy(-10);
+    } else if (key === "n" && (surahTrack ? canSkip(1) : id < chapters.length)) {
+      handled();
+      if (surahTrack) skipSurah(1);
+      else playSurah(id + 1, reciter, false);
+    } else if (key === "p" && (surahTrack ? canSkip(-1) : id > 1)) {
+      handled();
+      if (surahTrack) skipSurah(-1);
+      else playSurah(id - 1, reciter, false);
+    } else if (key === "m") {
+      handled();
+      changeVolume(p.volume ? 0 : previousVolume.current);
+    } else if (key === "r") {
+      handled();
+      set((state) => ({ ...state, surahRepeat: nextSurahRepeat(state.surahRepeat) }));
+    } else if (key === "s") {
+      handled();
+      set((state) => ({ ...state, shuffle: !state.shuffle }));
+    }
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => shortcut(event);
+    document.addEventListener("keydown", listener);
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
+
+  function openPicker(kind: NonNullable<typeof picker>, trigger: HTMLButtonElement) {
+    pickerTrigger.current = trigger;
+    if (kind === "loop") {
+      const from = loop?.from ?? (surahAyah || 1);
+      setLoopFrom(from);
+      setLoopTo(loop?.to ?? Math.min(chapter.count, from + 4));
+      setLoopTimes(loop?.times ?? 3);
+    }
+    setPicker(kind);
+  }
+
+  function chooseSleep(minutes: number | "end" | null) {
+    setSleep(minutes === null ? null : minutes === "end" ? { kind: "end" } : { kind: "time", at: Date.now() + minutes * 60000 });
+    dialog.current?.close();
+  }
+
+  async function toggleDownload() {
+    if (saved !== undefined) {
+      await removeDownload(audioUrl);
+      if (saved === "done") notify(t("ডাউনলোড মুছে ফেলা হয়েছে।", "Download removed."));
+      return;
+    }
+    try {
+      const done = await download(audioUrl, ["/", `/surah/${id}`, `/api/recitation-text/${id}?reciter=${reciter}`]);
+      if (done) notify(t(`${surah(id)} অফলাইনে শোনার জন্য সংরক্ষিত।`, `${surah(id)} saved for offline listening.`));
+    } catch {
+      notify(t("ডাউনলোড করা যায়নি। ইন্টারনেট ও ফোনের জায়গা পরীক্ষা করুন।", "Download failed. Check your connection and storage."));
+    }
+  }
 
   useEffect(() => {
     const panel = dialog.current;
@@ -75,6 +167,11 @@ export default function HomePlayer() {
         <div className="deck-controls">
           <header className="deck-track">
             <h2>{surah(id)}</h2>
+            <p className="deck-ayah">
+              {surahAyah
+                ? `${t("আয়াত", "Ayah")} ${number(surahAyah)} / ${number(chapter.count)}`
+                : `${number(chapter.count)} ${t("আয়াত", "ayahs")}`}
+            </p>
             <button className="deck-reciter" disabled={!ready} aria-haspopup="dialog" aria-label={`${t("কারি পরিবর্তন", "Change reciter")}: ${reciterName(reciters[reciter])}`} onClick={(event) => { pickerTrigger.current = event.currentTarget; setPicker("reciter"); }}>
               <Headphones size={17} /> <span>{reciterName(reciters[reciter])}</span> <ChevronDown size={16} />
             </button>
@@ -87,19 +184,41 @@ export default function HomePlayer() {
           </div>
 
           <div className="deck-transport">
-            <span className="deck-transport-spacer" aria-hidden="true" />
-            <button className="icon-btn" aria-label={t("আগের সূরা", "Previous surah")} disabled={!ready || id === 1} onClick={() => playSurah(id - 1, reciter, isPlaying)}>
+            <button className="icon-btn deck-shuffle" disabled={!ready} aria-pressed={p.shuffle} aria-label={t("এলোমেলো সূরা", "Shuffle surahs")} title={t("এলোমেলো সূরা", "Shuffle surahs")}
+              onClick={() => set((state) => ({ ...state, shuffle: !state.shuffle }))}>
+              <Shuffle size={21} />
+            </button>
+            <button className="icon-btn" aria-label={t("আগের সূরা", "Previous surah")} disabled={!ready || (surahTrack ? !canSkip(-1) : id === 1)} onClick={() => surahTrack ? skipSurah(-1) : playSurah(id - 1, reciter, false)}>
               <SkipBack size={23} />
             </button>
             <button className="deck-play btn btn-primary" disabled={!ready} aria-label={isPlaying ? t("বিরতি", "Pause") : t("সূরা শুনুন", "Play surah")}
               onClick={() => surahTrack ? togglePlayback() : playSurah(id, reciter)}>
               {isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
             </button>
-            <button className="icon-btn" aria-label={t("পরের সূরা", "Next surah")} disabled={!ready || id === chapters.length} onClick={() => playSurah(id + 1, reciter, isPlaying)}>
+            <button className="icon-btn" aria-label={t("পরের সূরা", "Next surah")} disabled={!ready || (surahTrack ? !canSkip(1) : id === chapters.length)} onClick={() => surahTrack ? skipSurah(1) : playSurah(id + 1, reciter, false)}>
               <SkipForward size={23} />
             </button>
             <SurahRepeatButton className="icon-btn deck-repeat" mode={p.surahRepeat} language={p.language} disabled={!ready}
               onChange={() => set((state) => ({ ...state, surahRepeat: nextSurahRepeat(state.surahRepeat) }))} />
+          </div>
+
+          <div className="deck-tools">
+            <button className="deck-tool" disabled={!ready} aria-haspopup="dialog" aria-pressed={Boolean(sleep)} onClick={(event) => openPicker("sleep", event.currentTarget)}>
+              <Moon size={17} aria-hidden="true" />
+              <span>{sleep?.kind === "end" ? t("সূরা শেষে থামবে", "Stops after surah") : sleepMinutes ? t(`${number(sleepMinutes)} মি. পর থামবে`, `Stops in ${sleepMinutes} min`) : t("স্লিপ টাইমার", "Sleep timer")}</span>
+            </button>
+            <button className="deck-tool" disabled={!ready || !timed} aria-haspopup="dialog" aria-pressed={Boolean(loop)}
+              title={timed ? undefined : t("সূরা চালু করলে আয়াত বেছে নিতে পারবেন", "Play the surah to choose ayahs")} onClick={(event) => openPicker("loop", event.currentTarget)}>
+              <ListRestart size={17} aria-hidden="true" />
+              <span>{loop
+                ? `${t("আয়াত", "Ayah")} ${number(loop.from)}–${number(loop.to)} · ${loop.times ? `${number(loop.done + 1)}/${number(loop.times)}` : "∞"}`
+                : t("আয়াত রিপিট", "Repeat ayahs")}</span>
+            </button>
+            {downloadable && <button className="deck-tool" disabled={!ready} aria-pressed={saved === "done"} onClick={toggleDownload}
+              aria-label={saved === "done" ? t(`${surah(id)} ডাউনলোড মুছুন`, `Remove ${surah(id)} download`) : typeof saved === "number" ? t("ডাউনলোড বাতিল করুন", "Cancel download") : t(`${surah(id)} অফলাইনের জন্য ডাউনলোড করুন`, `Download ${surah(id)} for offline`)}>
+              {saved === "done" ? <CircleCheckBig size={17} aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+              <span>{saved === "done" ? t("ডাউনলোড হয়েছে", "Downloaded") : typeof saved === "number" ? `${number(Math.round(saved * 100))}%` : t("ডাউনলোড", "Download")}</span>
+            </button>}
           </div>
 
           <div className="deck-footer">
@@ -112,6 +231,9 @@ export default function HomePlayer() {
             </div>
             <Link className="view-all" href={`/surah/${id}`}><BookOpen size={16} /> {t("সূরা পড়ুন", "Read surah")}</Link>
           </div>
+          <p className="deck-shortcuts">
+            {t("কিবোর্ড:", "Keyboard:")} <kbd>Space</kbd> {t("চালু/বিরতি", "play/pause")} · <kbd>←</kbd><kbd>→</kbd> {t("১০ সেকেন্ড", "10 s")} · <kbd>N</kbd>/<kbd>P</kbd> {t("পরের/আগের", "next/previous")} · <kbd>S</kbd> {t("এলোমেলো", "shuffle")} · <kbd>R</kbd> {t("রিপিট", "repeat")} · <kbd>M</kbd> {t("শব্দ বন্ধ", "mute")}
+          </p>
         </div>
       </div>
 
@@ -120,7 +242,7 @@ export default function HomePlayer() {
         pickerTrigger.current?.focus({ preventScroll: true });
       }}>
         <div className="picker-heading">
-          <h2 id="picker-title">{picker === "surah" ? t("সূরা খুঁজুন", "Find a surah") : t("কারি নির্বাচন", "Choose a reciter")}</h2>
+          <h2 id="picker-title">{picker === "surah" ? t("সূরা খুঁজুন", "Find a surah") : picker === "sleep" ? t("স্লিপ টাইমার", "Sleep timer") : picker === "loop" ? t("আয়াত রিপিট", "Repeat ayahs") : t("কারি নির্বাচন", "Choose a reciter")}</h2>
           <button className="icon-btn" aria-label={t("বন্ধ করুন", "Close")} onClick={() => dialog.current?.close()}><X size={22} /></button>
         </div>
         {picker === "surah" ? <>
@@ -141,7 +263,47 @@ export default function HomePlayer() {
             ))}
           </ul>
           {!visibleSurahs.length && <p role="status">{t("কোনো সূরা পাওয়া যায়নি।", "No surahs found.")}</p>}
-        </> : (
+        </> : picker === "sleep" ? (
+          <ul className="picker-options">
+            {([15, 30, 45, 60] as const).map((minutes) => (
+              <li key={minutes}>
+                <button onClick={() => chooseSleep(minutes)}><span>{t(`${number(minutes)} মিনিট পর`, `In ${minutes} minutes`)}</span></button>
+              </li>
+            ))}
+            <li><button disabled={!surahTrack} aria-pressed={sleep?.kind === "end"} onClick={() => chooseSleep("end")}><span>{t("এই সূরা শেষ হলে", "When this surah ends")}</span>{sleep?.kind === "end" && <Check size={20} aria-hidden="true" />}</button></li>
+            {sleep && <li><button onClick={() => chooseSleep(null)}><span>{t("টাইমার বন্ধ করুন", "Turn off timer")}</span><X size={18} aria-hidden="true" /></button></li>}
+          </ul>
+        ) : picker === "loop" ? (
+          <form className="loop-form" onSubmit={(event) => {
+            event.preventDefault();
+            startLoop(Math.min(loopFrom, loopTo), Math.max(loopFrom, loopTo), loopTimes);
+            dialog.current?.close();
+          }}>
+            <p>{t("মুখস্থ করার জন্য কয়েকটি আয়াত বারবার শুনুন।", "Listen to a few ayahs again and again to memorise them.")}</p>
+            <div className="loop-fields">
+              <label>{t("আয়াত থেকে", "From ayah")}
+                <select value={loopFrom} onChange={(event) => setLoopFrom(+event.target.value)}>
+                  {Array.from({ length: chapter.count }, (_, index) => <option key={index} value={index + 1}>{number(index + 1)}</option>)}
+                </select>
+              </label>
+              <label>{t("আয়াত পর্যন্ত", "To ayah")}
+                <select value={loopTo} onChange={(event) => setLoopTo(+event.target.value)}>
+                  {Array.from({ length: chapter.count }, (_, index) => <option key={index} value={index + 1}>{number(index + 1)}</option>)}
+                </select>
+              </label>
+              <label>{t("কতবার", "Times")}
+                <select value={loopTimes} onChange={(event) => setLoopTimes(+event.target.value)}>
+                  {[2, 3, 5, 7, 10].map((times) => <option key={times} value={times}>{number(times)}</option>)}
+                  <option value={0}>{t("থামানো পর্যন্ত", "Until stopped")}</option>
+                </select>
+              </label>
+            </div>
+            <div className="loop-actions">
+              {loop && <button type="button" className="btn" onClick={() => { stopLoop(); dialog.current?.close(); }}>{t("রিপিট বন্ধ", "Stop repeating")}</button>}
+              <button type="submit" className="btn btn-primary">{t("শুরু করুন", "Start")}</button>
+            </div>
+          </form>
+        ) : (
           <ul className="picker-options">
             {reciterOrder.map((option) => (
               <li key={option}>

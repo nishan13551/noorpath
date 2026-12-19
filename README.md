@@ -16,6 +16,13 @@ Open **http://localhost:3000**. No environment file is necessary for guest mode.
 ## Product
 
 - `/`: full-surah player with search, reciter switching, volume, seeking, and previous/next surah controls. Daily verses, reading progress, and vocabulary practice remain below the player.
+  - **Repeat** cycles keep playing (next surah, wrapping 114 → 1), repeat this surah, and stop after this surah. **Shuffle** picks a random surah, avoiding the last 20 heard; Previous returns to the surah heard before.
+  - **Current ayah** shows under the surah name and in the mini player, from the recording's ayah timestamps.
+  - **Repeat ayahs** loops a chosen range (e.g. 1–5) 2–10 times or until stopped, for memorisation. It needs ayah timestamps for the recording.
+  - **Sleep timer** stops playback after 15–60 minutes or when the surah ends.
+  - **Download** stores the recording in the browser's Cache Storage. `public/sw.js` (registered in production only) serves downloaded audio, including byte ranges for seeking, and keeps visited pages, app assets and API answers so the app opens offline.
+  - **Lock screen and headset controls** use the Media Session API: title, reciter, play/pause, next/previous and seeking.
+  - **Keyboard**: Space/K play or pause, ←/→ (J/L) seek 10 s, N/P next/previous surah, S shuffle, R repeat mode, M mute.
 - Surah search (homepage picker, `/quran`, and `/meaning`): surah names and numbers rank first, followed by matches within Latin-script ayah pronunciations. The pronunciation index covers all 6,236 ayahs using [Quran411’s English transliteration](https://quran411.com/) via [Al Quran Cloud](https://alquran.cloud/api). Refresh it with `node scripts/transliteration.mjs`. The `/quran` index also has revelation-place and studied filters.
 - `/surah/1`: seven ayahs, RTL word controls, Bengali ayah pronunciation, contextual meanings, sourced morphology, concordance links, and vocabulary takeaways. Native modal dialogs support Escape and restore focus.
 - `/learn`: five-word daily practice, reversible flashcards, meaning matching and in-ayah word recognition. A saved word can start a targeted session.

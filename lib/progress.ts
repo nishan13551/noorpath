@@ -12,6 +12,7 @@ export const schema = z.object({
   speed: z.number().default(1),
   volume: z.number().min(0).max(1).catch(1).default(1),
   repeat: z.boolean().default(false),
+  shuffle: z.boolean().default(false),
   surahRepeat: z.enum(["all", "one", "off"]).catch("all").default("all"),
   attempts: z.number().default(0),
   correct: z.number().default(0),
