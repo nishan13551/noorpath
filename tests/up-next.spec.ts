@@ -86,3 +86,55 @@ test('no Al-Kahf card on other days', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Playlists' })).toBeVisible();
   await expect(page.getByRole('region', { name: /Friday/ })).toHaveCount(0);
 });
+
+test('the classic design lines up surahs from the index and shows them in the player', async ({ page, silentUrl }) => {
+  await useSilentRecitations(page, silentUrl);
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.addInitScript(() => { if (!localStorage.getItem('noor:guest')) localStorage.setItem('noor:guest', JSON.stringify({ language: 'en' })); });
+  await page.goto('/quran');
+  await page.getByRole('button', { name: 'Play next: Ya-Sin' }).click();
+  await page.getByRole('button', { name: 'Play next: Al-Mulk' }).click();
+  await page.getByRole('button', { name: 'Up next: 1 surah' }).click();
+  const popup = page.locator('#upnext-popover');
+  await expect(popup.getByRole('button', { name: 'Remove: Al-Mulk' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Hifz' })).toBeVisible();
+});
+
+test('own playlists can be renamed, reordered and filled; Al-Kahf can be marked as read', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-25T10:00:00'));
+  await pulse(page);
+  await page.goto('/');
+  const lists = page.getByRole('region', { name: 'Playlists' });
+  await lists.getByRole('button', { name: 'New' }).click();
+  await lists.getByLabel('Name').fill('Car');
+  await lists.getByRole('button', { name: 'Create' }).click();
+  // An empty list opens in the editor.
+  await lists.getByLabel('Add a surah').selectOption('67');
+  await lists.getByLabel('Add a surah').selectOption('36');
+  await lists.getByRole('button', { name: 'Move up: Ya-Sin' }).click();
+  await lists.getByLabel('Name', { exact: true }).fill('Car trips');
+  await lists.getByRole('button', { name: 'Done' }).click();
+  const [own] = (await saved(page)).playlists;
+  expect(own).toMatchObject({ name: 'Car trips', surahs: [36, 67] });
+  await expect(lists.getByRole('button', { name: 'Play: Car trips' })).toContainText('2 surahs');
+
+  const kahf = page.getByRole('region', { name: /Friday/ });
+  await kahf.getByRole('button', { name: 'I read it — mark as done' }).click();
+  await expect(kahf).toContainText('You finished Al-Kahf today');
+  expect((await saved(page)).kahfDone).toBe('2026-12-25');
+});
+
+test('progress can be saved to a file and restored from it', async ({ page }) => {
+  await pulse(page, { bookmarks: ['2:255'] });
+  await page.goto('/profile');
+  const download = page.waitForEvent('download');
+  await page.evaluate(() => { Object.defineProperty(navigator, 'canShare', { value: undefined }); });
+  await page.getByRole('button', { name: 'Save a backup file' }).click();
+  const file = await (await download).path();
+  await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('noor:guest')!); p.bookmarks = []; localStorage.setItem('noor:guest', JSON.stringify(p)); });
+  await page.reload();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByLabel('Restore from a file').setInputFiles(file);
+  await expect(page.getByText('Progress restored.')).toBeVisible();
+  expect((await saved(page)).bookmarks).toEqual(['2:255']);
+});

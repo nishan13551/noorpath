@@ -1,4 +1,5 @@
 "use client";
+import { KahfCard, Playlists } from "../Listening";
 import Link from "next/link";
 import { useState } from "react";
 import dynamic from "next/dynamic";
@@ -159,6 +160,10 @@ export default function BentoHome({ daily, demo }: { daily?: Verse; demo: boolea
             })}
           </ul>
         </section>
+      </div>
+      <div className="bento-extras">
+        <KahfCard />
+        <Playlists />
       </div>
     </div>
   );

@@ -13,6 +13,7 @@ import { SurahRepeatButton } from "../SurahRepeatButton";
 import { BrandMark } from "../Shell";
 import { useApp, useUI } from "../store";
 import SettingsPanel from "./SettingsPanel";
+import { UpNext } from "../Listening";
 
 const ShareAyah = dynamic(() => import("../ShareAyah"), { ssr: false });
 import { clock, useDeck } from "./useDeck";
@@ -109,7 +110,7 @@ export default function PulseShell({ children }: { children: React.ReactNode }) 
       {nowOpen && <NowPlaying onClose={() => setNowOpen(false)} />}
 
       <nav className="pulse-tabs" aria-label={t("মোবাইল নেভিগেশন", "Mobile navigation")}>
-        {[...nav.slice(0, 3), nav[4], ["/profile", "প্রোফাইল", "Profile", UserRound] as const].map(([href, bn, en, Icon]) => (
+        {nav.map(([href, bn, en, Icon]) => (
           <Link key={href} href={href} className={current(href) || path === href ? "current" : ""} aria-current={current(href) ? "page" : undefined}>
             <Icon size={22} aria-hidden="true" /> {t(bn, en)}
           </Link>
@@ -183,39 +184,6 @@ function PulseBar({ onExpand }: { onExpand: () => void }) {
         {playerOpen && <button className="icon-btn" aria-label={t("প্লেয়ার বন্ধ করুন", "Close player")} onClick={closePlayer}><X /></button>}
       </div>
     </aside>
-  );
-}
-
-/** The surahs lined up to play after this one. */
-export function UpNext() {
-  const { p, ready, queueRemove, queueClear, playAll, set } = useApp();
-  const { t, number, surah } = useUI();
-  const [saved, setSaved] = useState(false);
-  if (!p.queue.length) return null;
-  function saveAsPlaylist() {
-    const name = t(`আমার তালিকা ${number(p.playlists.length + 1)}`, `My playlist ${p.playlists.length + 1}`);
-    set((old) => ({ ...old, playlists: [...old.playlists, { id: `${Date.now()}`, name, surahs: old.queue }] }));
-    setSaved(true);
-  }
-  return (
-    <section className="pulse-upnext" aria-labelledby="pulse-upnext-title">
-      <div className="pulse-upnext-head">
-        <h3 id="pulse-upnext-title"><ListMusic size={16} aria-hidden="true" /> {t("পরে বাজবে", "Up next")} <span>{number(p.queue.length)}</span></h3>
-        <button className="chip" disabled={saved} onClick={saveAsPlaylist}>{saved ? t("সংরক্ষিত", "Saved") : t("তালিকা হিসেবে রাখুন", "Save as playlist")}</button>
-        <button className="chip" onClick={queueClear}>{t("সব মুছুন", "Clear")}</button>
-      </div>
-      <ol>
-        {p.queue.map((id, index) => (
-          <li key={`${id}-${index}`}>
-            <SurahArt id={id} size="sm" />
-            <button className="pulse-upnext-name" disabled={!ready} onClick={() => playAll(p.queue.slice(index), p.reciter)}>
-              <strong>{surah(id)}</strong><small>{number(chapters[id - 1].count)} {t("আয়াত", "ayahs")}</small>
-            </button>
-            <button className="icon-btn" aria-label={`${t("সরান", "Remove")}: ${surah(id)}`} onClick={() => queueRemove(index)}><X /></button>
-          </li>
-        ))}
-      </ol>
-    </section>
   );
 }
 

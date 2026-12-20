@@ -1,4 +1,5 @@
 "use client";
+import { UpNext } from "../Listening";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -142,6 +143,7 @@ function PlayerOrb() {
             </button>
             <button className="icon-btn" disabled={!deck.canStep(1)} aria-label={t("পরেরটি", "Next")} onClick={() => deck.step(1)}><SkipForward /></button>
           </div>
+          <UpNext tone="light" />
           <div className="bento-player-links">
             <Link href={`/surah/${deck.id}`} className="view-all" onClick={() => setOpen(false)}><BookOpen size={15} /> {t("সূরা পড়ুন", "Read surah")}</Link>
             {playerOpen && <button className="link" onClick={() => { closePlayer(); setOpen(false); }}>{t("প্লেয়ার বন্ধ", "Close player")}</button>}

@@ -17,7 +17,7 @@ const links = [
   ["/learn", "শিখুন", "Learn", Layers],
   ["/meaning", "বাংলা অর্থ", "Meanings", Languages],
 ] as const;
-// The mobile bar has room for five items; hifz is reached from Home there.
+// On phones, Profile moves to the header so the bottom bar has room for Hifz.
 const desktopLinks = [...links.slice(0, 3), ["/hifz", "হিফজ", "Hifz", BookMarked] as const, links[3]];
 
 export function BrandMark() {
@@ -101,6 +101,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
           <div className="mobile-actions">
+          <Link href="/profile" className="icon-btn mobile-find mobile-profile" aria-label={t("প্রোফাইল", "Profile")} aria-current={path === "/profile" ? "page" : undefined}>
+            <UserRound aria-hidden="true" />
+          </Link>
           <Link href="/quran?find" className="icon-btn mobile-find" aria-label={t("সূরা খুঁজুন", "Find a surah")}>
             <Search aria-hidden="true" />
           </Link>
@@ -126,9 +129,9 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               {t(label, en)}
             </Link>
           ))}
-          <Link href="/profile" className={path === "/profile" ? "current" : ""} aria-current={path === "/profile" ? "page" : undefined}>
-            <UserRound size={22} />
-            {t("প্রোফাইল", "Profile")}
+          <Link href="/hifz" className={current("/hifz") ? "current" : ""} aria-current={current("/hifz") ? "page" : undefined}>
+            <BookMarked size={22} />
+            {t("হিফজ", "Hifz")}
           </Link>
         </div>
       </nav>

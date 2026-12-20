@@ -7,6 +7,7 @@ import { SurahCard } from "./Home";
 import { useApp, useChapter, useUI } from "./store";
 import { Loading } from "./Reader";
 import { useSurahSearch } from "./useSurahSearch";
+import { PlayNextButton } from "./Listening";
 
 export function Browser({ meaning = false }: { meaning?: boolean }) {
   const [q, setQ] = useState("");
@@ -70,8 +71,9 @@ export function Browser({ meaning = false }: { meaning?: boolean }) {
       {shown.length > 0 ? (
         <div className="surah-grid" role="list">
           {shown.map((c) => (
-            <div key={c.id} role="listitem">
+            <div key={c.id} role="listitem" className={meaning ? undefined : "surah-row"}>
               <SurahCard id={c.id} meaning={meaning} />
+              {!meaning && <PlayNextButton id={c.id} className="icon-btn surah-row-next" />}
             </div>
           ))}
         </div>
