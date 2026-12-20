@@ -580,3 +580,56 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 .hero-result-name small { color: rgb(255 255 255 / .78); opacity: 1; }
 .hero-result-no { color: rgb(255 255 255 / .78); opacity: 1; }
 .hero-dropdown-head { color: rgb(255 255 255 / .8); opacity: 1; }
+
+/* Save and share the verse being recited. */
+.pulse-now-verse-bar { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pulse-now-verse-bar .icon-btn { width: 40px; height: 40px; color: inherit; }
+.pulse-now-verse-bar .icon-btn[aria-pressed="true"] { color: #ffd66b; }
+
+/* Up next, in the full-screen player. */
+.pulse-upnext { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: rgb(255 255 255 / .08); }
+.pulse-upnext-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pulse-upnext-head h3 { display: flex; align-items: center; gap: 6px; margin: 0 auto 0 0; font-size: 15px; }
+.pulse-upnext-head h3 span { padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / .16); font-size: 12px; }
+.pulse-upnext .chip { min-height: 36px; padding: 0 12px; color: inherit; background: rgb(255 255 255 / .12); border-color: transparent; }
+.pulse-upnext ol { display: grid; gap: 4px; max-height: 220px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; overscroll-behavior: contain; }
+.pulse-upnext li { display: flex; align-items: center; gap: 10px; }
+.pulse-upnext li > :first-child { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; }
+.pulse-upnext-name { display: grid; flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; text-align: start; }
+.pulse-upnext-name small { opacity: .75; }
+.pulse-upnext .icon-btn { color: inherit; }
+
+/* Friday Al-Kahf. */
+.pulse-kahf {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 28px; padding: 16px 18px; border-radius: 20px; color: #fff;
+  background: linear-gradient(120deg, hsl(250 45% 26%), hsl(200 55% 28%));
+}
+.pulse-kahf > div { flex: 1; min-width: 0; }
+.pulse-kahf h2 { margin: 0 0 4px; font-size: 18px; }
+.pulse-kahf p { margin: 0; font-size: 14px; color: rgb(255 255 255 / .85); }
+.pulse-kahf-art { width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; overflow: hidden; }
+.pulse-kahf-art > * { width: 100%; height: 100%; }
+.pulse-kahf-play, .pulse-kahf-done { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border: 0; border-radius: 50%; background: #fff; color: hsl(250 45% 26%); }
+.pulse-kahf-play:active { transform: scale(.9); }
+.pulse-kahf-done { background: rgb(255 255 255 / .18); color: #fff; }
+.pulse-kahf.done { background: linear-gradient(120deg, hsl(150 40% 24%), hsl(180 45% 24%)); }
+
+/* Playlists. */
+.pulse-new { border: 0; background: none; padding: 0 4px; cursor: pointer; }
+.pulse-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pulse-list { display: flex; align-items: center; gap: 4px; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--line); }
+.pulse-list-play {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name go" "icon info go"; column-gap: 12px; align-items: center;
+  flex: 1; min-width: 0; padding: 12px; border: 0; border-radius: 16px; background: none; color: inherit; text-align: start; cursor: pointer;
+}
+.pulse-list-play:active { transform: scale(.98); }
+.pulse-list-icon { grid-area: icon; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; color: #fff; background: linear-gradient(135deg, hsl(var(--hue) 55% 42%), hsl(calc(var(--hue) + 40) 50% 28%)); }
+.pulse-list-play strong { grid-area: name; font-size: 15px; }
+.pulse-list-play small { grid-area: info; overflow: hidden; color: var(--text-muted); font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+.pulse-list-go { grid-area: go; color: var(--primary); }
+.pulse-list .icon-btn { margin-right: 6px; }
+.pulse-list-form { display: grid; gap: 8px; margin-bottom: 12px; padding: 14px; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--line); }
+.pulse-list-form label { font-weight: 600; font-size: 14px; }
+.pulse-list-form input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
+.pulse-list-form p { margin: 0; color: var(--text-muted); font-size: 13.5px; }
+.pulse-list-save { justify-self: start; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 600; }

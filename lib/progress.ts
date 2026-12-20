@@ -37,6 +37,12 @@ export const schema = z.object({
     z.array(z.object({ id: z.number().check(z.int(), z.minimum(1), z.maximum(114)), reciter, t: z.number().check(z.minimum(0)) })),
     [],
   ),
+  /** Surahs lined up to play next ("Up next"). */
+  queue: safe(z.array(z.number().check(z.int(), z.minimum(1), z.maximum(114))), []),
+  /** The listener's own playlists. */
+  playlists: safe(z.array(z.object({ id: z.string(), name: z.string(), surahs: z.array(z.number().check(z.int(), z.minimum(1), z.maximum(114))) })), []),
+  /** The day (YYYY-MM-DD) Al-Kahf was last listened to the end, for the Friday card. */
+  kahfDone: safe(z.string(), ""),
   /** Memorised ayahs ("2:255") in Leitner boxes, with the next review day. */
   hifz: safe(z.record(z.string(), z.object({ box: z.number().check(z.int(), z.minimum(0), z.maximum(6)), due: z.string() })), {}),
   hifzSurah: safe(z.number().check(z.int(), z.minimum(1), z.maximum(114)), 1),

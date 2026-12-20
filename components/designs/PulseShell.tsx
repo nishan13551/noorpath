@@ -4,14 +4,17 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   BookMarked, BookOpen, ChevronDown, Download, House, Languages, Layers, Library, List, Maximize2, Moon, Pause, Play,
-  Search, Settings, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
+  Bookmark, ListMusic, Search, Settings, Share2, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
-import { chapters, plain, reciterOrder, reciters, surahStream } from "@/lib/content";
+import { chapters, plain, reciterOrder, reciters, surahStream, type Verse } from "@/lib/content";
+import dynamic from "next/dynamic";
 import { useDownloads } from "@/lib/offline";
 import { SurahRepeatButton } from "../SurahRepeatButton";
 import { BrandMark } from "../Shell";
 import { useApp, useUI } from "../store";
 import SettingsPanel from "./SettingsPanel";
+
+const ShareAyah = dynamic(() => import("../ShareAyah"), { ssr: false });
 import { clock, useDeck } from "./useDeck";
 import { useRecitationText, type Caption } from "../recitationText";
 import { surahHue } from "./useDailyVerse";
@@ -183,9 +186,43 @@ function PulseBar({ onExpand }: { onExpand: () => void }) {
   );
 }
 
+/** The surahs lined up to play after this one. */
+export function UpNext() {
+  const { p, ready, queueRemove, queueClear, playAll, set } = useApp();
+  const { t, number, surah } = useUI();
+  const [saved, setSaved] = useState(false);
+  if (!p.queue.length) return null;
+  function saveAsPlaylist() {
+    const name = t(`আমার তালিকা ${number(p.playlists.length + 1)}`, `My playlist ${p.playlists.length + 1}`);
+    set((old) => ({ ...old, playlists: [...old.playlists, { id: `${Date.now()}`, name, surahs: old.queue }] }));
+    setSaved(true);
+  }
+  return (
+    <section className="pulse-upnext" aria-labelledby="pulse-upnext-title">
+      <div className="pulse-upnext-head">
+        <h3 id="pulse-upnext-title"><ListMusic size={16} aria-hidden="true" /> {t("পরে বাজবে", "Up next")} <span>{number(p.queue.length)}</span></h3>
+        <button className="chip" disabled={saved} onClick={saveAsPlaylist}>{saved ? t("সংরক্ষিত", "Saved") : t("তালিকা হিসেবে রাখুন", "Save as playlist")}</button>
+        <button className="chip" onClick={queueClear}>{t("সব মুছুন", "Clear")}</button>
+      </div>
+      <ol>
+        {p.queue.map((id, index) => (
+          <li key={`${id}-${index}`}>
+            <SurahArt id={id} size="sm" />
+            <button className="pulse-upnext-name" disabled={!ready} onClick={() => playAll(p.queue.slice(index), p.reciter)}>
+              <strong>{surah(id)}</strong><small>{number(chapters[id - 1].count)} {t("আয়াত", "ayahs")}</small>
+            </button>
+            <button className="icon-btn" aria-label={`${t("সরান", "Remove")}: ${surah(id)}`} onClick={() => queueRemove(index)}><X /></button>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function NowPlaying({ onClose }: { onClose: () => void }) {
   const deck = useDeck();
   const { p, ready, surahTrack, captions, surahAyah, seek, sleep, setSleep } = deck;
+  const { toggle } = useApp();
   const { t, number } = useUI();
   const dialog = useRef<HTMLDialogElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -227,6 +264,8 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
   // Between two verses, keep the last one on screen rather than flashing the name.
   const lastFits = last && deck.playerOpen && (surahTrack ? captions?.includes(last) : verseText?.includes(last));
   const caption = found ?? (lastFits ? last : undefined);
+  const verseKey = caption ? `${deck.id}:${caption.ayah}` : "";
+  const [sharing, setSharing] = useState(false);
   const close = () => dialog.current?.close();
   const sleepChoices = [[15, "১৫ মি.", "15 min"], [30, "৩০ মি.", "30 min"], [60, "৬০ মি.", "60 min"]] as const;
 
@@ -244,7 +283,15 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
         <div className="pulse-now-art">
           {caption ? (
             <div className="pulse-now-verse" key={caption.ayah} aria-live="polite">
-              <span className="pulse-now-ayahno">{t("আয়াত", "Ayah")} {number(caption.ayah)}</span>
+              <div className="pulse-now-verse-bar">
+                <span className="pulse-now-ayahno">{t("আয়াত", "Ayah")} {number(caption.ayah)}</span>
+                <button className="icon-btn" aria-pressed={p.bookmarks.includes(verseKey)} disabled={!ready}
+                  aria-label={p.bookmarks.includes(verseKey) ? t("সংরক্ষণ থেকে সরান", "Remove from saved") : t("এই আয়াত সংরক্ষণ করুন", "Save this ayah")}
+                  onClick={() => toggle("bookmarks", verseKey)}>
+                  <Bookmark fill={p.bookmarks.includes(verseKey) ? "currentColor" : "none"} />
+                </button>
+                <button className="icon-btn" aria-label={t("ছবি হিসেবে শেয়ার করুন", "Share as a picture")} onClick={() => setSharing(true)}><Share2 /></button>
+              </div>
               <p className={`arabic pulse-now-ayah${caption.arabic.length > 160 ? " long" : ""}`} lang="ar" dir="rtl">{caption.arabic}</p>
               <p className="pulse-now-meaning" lang="bn">{plain(caption.bengali).replace(/\s*\[[০-৯0-9]+\]/g, "")}</p>
             </div>
@@ -278,6 +325,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
+        <UpNext />
         <div className="pulse-chips" role="group" aria-label={t("স্লিপ টাইমার", "Sleep timer")}>
           <span className="pulse-chip-label"><Moon size={15} aria-hidden="true" /> {t("স্লিপ", "Sleep")}</span>
           {sleepChoices.map(([minutes, bn, en]) => (
@@ -288,6 +336,10 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
         </div>
         {sleep?.kind === "time" && <p className="pulse-sleep-note" role="status">{t("স্লিপ টাইমার চালু", "Sleep timer is on")}</p>}
       </div>
+      {sharing && caption && (
+        <ShareAyah onClose={() => setSharing(false)}
+          verse={{ verse_key: verseKey, text_uthmani: caption.arabic, translations: [{ text: caption.bengali }] } as unknown as Verse} />
+      )}
     </dialog>
   );
 }
