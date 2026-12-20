@@ -11,7 +11,7 @@ const saved = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 test('the verse of the day loads one ayah and can be shared as a picture', async ({ page }) => {
   await seed(page);
   await page.goto('/');
-  const daily = page.locator('.daily-excerpt');
+  const daily = page.getByRole('region', { name: 'Verse of the day' });
   await expect(daily.locator('.daily-verse')).not.toBeEmpty();
   await expect(daily.locator('.daily-ref')).toHaveAttribute('href', /^\/surah\/\d+#a\d+$/);
   await daily.getByRole('button', { name: 'Share as a picture' }).click();
@@ -19,6 +19,10 @@ test('the verse of the day loads one ayah and can be shared as a picture', async
   const picture = dialog.getByRole('img');
   await expect(picture).toBeVisible();
   expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await dialog.getByRole('button', { name: 'Copy picture' }).click();
+  await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(async () => (await navigator.clipboard.read())[0]?.types)).toContain('image/png');
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Save picture' }).click();
   expect((await download).suggestedFilename()).toMatch(/^noorpath-\d+-\d+\.png$/);
@@ -42,7 +46,7 @@ test('an ayah in the reader can be shared and a whole surah marked as read', asy
   await expect(page.getByRole('link', { name: /Next surah/ })).toHaveAttribute('href', '/surah/113');
 });
 
-test('a reading goal is set on the profile and followed on the home page', async ({ page }) => {
+test('a reading goal is set on the profile and shown on the home page', async ({ page }) => {
   await seed(page, { studied: ['1:1', '1:2'] });
   await page.goto('/profile');
   await page.getByRole('button', { name: '30 days' }).click();
@@ -50,9 +54,7 @@ test('a reading goal is set on the profile and followed on the home page', async
   const goal = (await saved(page)).goal;
   expect(goal).toMatchObject({ days: 30, base: 2 });
   await page.goto('/');
-  const card = page.locator('.home-goal');
-  await expect(card).toContainText('Day 1 of 30 · read 208 ayahs today');
-  await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('link', { name: /Reading goal/ })).toContainText('208 today · 0%');
 });
 
 test('the daily reminder downloads a calendar file for the chosen time', async ({ page, request }) => {

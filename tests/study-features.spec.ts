@@ -77,14 +77,15 @@ test('hifz hides the text, marks ayahs memorised and reviews them when due', asy
   expect(hifz['112:1'].due > '2000-01-01').toBe(true);
 });
 
-test('the home player continues where the listener stopped', async ({ page, silentUrl }) => {
+test('the player continues where the listener stopped', async ({ page, silentUrl }) => {
   await useSilentRecitations(page, silentUrl);
   await seed(page, { resume: { id: 36, reciter: '7', t: 25 } });
+  await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/');
-  const region = page.getByRole('region', { name: 'Listen to the Quran' });
-  await expect(region.getByRole('heading', { name: 'Ya-Sin' })).toBeVisible();
-  await expect(region.getByText('Continues from 0:25')).toBeVisible();
-  await region.getByRole('button', { name: 'Play surah' }).click();
+  const bar = page.getByRole('complementary', { name: 'Recitation player' });
+  await expect(bar).toContainText('Ya-Sin');
+  await expect(bar).toContainText('Continues from 0:25');
+  await bar.getByRole('button', { name: 'Play', exact: true }).click();
   const audio = page.locator('audio[data-audio="recitation"]');
   await expect.poll(() => audio.evaluate((el: HTMLAudioElement) => el.currentTime)).toBeGreaterThanOrEqual(25);
   await expect(audio).toHaveJSProperty('muted', false);
@@ -93,14 +94,13 @@ test('the home player continues where the listener stopped', async ({ page, sile
 
 test('a deep link opens the player at a surah and time', async ({ page }) => {
   await seed(page);
+  await page.setViewportSize({ width: 1300, height: 860 });
   await page.goto('/?surah=55&t=30&reciter=1');
-  const region = page.getByRole('region', { name: 'Listen to the Quran' });
-  await expect(region.getByRole('heading', { name: 'Ar-Rahman' })).toBeVisible();
-  await expect(region.getByText('Continues from 0:30')).toBeVisible();
-  await expect(region.getByRole('button', { name: /Change reciter: Abdul Basit/ })).toBeVisible();
+  const bar = page.getByRole('complementary', { name: 'Recitation player' });
+  await expect(bar).toContainText('Ar-Rahman');
+  await expect(bar).toContainText('Continues from 0:30');
+  await expect(bar).toContainText('Abdul Basit');
   await expect(page).toHaveURL(/\/$/);
-  await region.getByRole('button', { name: 'Start over' }).click();
-  await expect(region.getByText('Continues from')).toHaveCount(0);
 });
 
 test.describe('tafsir', () => {

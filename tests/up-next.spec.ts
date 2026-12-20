@@ -87,16 +87,17 @@ test('no Al-Kahf card on other days', async ({ page }) => {
   await expect(page.getByRole('region', { name: /Friday/ })).toHaveCount(0);
 });
 
-test('the classic design lines up surahs from the index and shows them in the player', async ({ page, silentUrl }) => {
+test('surahs lined up from the index show in the full-screen player; Hifz is in the phone menu', async ({ page, silentUrl }) => {
   await useSilentRecitations(page, silentUrl);
   await page.setViewportSize({ width: 393, height: 852 });
   await page.addInitScript(() => { if (!localStorage.getItem('noor:guest')) localStorage.setItem('noor:guest', JSON.stringify({ language: 'en' })); });
   await page.goto('/quran');
   await page.getByRole('button', { name: 'Play next: Ya-Sin' }).click();
   await page.getByRole('button', { name: 'Play next: Al-Mulk' }).click();
-  await page.getByRole('button', { name: 'Up next: 1 surah' }).click();
-  const popup = page.locator('#upnext-popover');
-  await expect(popup.getByRole('button', { name: 'Remove: Al-Mulk' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open player: Ya-Sin' }).click();
+  const now = page.getByRole('dialog', { name: 'Ya-Sin' });
+  await expect(now.getByRole('button', { name: 'Remove: Al-Mulk' })).toBeVisible();
+  await now.getByRole('button', { name: 'Minimise player' }).click();
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Hifz' })).toBeVisible();
 });
 

@@ -1,7 +1,7 @@
 import { expect, test } from './classic';
 
 const routes = [
-  ['/', '.daily-excerpt'],
+  ['/', '.pulse-hero'],
   ['/quran', '.surah-card'],
   ['/surah/1', '.ayah'],
   ['/surah/114', '.ayah'],

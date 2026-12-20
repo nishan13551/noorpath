@@ -1,19 +1,20 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   BookMarked, BookOpen, ChevronDown, Download, House, Languages, Layers, Library, List, Maximize2, Moon, Pause, Play,
   Bookmark, ListMusic, Search, Settings, Share2, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
 import { chapters, plain, reciterOrder, reciters, surahStream, type Verse } from "@/lib/content";
+import type { ReciterId } from "@/lib/progress";
 import dynamic from "next/dynamic";
 import { useDownloads } from "@/lib/offline";
 import { SurahRepeatButton } from "../SurahRepeatButton";
 import { BrandMark } from "../Shell";
 import { useApp, useUI } from "../store";
 import SettingsPanel from "./SettingsPanel";
-import { UpNext } from "../Listening";
+import { AyahRepeat, UpNext } from "../Listening";
 
 const ShareAyah = dynamic(() => import("../ShareAyah"), { ssr: false });
 import { clock, useDeck } from "./useDeck";
@@ -131,6 +132,49 @@ function PulseBar({ onExpand }: { onExpand: () => void }) {
     if (volume > 0) previousVolume.current = volume;
     set((state) => ({ ...state, volume }));
   };
+  // Deep links such as /?surah=36&t=90&reciter=7 open the player at that place.
+  const openedLink = useRef(false);
+  useEffect(() => {
+    if (!ready || openedLink.current) return;
+    openedLink.current = true;
+    const query = new URLSearchParams(location.search);
+    const linked = Number(query.get("surah"));
+    if (!Number.isInteger(linked) || !chapters[linked - 1]) return;
+    const start = Math.max(0, Number(query.get("t")) || 0);
+    const linkedReciter = query.get("reciter");
+    set((state) => {
+      const next = reciterOrder.includes(linkedReciter as ReciterId) ? (linkedReciter as ReciterId) : state.reciter;
+      return { ...state, reciter: next, resume: { id: linked, reciter: next, t: start } };
+    });
+    history.replaceState(history.state, "", location.pathname);
+  }, [ready, set]);
+  // Keyboard shortcuts on every page: space/k play, ←/→ seek, n/p surah, m mute, r repeat, s shuffle.
+  const shortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!ready || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], dialog:not(.pulse-now)")) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if ((key === " " || key === "Enter") && target?.closest("button, a")) return;
+    const actions: Record<string, () => void> = {
+      " ": deck.toggle, k: deck.toggle,
+      ArrowRight: () => deck.seekBy(10), l: () => deck.seekBy(10),
+      ArrowLeft: () => deck.seekBy(-10), j: () => deck.seekBy(-10),
+      n: () => deck.canStep(1) && deck.step(1),
+      p: () => deck.canStep(-1) && deck.step(-1),
+      m: () => changeVolume(p.volume ? 0 : previousVolume.current),
+      r: deck.cycleRepeat,
+      s: deck.toggleShuffle,
+    };
+    // Arrow keys only seek while something is loaded; otherwise leave the page to scroll.
+    if (!actions[key] || (key.startsWith("Arrow") && !playerOpen)) return;
+    event.preventDefault();
+    actions[key]();
+  });
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => shortcut(event);
+    document.addEventListener("keydown", listener);
+    return () => document.removeEventListener("keydown", listener);
+  }, []);
   return (
     <aside className={`pulse-bar${playerOpen ? " is-open" : ""}`} aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}
       onTouchStart={(event) => { swipe.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
@@ -293,6 +337,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
+        <AyahRepeat />
         <UpNext />
         <div className="pulse-chips" role="group" aria-label={t("স্লিপ টাইমার", "Sleep timer")}>
           <span className="pulse-chip-label"><Moon size={15} aria-hidden="true" /> {t("স্লিপ", "Sleep")}</span>
