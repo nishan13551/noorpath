@@ -27,9 +27,12 @@ function Shelf({ title, ids, more }: { title: string; ids: number[]; more?: stri
         {ids.map((id) => {
           const live = surahTrack?.id === id;
           return (
-            <li key={id} className="pulse-tile">
+            <li key={id} className={`pulse-tile${live ? " live" : ""}`}>
               <Link href={`/surah/${id}`} prefetch={false} className="pulse-tile-link">
-                <SurahArt id={id} />
+                <span className="pulse-tile-art">
+                  <SurahArt id={id} />
+                  {live && <span className={`pulse-eq${playing ? "" : " paused"}`} aria-hidden="true"><i /><i /><i /></span>}
+                </span>
                 <strong>{surah(id)}</strong>
                 <small>{chapters[id - 1].place === "makkah" ? t("মাক্কী", "Meccan") : t("মাদানী", "Medinan")} · {number(chapters[id - 1].count)} {t("আয়াত", "ayahs")}</small>
               </Link>
@@ -84,7 +87,7 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
         ))}
       </ul>
 
-      <section className="pulse-hero" style={{ "--hue": (deck.id * 47) % 360 } as React.CSSProperties} aria-labelledby="pulse-hero-title">
+      <section className={`pulse-hero${deck.isPlaying ? " playing" : ""}`} style={{ "--hue": (deck.id * 47) % 360 } as React.CSSProperties} aria-labelledby="pulse-hero-title">
         <SurahArt id={deck.id} size="lg" />
         <div className="pulse-hero-text">
           <p className="pulse-kicker">{deck.playerOpen ? t("এখন বাজছে", "Now playing") : t("শোনা চালিয়ে যান", "Continue listening")}</p>
