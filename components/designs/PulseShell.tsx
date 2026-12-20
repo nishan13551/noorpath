@@ -121,17 +121,30 @@ function PulseBar({ onExpand }: { onExpand: () => void }) {
   const { p, set, ready, playerOpen, seek, closePlayer } = deck;
   const { t, number } = useUI();
   const previousVolume = useRef(1);
-  const swipe = useRef(0);
+  const swipe = useRef({ x: 0, y: 0 });
+  const [slide, setSlide] = useState<"" | "next" | "prev">("");
   const changeVolume = (volume: number) => {
     if (volume > 0) previousVolume.current = volume;
     set((state) => ({ ...state, volume }));
   };
   return (
     <aside className={`pulse-bar${playerOpen ? " is-open" : ""}`} aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}
-      onTouchStart={(event) => { swipe.current = event.touches[0].clientY; }}
-      onTouchEnd={(event) => { if (ready && swipe.current - event.changedTouches[0].clientY > 40) onExpand(); }}>
+      onTouchStart={(event) => { swipe.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
+      onTouchEnd={(event) => {
+        if (!ready || (event.target as HTMLElement).closest("input")) return;
+        const dx = event.changedTouches[0].clientX - swipe.current.x;
+        const dy = swipe.current.y - event.changedTouches[0].clientY;
+        // Up opens the full player; left or right moves to the next or previous surah.
+        if (dy > 40 && dy > Math.abs(dx)) onExpand();
+        else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const direction = dx < 0 ? 1 : -1;
+          if (!deck.canStep(direction)) return;
+          setSlide(direction === 1 ? "next" : "prev");
+          deck.step(direction);
+        }
+      }}>
       <span className="pulse-bar-line" style={{ width: `${deck.percent}%` }} aria-hidden="true" />
-      <button className="pulse-bar-track" onClick={onExpand} disabled={!ready} aria-label={`${t("প্লেয়ার খুলুন", "Open player")}: ${deck.title}`}>
+      <button className={`pulse-bar-track${slide ? ` slide-${slide}` : ""}`} onAnimationEnd={() => setSlide("")} onClick={onExpand} disabled={!ready} aria-label={`${t("প্লেয়ার খুলুন", "Open player")}: ${deck.title}`}>
         <SurahArt id={deck.id} size="sm" />
         <span className="pulse-bar-text">
           <strong>{deck.title}</strong>

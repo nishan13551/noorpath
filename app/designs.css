@@ -500,3 +500,58 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 @keyframes verseIn { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { .pulse-now-verse { animation: none; } }
 .pulse-now-ayah { text-align: center; }
+
+/* Swiping the mini player to the next or previous surah. */
+.pulse-bar-track.slide-next { animation: slideNext .32s cubic-bezier(.2, .8, .2, 1); }
+.pulse-bar-track.slide-prev { animation: slidePrev .32s cubic-bezier(.2, .8, .2, 1); }
+@keyframes slideNext { from { transform: translateX(40%); opacity: 0; } }
+@keyframes slidePrev { from { transform: translateX(-40%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pulse-bar-track:is(.slide-next, .slide-prev) { animation: none; } }
+
+/* Find a surah from the home card. */
+.pulse-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(260px, 340px); align-items: end; }
+.hero-search { align-self: start; display: grid; gap: 10px; min-width: 0; }
+.hero-search-box { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 6px 0 14px; border-radius: 999px; background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: background .2s, border-color .2s; }
+.hero-search-box:focus-within { background: rgb(255 255 255 / .22); border-color: rgb(255 255 255 / .6); }
+.hero-search-box input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: #fff; font: inherit; font-size: 16px; outline: none; box-shadow: none; }
+.hero-search-box input::placeholder { color: rgb(255 255 255 / .75); }
+.hero-search-box input::-webkit-search-cancel-button { display: none; }
+.hero-search-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; }
+.hero-search-icon:active { transform: scale(.88); }
+.hero-mic.on { background: #fff; color: hsl(var(--hue) 45% 22%); animation: micPulse 1.2s ease-in-out infinite; }
+@keyframes micPulse { 50% { box-shadow: 0 0 0 8px rgb(255 255 255 / .2); } }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hero-chips button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border: 1px solid rgb(255 255 255 / .3); border-radius: 999px; background: rgb(255 255 255 / .08); color: #fff; font-size: 13px; font-weight: 600; transition: transform .15s, background .15s; }
+.hero-chips button:active:not(:disabled) { transform: scale(.94); background: rgb(255 255 255 / .2); }
+@media (hover: hover) { .hero-chips button:hover { background: rgb(255 255 255 / .18); } }
+.hero-results { display: grid; gap: 2px; max-height: 260px; margin: 0; padding: 6px; overflow-y: auto; list-style: none; border-radius: 16px; background: rgb(0 0 0 / .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: verseIn .2s ease; }
+.hero-results li { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 4px 2px 8px; border-radius: 10px; }
+.hero-result-no { width: 26px; flex-shrink: 0; font-size: 12px; opacity: .7; text-align: center; }
+.hero-result-name { display: grid; flex: 1; min-width: 0; line-height: 1.25; }
+.hero-result-name strong { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-result-name small { font-size: 12px; opacity: .75; }
+.hero-result-btn { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .14); color: #fff; }
+.hero-result-btn:first-of-type { background: #fff; color: hsl(var(--hue) 45% 22%); }
+.hero-result-btn:active { transform: scale(.88); }
+.hero-results-empty { justify-content: center; font-size: 14px; opacity: .8; }
+@media (max-width: 860px) {
+  .pulse-hero { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "art search" "text text"; align-items: start; gap: 16px 14px; }
+  .pulse-hero > .surah-art { grid-area: art; }
+  .pulse-hero-text { grid-area: text; }
+  .hero-search { grid-area: search; }
+  .pulse-hero .surah-art-lg { width: 108px; }
+  .hero-chips button { min-height: 32px; padding: 3px 10px; font-size: 12.5px; }
+  .hero-chips li:nth-child(n + 5) { display: none; }
+}
+.pulse-row { overflow-anchor: none; }
+@media (max-width: 860px) {
+  .pulse-hero { grid-template-areas: "art search" "art chips" "found found" "text text"; grid-template-rows: auto 1fr; }
+  .hero-search { display: contents; }
+  .hero-search-box { grid-area: search; }
+  .hero-chips { grid-area: chips; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; align-self: start; margin-inline-end: -18px; padding-inline-end: 18px;
+    mask-image: linear-gradient(90deg, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); }
+  .hero-chips::-webkit-scrollbar { display: none; }
+  .hero-chips li { flex-shrink: 0; }
+  .hero-chips li:nth-child(n + 5) { display: list-item; }
+  .hero-results { grid-area: found; }
+}

@@ -8,7 +8,8 @@ import { dayKey, goalStatus } from "@/lib/progress";
 import { useApp, useUI } from "../store";
 import { SurahArt } from "./PulseShell";
 import { useDailyVerse } from "./useDailyVerse";
-import { useDeck } from "./useDeck";
+import { clock, useDeck } from "./useDeck";
+import HeroSearch from "./HeroSearch";
 
 const ShareAyah = dynamic(() => import("../ShareAyah"), { ssr: false });
 const shortSurahs = [112, 113, 114, 103, 108, 110, 111, 109, 107, 105, 97, 99, 100, 101, 102, 104, 106, 93, 94, 95];
@@ -39,6 +40,36 @@ function Shelf({ title, ids, more }: { title: string; ids: number[]; more?: stri
               <button className="pulse-tile-play" disabled={!ready} aria-label={`${live && playing ? t("বিরতি", "Pause") : t("শুনুন", "Play")}: ${surah(id)}`}
                 onClick={() => (live ? togglePlayback() : playSurah(id, p.reciter))}>
                 {live && playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function RecentShelf() {
+  const { ready, playSurah, p, surahTrack, playing, togglePlayback } = useApp();
+  const { t, number, surah } = useUI();
+  const recent = p.recent.filter(({ id }) => id !== surahTrack?.id).slice(0, 6);
+  if (!recent.length) return null;
+  return (
+    <section className="pulse-shelf" aria-labelledby="pulse-recent-title">
+      <div className="pulse-shelf-head"><h2 id="pulse-recent-title">{t("সম্প্রতি শোনা", "Recently played")}</h2></div>
+      <ul className="pulse-row">
+        {recent.map(({ id, reciter, t: at }) => {
+          return (
+            <li key={id} className="pulse-tile pulse-recent">
+              <Link href={`/surah/${id}`} prefetch={false} className="pulse-tile-link">
+                <span className="pulse-tile-art"><SurahArt id={id} /></span>
+                <strong>{surah(id)}</strong>
+                <small>{t(reciters[reciter].name, reciters[reciter].en)}{at > 0 && ` · ${number(clock(at))}`}</small>
+              </Link>
+              <button className="pulse-tile-play" disabled={!ready}
+                aria-label={`${at > 0 ? t("যেখানে থেমেছিলেন সেখান থেকে শুনুন", "Resume") : t("শুনুন", "Play")}: ${surah(id)}`}
+                onClick={() => (surahTrack?.id === id ? togglePlayback() : playSurah(id, reciter, true, true, at))}>
+                {surahTrack?.id === id && playing ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
               </button>
             </li>
           );
@@ -100,7 +131,10 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
             <Link href={`/surah/${deck.id}`} className="btn btn-secondary btn-sm">{t("সূরা পড়ুন", "Read surah")} <ChevronRight size={16} /></Link>
           </div>
         </div>
+        <HeroSearch />
       </section>
+
+      <RecentShelf />
 
       {!failed && (
         <section className="pulse-verse" aria-labelledby="pulse-verse-title" aria-busy={!verse}>
