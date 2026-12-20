@@ -894,3 +894,8 @@ html[lang="en"] h1, html[lang="en"] .brand { font-family: Georgia, serif; }
   .container { width: min(var(--max-width), calc(100% - 40px)); }
   .container-wide { width: min(var(--max-width-wide), calc(100% - 40px)); }
 }
+
+/* The verse being recited stands out in every design. */
+.ayah { transition: background-color .4s ease, box-shadow .4s ease; }
+.ayah.active { background: color-mix(in srgb, var(--primary) 9%, transparent); box-shadow: inset 3px 0 0 var(--primary); border-radius: 14px; }
+@media (prefers-reduced-motion: reduce) { .ayah { transition: none; } }

@@ -32,6 +32,11 @@ export const schema = z.object({
     z.nullable(z.object({ id: z.number().check(z.int(), z.minimum(1), z.maximum(114)), reciter, t: z.number().check(z.minimum(0)) })),
     null,
   ),
+  /** The last surahs played, newest first, each with where it stopped. */
+  recent: safe(
+    z.array(z.object({ id: z.number().check(z.int(), z.minimum(1), z.maximum(114)), reciter, t: z.number().check(z.minimum(0)) })),
+    [],
+  ),
   /** Memorised ayahs ("2:255") in Leitner boxes, with the next review day. */
   hifz: safe(z.record(z.string(), z.object({ box: z.number().check(z.int(), z.minimum(0), z.maximum(6)), due: z.string() })), {}),
   hifzSurah: safe(z.number().check(z.int(), z.minimum(1), z.maximum(114)), 1),

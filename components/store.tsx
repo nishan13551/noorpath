@@ -20,6 +20,7 @@ import { usePathname } from "next/navigation";
 import { Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
 import { SurahRepeatButton } from "./SurahRepeatButton";
 import { captionAt, useRecitationText, type Caption } from "./recitationText";
+import { surahArtwork } from "./designs/artwork";
 import { registerServiceWorker } from "@/lib/offline";
 export function useChapter(id: number | null, reciter: ReciterId = "7", keepPreviousData = false) {
   return useSWR<Verse[]>(
@@ -174,11 +175,11 @@ export function Provider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!surahTrack || resumeAt === null) return;
     const { id, reciter } = surahTrack;
-    set((old) =>
-      old.resume?.id === id && old.resume.reciter === reciter && old.resume.t === resumeAt
-        ? old
-        : { ...old, resume: { id, reciter, t: resumeAt } },
-    );
+    set((old) => {
+      if (old.resume?.id === id && old.resume.reciter === reciter && old.resume.t === resumeAt) return old;
+      const place = { id, reciter, t: resumeAt };
+      return { ...old, resume: place, recent: [place, ...old.recent.filter((item) => item.id !== id)].slice(0, 8) };
+    });
   }, [surahTrack, resumeAt]);
   useEffect(()=>{
     const update=()=>setOffline(!navigator.onLine);
@@ -499,20 +500,23 @@ export function Provider({ children }: { children: ReactNode }) {
     ? `${surah(surahTrack.id)}${surahAyah ? ` · ${t("আয়াত", "Ayah")} ${number(surahAyah)}` : ""}`
     : active ? `${surah(playerSurah)} · ${number(active)}` : "";
   const mediaArtist = t(reciters[playerReciter].name, reciters[playerReciter].en);
+  const mediaAlbum = surahTrack ? `${surah(playerSurah)} · ${t("নূরপাঠ", "Noorpath")}` : "নূরপাঠ · Noorpath";
   useEffect(() => {
     if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+    const cover = mediaTitle ? surahArtwork(playerSurah) : null;
     navigator.mediaSession.metadata = mediaTitle
       ? new MediaMetadata({
           title: mediaTitle,
           artist: mediaArtist,
-          album: "নূরপাঠ · Noorpath",
+          album: mediaAlbum,
           artwork: [
+            ...(cover ? [{ src: cover, sizes: "512x512", type: "image/png" }] : []),
             { src: "/icons/noorpath-192.png", sizes: "192x192", type: "image/png" },
             { src: "/icons/noorpath-512.png", sizes: "512x512", type: "image/png" },
           ],
         })
       : null;
-  }, [mediaTitle, mediaArtist]);
+  }, [mediaTitle, mediaArtist, mediaAlbum, playerSurah]);
   const mediaAction = useEffectEvent((action: MediaSessionAction, details: MediaSessionActionDetails) => {
     const el = audio.current;
     if (!el) return;

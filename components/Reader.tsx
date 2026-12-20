@@ -288,7 +288,7 @@ const firstSlice = 24;
 const slice = 12;
 
 export default function Reader({ id, demo, preview }: { id: number; demo: boolean; preview?: Verse[] }) {
-  const { p, ready, study, set, toggle, play, active: verseActive, word: verseWord, surahTrack, playing, time } = useApp();
+  const { p, ready, study, set, toggle, play, active: verseActive, word: verseWord, surahTrack, surahAyah, playing, time } = useApp();
   const { t, number, surah } = useUI();
   const { data, error, mutate, isLoading } = useChapter(ready ? id : null, p.reciter, true);
   // Word study needs word data; only the Tanzil fallback lacks it.
@@ -301,7 +301,8 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
     audio.url === surahStream(id, surahTrack.reciter) && audio.timing &&
     audio.timing.start <= milliseconds && milliseconds < audio.timing.end
   ) : undefined;
-  const active = wholeSurahVerse?.verse_key ?? verseActive;
+  // Timings in the page's data match only its own reciter; the player's captions cover every reciter.
+  const active = wholeSurahVerse?.verse_key ?? (surahTrack?.id === id && surahAyah ? `${id}:${surahAyah}` : verseActive);
   const word = wholeSurahVerse?.audio.timing?.words.find(([, start, end]) => start <= milliseconds && milliseconds < end)?.[0] ?? verseWord;
   const canPlay = ready && !isLoading && !error;
   const [mode, setMode] = useState(true);
@@ -345,6 +346,27 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
       followedHash.current = hash;
     }
   }, [data, shown]);
+
+  // Follow the recitation: keep the verse being recited in view, unless the
+  // reader has just scrolled or touched the page themselves.
+  const touched = useRef(0);
+  useEffect(() => {
+    const mark = () => { touched.current = Date.now(); };
+    const events = ["wheel", "touchmove", "keydown"] as const;
+    events.forEach((name) => window.addEventListener(name, mark, { passive: true }));
+    return () => events.forEach((name) => window.removeEventListener(name, mark));
+  }, []);
+  const activeIndex = active && active.startsWith(`${id}:`) ? Number(active.split(":")[1]) : 0;
+  useEffect(() => {
+    if (!activeIndex || !playing) return;
+    if (activeIndex + 2 > shown) { setShown(activeIndex + 4); return; }
+    if (Date.now() - touched.current < 6000) return;
+    const element = document.getElementById(`a${activeIndex}`);
+    if (!element) return;
+    const box = element.getBoundingClientRect();
+    if (box.top > 90 && box.bottom < innerHeight - 170) return;
+    element.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  }, [activeIndex, playing, shown]);
 
   return (
     <div className="container reader-page">
