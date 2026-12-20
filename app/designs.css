@@ -462,11 +462,13 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 @keyframes pulseRise { from { opacity: 0; transform: translateY(24px) scale(.98); } }
 
 /* The hero glows softly while it plays. */
-.pulse-hero { position: relative; overflow: hidden; isolation: isolate; }
-.pulse-hero::before { content: ""; position: absolute; inset: -40%; z-index: -1; background: radial-gradient(circle at 30% 30%, hsl(calc(var(--hue) + 50) 80% 65% / .35), transparent 40%); opacity: 0; transition: opacity .6s; }
-.pulse-hero.playing::before { opacity: 1; animation: pulseGlow 9s linear infinite; }
+.pulse-hero { position: relative; isolation: isolate; }
+.pulse-hero:has(.hero-dropdown) { z-index: 20; }
+.pulse-hero-glow { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.pulse-hero-glow::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(circle at 30% 30%, hsl(calc(var(--hue) + 50) 80% 65% / .35), transparent 40%); opacity: 0; transition: opacity .6s; }
+.pulse-hero.playing .pulse-hero-glow::before { opacity: 1; animation: pulseGlow 9s linear infinite; }
 @keyframes pulseGlow { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .pulse-hero.playing::before, .pulse-eq i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pulse-hero.playing .pulse-hero-glow::before, .pulse-eq i { animation: none; } }
 
 .pulse-quick a { border-radius: 12px; }
 .pulse-quick-icon { border-radius: 12px 0 0 12px; }
@@ -518,8 +520,6 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 .hero-search-box input::-webkit-search-cancel-button { display: none; }
 .hero-search-icon { display: grid; place-items: center; width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 50%; background: transparent; color: #fff; }
 .hero-search-icon:active { transform: scale(.88); }
-.hero-mic.on { background: #fff; color: hsl(var(--hue) 45% 22%); animation: micPulse 1.2s ease-in-out infinite; }
-@keyframes micPulse { 50% { box-shadow: 0 0 0 8px rgb(255 255 255 / .2); } }
 .hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .hero-chips button { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 4px 12px; border: 1px solid rgb(255 255 255 / .3); border-radius: 999px; background: rgb(255 255 255 / .08); color: #fff; font-size: 13px; font-weight: 600; transition: transform .15s, background .15s; }
 .hero-chips button:active:not(:disabled) { transform: scale(.94); background: rgb(255 255 255 / .2); }
@@ -531,7 +531,7 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 .hero-result-name strong { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hero-result-name small { font-size: 12px; opacity: .75; }
 .hero-result-btn { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .14); color: #fff; }
-.hero-result-btn:first-of-type { background: #fff; color: hsl(var(--hue) 45% 22%); }
+.hero-result-btn.play { background: #fff; color: hsl(var(--hue) 45% 22%); }
 .hero-result-btn:active { transform: scale(.88); }
 .hero-results-empty { justify-content: center; font-size: 14px; opacity: .8; }
 @media (max-width: 860px) {
@@ -545,13 +545,38 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 }
 .pulse-row { overflow-anchor: none; }
 @media (max-width: 860px) {
-  .pulse-hero { grid-template-areas: "art search" "art chips" "found found" "text text"; grid-template-rows: auto 1fr; }
+  .pulse-hero { grid-template-areas: "art search" "art chips" "text text"; grid-template-rows: auto 1fr; }
   .hero-search { display: contents; }
-  .hero-search-box { grid-area: search; }
+  .hero-search-field { grid-area: search; }
   .hero-chips { grid-area: chips; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; align-self: start; margin-inline-end: -18px; padding-inline-end: 18px;
     mask-image: linear-gradient(90deg, #000 80%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); }
   .hero-chips::-webkit-scrollbar { display: none; }
   .hero-chips li { flex-shrink: 0; }
   .hero-chips li:nth-child(n + 5) { display: list-item; }
-  .hero-results { grid-area: found; }
 }
+
+/* The surah dropdown on the home card: floats over the page, same glass look. */
+.hero-search-field { position: relative; }
+.hero-search-box { cursor: text; }
+.hero-search-toggle svg { transition: transform .2s ease; }
+.hero-search-toggle.open svg { transform: rotate(180deg); }
+.hero-dropdown {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: max(100%, min(400px, calc(100vw - 72px)));
+  display: grid; gap: 4px; padding: 8px; border-radius: 20px; color: #fff;
+  background: hsl(var(--hue) 32% 13% / .96); border: 1px solid rgb(255 255 255 / .16);
+  box-shadow: 0 24px 50px -16px rgb(0 0 0 / .6); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  animation: dropIn .18s cubic-bezier(.2, .8, .2, 1); transform-origin: top right;
+}
+@keyframes dropIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+.hero-dropdown-head { margin: 2px 8px 2px; font-size: 12px; font-weight: 700; letter-spacing: .4px; opacity: .7; }
+.hero-dropdown .hero-results { max-height: min(420px, calc(100dvh - 330px)); padding: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; overscroll-behavior: contain; }
+.hero-results li { gap: 6px; }
+.hero-results li.current { background: rgb(255 255 255 / .1); }
+@media (hover: hover) { .hero-results li:hover { background: rgb(255 255 255 / .08); } }
+.hero-result-name { padding: 6px 0; border: 0; background: none; color: inherit; text-align: start; font: inherit; }
+.hero-result-ar { flex-shrink: 0; font-size: 18px; opacity: .85; max-width: 30%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) { .hero-dropdown { animation: none; } }
+.hero-result-name strong { color: #fff; }
+.hero-result-name small { color: rgb(255 255 255 / .78); opacity: 1; }
+.hero-result-no { color: rgb(255 255 255 / .78); opacity: 1; }
+.hero-dropdown-head { color: rgb(255 255 255 / .8); opacity: 1; }
