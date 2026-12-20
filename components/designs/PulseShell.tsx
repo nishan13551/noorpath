@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   BookMarked, BookOpen, ChevronDown, Download, House, Languages, Layers, Library, List, Maximize2, Moon, Pause, Play,
-  Settings, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
+  Search, Settings, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
 import { chapters, plain, reciterOrder, reciters, surahStream } from "@/lib/content";
 import { useDownloads } from "@/lib/offline";
@@ -13,6 +13,7 @@ import { BrandMark } from "../Shell";
 import { useApp, useUI } from "../store";
 import SettingsPanel from "./SettingsPanel";
 import { clock, useDeck } from "./useDeck";
+import { useRecitationText, type Caption } from "../recitationText";
 import { surahHue } from "./useDailyVerse";
 
 const nav = [
@@ -89,8 +90,8 @@ export default function PulseShell({ children }: { children: React.ReactNode }) 
             <BrandMark />
             <span className="brand-text">{t("নূরপাঠ", "Noorpath")}</span>
           </Link>
-          <Link href="/quran" className="pulse-search">
-            <List size={18} aria-hidden="true" /> {t("কী শুনতে চান?", "What do you want to hear?")}
+          <Link href="/quran?find" className="pulse-search">
+            <Search size={18} aria-hidden="true" /> {t("কী শুনতে চান?", "What do you want to hear?")}
           </Link>
           <button className="icon-btn pulse-round" aria-label={t("সেটিংস", "Settings")} popoverTarget="pulse-settings">
             <Settings aria-hidden="true" />
@@ -204,7 +205,15 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
       setTimeout(() => sheet.close(), 200);
     } else sheet.style.transform = "";
   }
-  const caption = surahTrack ? captions?.find(({ ayah }) => ayah === surahAyah) : undefined;
+  // The verse being recited: from the surah's timings, or the verse picked in the reader.
+  const [listSurah, listAyah] = (deck.active || "").split(":").map(Number);
+  const { data: verseText } = useRecitationText(!surahTrack && listSurah ? listSurah : null, null);
+  const found = surahTrack ? captions?.find(({ ayah }) => ayah === surahAyah) : verseText?.[listAyah - 1];
+  const [last, setLast] = useState<Caption>();
+  if (found && found !== last) setLast(found);
+  // Between two verses, keep the last one on screen rather than flashing the name.
+  const lastFits = last && deck.playerOpen && (surahTrack ? captions?.includes(last) : verseText?.includes(last));
+  const caption = found ?? (lastFits ? last : undefined);
   const close = () => dialog.current?.close();
   const sleepChoices = [[15, "১৫ মি.", "15 min"], [30, "৩০ মি.", "30 min"], [60, "৬০ মি.", "60 min"]] as const;
 
@@ -221,10 +230,11 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
         </header>
         <div className="pulse-now-art">
           {caption ? (
-            <>
-              <p className="arabic pulse-now-ayah" lang="ar" dir="rtl">{caption.arabic}</p>
-              <p className="pulse-now-meaning" lang="bn">{plain(caption.bengali)}</p>
-            </>
+            <div className="pulse-now-verse" key={caption.ayah} aria-live="polite">
+              <span className="pulse-now-ayahno">{t("আয়াত", "Ayah")} {number(caption.ayah)}</span>
+              <p className={`arabic pulse-now-ayah${caption.arabic.length > 160 ? " long" : ""}`} lang="ar" dir="rtl">{caption.arabic}</p>
+              <p className="pulse-now-meaning" lang="bn">{plain(caption.bengali).replace(/\s*\[[০-৯0-9]+\]/g, "")}</p>
+            </div>
           ) : (
             <p className="arabic pulse-now-name" lang="ar" dir="rtl">{deck.chapter.ar}</p>
           )}

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, BookOpen, BookMarked, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical, Palette } from "lucide-react";
+import { House, BookOpen, BookMarked, List, Layers, Languages, UserRound, Sun, Moon, EllipsisVertical, Palette, Search } from "lucide-react";
 import { useApp, useUI } from "./store";
 import ThemePicker from "./ThemePicker";
 import dynamic from "next/dynamic";
@@ -100,6 +100,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               <UserRound size={20} />
             </Link>
           </div>
+          <div className="mobile-actions">
+          <Link href="/quran?find" className="icon-btn mobile-find" aria-label={t("সূরা খুঁজুন", "Find a surah")}>
+            <Search aria-hidden="true" />
+          </Link>
           <button className="icon-btn mobile-settings-trigger" aria-label={t("সেটিংস", "Settings")} popoverTarget="mobile-settings">
             <EllipsisVertical aria-hidden="true" />
           </button>
@@ -109,6 +113,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             {preferences(true)}
             <p className="mobile-settings-label theme-label">{t("থিম", "Theme")}</p>
             <ThemePicker />
+          </div>
           </div>
         </div>
       </header>

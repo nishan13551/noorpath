@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Bookmark, Search, Trash2 } from "lucide-react";
 import { plain, words } from "@/lib/content";
@@ -13,6 +13,11 @@ export function Browser({ meaning = false }: { meaning?: boolean }) {
   const [filter, setFilter] = useState<"all" | "makkah" | "madinah" | "studied">("all");
   const { p, ready } = useApp();
   const { t, number } = useUI();
+  const box = useRef<HTMLInputElement>(null);
+  // The find-surah buttons link here with ?find: go straight to the search box.
+  useEffect(() => {
+    if (ready && new URLSearchParams(location.search).has("find")) box.current?.focus();
+  }, [ready]);
 
   const shown = useSurahSearch(q).filter(
     (c) => filter === "all" ||
@@ -32,6 +37,7 @@ export function Browser({ meaning = false }: { meaning?: boolean }) {
       <div className="search-box" style={{ marginBottom: "16px" }}>
         <Search size={20} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--text-subtle)" }} />
         <input
+          ref={box}
           type="search"
           disabled={!ready}
           aria-label={t("সূরা খুঁজুন", "Find a surah")}

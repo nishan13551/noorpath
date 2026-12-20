@@ -50,7 +50,7 @@
 [data-layout="mushaf"] .brand-mark { width: 46px; height: 46px; border: 1px double var(--line-strong); outline: 1px solid var(--line-strong); outline-offset: 3px; transform: rotate(45deg); border-radius: 4px; }
 [data-layout="mushaf"] .brand-mark svg { transform: rotate(-45deg); }
 [data-layout="mushaf"] .header-actions { grid-area: actions; justify-self: end; align-self: start; }
-[data-layout="mushaf"] .mobile-settings-trigger { grid-area: actions; justify-self: end; align-self: start; }
+[data-layout="mushaf"] .mobile-actions { grid-area: actions; justify-self: end; align-self: start; }
 [data-layout="mushaf"] .nav-desktop {
   grid-area: nav;
   justify-content: center;
@@ -121,8 +121,8 @@
   [data-layout="mushaf"] .brand-text { align-items: flex-start; }
   [data-layout="mushaf"] .brand-tagline { font-size: 11px; margin-top: 0; }
   [data-layout="mushaf"] .brand-mark { width: 32px; height: 32px; }
-  [data-layout="mushaf"] .mobile-settings-trigger { align-self: center; }
-  [data-layout="mushaf"] main { width: 96%; margin: 6px auto 0; padding: 24px 0 36px; box-shadow: none; }
+  [data-layout="mushaf"] .mobile-actions { align-self: center; }
+  [data-layout="mushaf"] main { width: calc(100% - 24px); margin: 6px auto 0; padding: 24px 0 36px; box-shadow: none; }
   [data-layout="mushaf"] .nav-mobile { border-top: 3px double var(--line-strong); }
   [data-layout="mushaf"] .nav-mobile a.current { box-shadow: none; background: var(--primary-light); }
   [data-layout="mushaf"] .reader-surah-ar { padding-inline: 20px; }
