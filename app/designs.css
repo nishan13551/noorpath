@@ -417,3 +417,77 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 }
 @media (max-width: 380px) { .bento-dock a span { display: none; } .bento-dock a { min-height: 48px; place-content: center; } }
 .bento-command .bento-command-box input { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+
+/* ───── Pulse polish: roomier edges, touch feedback, motion ───── */
+/* Rows keep their side padding when they snap, so the first card never touches the edge. */
+.pulse-row { scroll-snap-type: x proximity; scroll-padding-inline: 24px; overscroll-behavior-x: contain; scrollbar-width: none; }
+.pulse-row::-webkit-scrollbar { display: none; }
+.pulse-tile-link { margin: 0; padding: 0; }
+.pulse-tile-link strong { margin-top: 10px; padding-inline: 2px; }
+.pulse-tile-link small { padding-inline: 2px; }
+.pulse-tile .surah-art { border-radius: 16px; transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s; }
+.pulse-tile-play { top: auto; bottom: calc(100% - var(--art, 168px) + 10px); right: 10px; transition: opacity .15s, transform .2s cubic-bezier(.2, .8, .2, 1); }
+.pulse-tile { --art: 168px; }
+@media (hover: hover) {
+  .pulse-tile:hover .surah-art { transform: translateY(-4px); box-shadow: 0 18px 30px -14px hsl(var(--hue) 50% 20% / .9); }
+}
+/* Phones keep the last hover after a tap, so hover colours apply only with a mouse. */
+@media (hover: none) {
+  .pulse-tile-link:hover, .pulse-reciters button:hover, .pulse-search:hover, .pulse-quick a:hover { background: transparent; }
+  .pulse-quick a:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg-elevated)); }
+  :root[data-layout="pulse"] .icon-btn:hover:not(:disabled):not([aria-pressed="true"]) { background: transparent; color: inherit; }
+}
+/* A short press-in on everything you can tap. */
+:is(.pulse-tile-link, .pulse-quick a, .pulse-reciters button, .pulse-hero .btn, .pulse-bar-track, .pulse-tabs a) { transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .15s; -webkit-tap-highlight-color: transparent; }
+:is(.pulse-tile-link, .pulse-quick a, .pulse-reciters button, .pulse-bar-track):active { transform: scale(.96); }
+:is(.pulse-play, .pulse-tile-play, :root[data-layout="pulse"] .icon-btn, .pulse-tabs a):active:not(:disabled) { transform: scale(.88); }
+:root[data-layout="pulse"] .icon-btn { -webkit-tap-highlight-color: transparent; transition: transform .15s, background .15s; }
+
+/* The card that is playing shows moving bars. */
+.pulse-eq { position: absolute; left: 12px; bottom: 12px; z-index: 2; display: flex; align-items: flex-end; gap: 3px; height: 18px; padding: 5px 6px; border-radius: 8px; background: rgb(0 0 0 / .35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pulse-eq i { width: 3px; height: 100%; border-radius: 2px; background: #fff; transform-origin: bottom; animation: pulseEq .9s ease-in-out infinite alternate; }
+.pulse-eq i:nth-child(2) { animation-delay: -.3s; animation-duration: .7s; }
+.pulse-eq i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.1s; }
+.pulse-eq.paused i { animation-play-state: paused; }
+@keyframes pulseEq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.pulse-tile.live .surah-art { outline: 2px solid var(--primary); outline-offset: 3px; }
+.pulse-tile.live strong { color: var(--primary); }
+
+/* Gentle entrance as sections scroll in (where the browser supports it). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse-home > :is(section, ul) { animation: pulseRise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+  }
+}
+@keyframes pulseRise { from { opacity: 0; transform: translateY(24px) scale(.98); } }
+
+/* The hero glows softly while it plays. */
+.pulse-hero { position: relative; overflow: hidden; isolation: isolate; }
+.pulse-hero::before { content: ""; position: absolute; inset: -40%; z-index: -1; background: radial-gradient(circle at 30% 30%, hsl(calc(var(--hue) + 50) 80% 65% / .35), transparent 40%); opacity: 0; transition: opacity .6s; }
+.pulse-hero.playing::before { opacity: 1; animation: pulseGlow 9s linear infinite; }
+@keyframes pulseGlow { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pulse-hero.playing::before, .pulse-eq i { animation: none; } }
+
+.pulse-quick a { border-radius: 12px; }
+.pulse-quick-icon { border-radius: 12px 0 0 12px; }
+.pulse-verse { border-radius: 22px; }
+.pulse-hero { border-radius: 24px; }
+
+@media (max-width: 860px) {
+  .pulse-home { padding: 0 20px; gap: 30px; }
+  .pulse-row { margin: 0 -20px; padding-inline: 20px; scroll-padding-inline: 20px; gap: 14px; }
+  .pulse-tile { --art: 148px; flex-basis: 148px; }
+  .pulse-tile-play { width: 42px; height: 42px; }
+  .pulse-shelf-head h2 { font-size: 20px; }
+  /* Calm, matching round buttons in the top bar, on frosted glass. */
+  .pulse-top { height: 60px; padding: 0 14px 0 16px; gap: 4px; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+  .pulse-top :is(.pulse-search, .icon-btn, .avatar-btn) { width: 42px; height: 42px; min-height: 42px; border: 0; background: color-mix(in srgb, var(--text) 6%, transparent); }
+  /* Floating glass mini player with breathing room from the edges. */
+  .pulse-bar { inset: auto 12px calc(66px + env(safe-area-inset-bottom)) 12px; height: 64px; border-radius: 18px; background: color-mix(in srgb, var(--primary) 62%, #000 ); box-shadow: 0 14px 30px -10px rgb(0 0 0 / .5); }
+  .pulse-bar .surah-art-sm { width: 48px; border-radius: 10px; }
+  .pulse-tabs { background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); }
+  .pulse-tabs a.current svg { transform: translateY(-1px); }
+  .pulse-tabs a { position: relative; }
+  .pulse-tabs a.current::before { content: ""; position: absolute; top: 2px; width: 34px; height: 4px; border-radius: 3px; background: var(--primary); }
+}
+.pulse-tile-art { position: relative; display: block; }
