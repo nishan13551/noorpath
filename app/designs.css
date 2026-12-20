@@ -601,7 +601,7 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 
 /* Friday Al-Kahf. */
 .pulse-kahf {
-  display: flex; align-items: center; gap: 16px; margin-bottom: 28px; padding: 16px 18px; border-radius: 20px; color: #fff;
+  display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 20px; color: #fff;
   background: linear-gradient(120deg, hsl(250 45% 26%), hsl(200 55% 28%));
 }
 .pulse-kahf > div { flex: 1; min-width: 0; }
@@ -617,7 +617,7 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 /* Playlists. */
 .pulse-new { border: 0; background: none; padding: 0 4px; cursor: pointer; }
 .pulse-lists { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.pulse-list { display: flex; align-items: center; gap: 4px; border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--line); }
+.pulse-list { border-radius: 16px; background: var(--bg-elevated); border: 1px solid var(--line); }
 .pulse-list-play {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name go" "icon info go"; column-gap: 12px; align-items: center;
   flex: 1; min-width: 0; padding: 12px; border: 0; border-radius: 16px; background: none; color: inherit; text-align: start; cursor: pointer;
@@ -633,3 +633,43 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 .pulse-list-form input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
 .pulse-list-form p { margin: 0; color: var(--text-muted); font-size: 13.5px; }
 .pulse-list-save { justify-self: start; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--primary); color: var(--on-primary); font-weight: 600; }
+
+.pulse-list-row { display: flex; align-items: center; gap: 2px; }
+.pulse-list-row > .icon-btn { flex-shrink: 0; }
+.pulse-list-row > .icon-btn:last-child { margin-right: 6px; }
+.pulse-list.editing { grid-column: 1 / -1; }
+.pulse-list-editor { display: grid; gap: 8px; padding: 4px 14px 14px; }
+.pulse-list-editor label { font-size: 13.5px; font-weight: 600; }
+.pulse-list-editor input, .pulse-list-editor select { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
+.pulse-list-editor ol { display: grid; gap: 2px; margin: 4px 0; padding: 0; list-style: none; }
+.pulse-list-editor li { display: flex; align-items: center; gap: 2px; padding-left: 4px; border-radius: 10px; }
+.pulse-list-editor li:nth-child(odd) { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.pulse-list-editor-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14.5px; }
+.pulse-list-editor-add { display: grid; gap: 8px; }
+.pulse-list-editor-add .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.pulse-kahf-mark { margin-top: 8px; min-height: 36px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .4); border-radius: 999px; background: none; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pulse-kahf-mark:active { transform: scale(.96); }
+/* Listening blocks on the classic-frame and Bento homes. */
+.home-page > .pulse-kahf, .home-page > .pulse-playlists { margin-top: 28px; }
+.bento-extras { display: grid; gap: 28px; margin-top: 28px; }
+/* Up next on light surfaces (the classic player's pop-up). */
+.pulse-upnext.light { margin: 0; background: none; color: var(--text); }
+.pulse-upnext.light .chip { background: var(--bg-elevated); border: 1px solid var(--line); }
+.pulse-upnext.light .pulse-upnext-head h3 span { background: var(--primary-light); color: var(--primary); }
+.upnext-popover {
+  position: fixed; inset: auto 12px 92px auto; width: min(380px, calc(100vw - 24px)); margin: 0; padding: 14px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--text); box-shadow: var(--shadow-lg, 0 18px 50px rgb(0 0 0 / .25));
+}
+.player-queue { position: relative; }
+.player-queue-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--primary); color: var(--on-primary); font-size: 11px; line-height: 18px; font-weight: 700; }
+/* Play-next button beside each surah in the index. */
+.surah-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.surah-row > .surah-card { flex: 1; min-width: 0; border-bottom: 0; }
+.surah-row-next { flex-shrink: 0; color: var(--text-muted); }
+.backup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.backup-actions label { position: relative; cursor: pointer; }
+.backup-actions label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+[data-layout="studio"] .surah-row, [data-layout="zen"] .surah-row { border-bottom: 0; }
+[data-layout="mushaf"] .surah-row { border-bottom-style: dotted; }
+[data-layout="mushaf"] .surah-row > .surah-card { border-bottom: 0; }
+.bento-player-card .pulse-upnext ol { max-height: 180px; }

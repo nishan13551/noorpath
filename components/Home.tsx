@@ -1,4 +1,5 @@
 "use client";
+import { KahfCard, Playlists } from "./Listening";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
@@ -72,6 +73,7 @@ function ClassicHome({ demo, daily }: { demo: boolean; daily?: Verse }) {
     <div className="container home-page">
       <HomePlayer />
       <NowReciting />
+      <KahfCard />
 
       <section className="home-study" aria-label={t("পাঠ ও অনুশীলন", "Reading and practice")}>
         {!(dailyError && !v) && (
@@ -161,6 +163,7 @@ function ClassicHome({ demo, daily }: { demo: boolean; daily?: Verse }) {
         </div>
       </section>
 
+      <Playlists />
     </div>
   );
 }

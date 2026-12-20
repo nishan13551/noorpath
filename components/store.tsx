@@ -17,7 +17,8 @@ import { Verse, stream, reciters, chapters, surahStream } from "@/lib/content";
 import { interfaceLanguage } from "@/lib/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
+import { ListMusic, Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
+import { UpNext } from "./Listening";
 import { SurahRepeatButton } from "./SurahRepeatButton";
 import { captionAt, useRecitationText, type Caption } from "./recitationText";
 import { surahArtwork } from "./designs/artwork";
@@ -768,6 +769,13 @@ export function Provider({ children }: { children: ReactNode }) {
             >
               <Repeat size={20} />
             </button>}
+            {p.queue.length > 0 && <>
+              <button className="player-btn player-queue" popoverTarget="upnext-popover"
+                aria-label={t(`পরে বাজবে: ${number(p.queue.length)}টি সূরা`, `Up next: ${p.queue.length} surah${p.queue.length === 1 ? "" : "s"}`)}>
+                <ListMusic size={20} /><span className="player-queue-count" aria-hidden="true">{number(p.queue.length)}</span>
+              </button>
+              <div id="upnext-popover" className="upnext-popover" popover="auto"><UpNext tone="light" /></div>
+            </>}
             <button
               className="player-btn"
               aria-label={t("প্লেয়ার বন্ধ করুন", "Close player")}

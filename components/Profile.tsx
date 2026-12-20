@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Bookmark, Flame, BookOpenCheck, Layers } from "lucide-react";
 import { useApp, useUI } from "./store";
 import { getDb, hasDb } from "@/lib/db";
-import { schema, withDefaults } from "@/lib/progress";
+import { dayKey, schema, withDefaults } from "@/lib/progress";
 import ThemePicker from "./ThemePicker";
 import ReciterSelect from "./ReciterSelect";
 import { GoalSettings, OfflineSurahs, ReminderSettings } from "./ProfilePlans";
@@ -38,6 +38,37 @@ export default function Profile() {
   }
 
   const s = streak(p.days);
+
+  /** Saves everything to a file the listener can keep or send to another phone. */
+  async function backup() {
+    const name = `noorpath-backup-${dayKey()}.json`;
+    const file = new File([JSON.stringify({ app: "noorpath", version: 1, progress: p }, null, 1)], name, { type: "application/json" });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+        return;
+      }
+    } catch (error) {
+      if ((error as Error).name === "AbortError") return;
+    }
+    const url = URL.createObjectURL(file);
+    const link = Object.assign(document.createElement("a"), { href: url, download: name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify(t("ব্যাকআপ ফাইল ডাউনলোড হয়েছে।", "Backup file downloaded."));
+  }
+  async function restore(file?: File) {
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const progress = withDefaults(schema.parse(data?.progress ?? data));
+      if (!confirm(t("এই ফাইলের অগ্রগতি দিয়ে এই ডিভাইসের অগ্রগতি বদলাবেন?", "Replace this device’s progress with the one in this file?"))) return;
+      set(progress);
+      notify(t("অগ্রগতি ফিরিয়ে আনা হয়েছে।", "Progress restored."));
+    } catch {
+      notify(t("ফাইলটি পড়া যায়নি। নূরপাঠের ব্যাকআপ ফাইল বেছে নিন।", "Could not read that file. Choose a Noorpath backup file."));
+    }
+  }
 
   return (
     <div className="container">
@@ -94,6 +125,18 @@ export default function Profile() {
         <ReminderSettings />
         <OfflineSurahs />
       </div>
+
+      <section className="card card-padded backup-card" style={{ marginTop: "16px" }} aria-labelledby="backup-title">
+        <h2 id="backup-title">{t("ব্যাকআপ ও অন্য ফোনে নিন", "Back up or move to another phone")}</h2>
+        <p>{t("হিফজ, প্লেলিস্ট, সংরক্ষিত আয়াত, অগ্রগতি — সব একটি ফাইলে রাখুন। নতুন ফোনে এই পাতা খুলে ফাইলটি দিয়ে ফিরিয়ে আনুন।", "Keep your hifz, playlists, saved ayahs and progress in one file. On a new phone, open this page and restore from that file.")}</p>
+        <div className="backup-actions">
+          <button className="btn btn-primary" onClick={backup}>{t("ব্যাকআপ ফাইল তৈরি করুন", "Save a backup file")}</button>
+          <label className="btn btn-secondary">
+            {t("ফাইল থেকে ফিরিয়ে আনুন", "Restore from a file")}
+            <input type="file" accept="application/json,.json" className="visually-hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = ""; }} />
+          </label>
+        </div>
+      </section>
 
       <section className="card card-padded" style={{ marginTop: "16px" }}>
         <h2>{t("অ্যাকাউন্ট ও সিঙ্ক", "Account and sync")}</h2>
