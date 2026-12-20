@@ -21,7 +21,7 @@ export function PlayNextButton({ id, className = "icon-btn", size = 18 }: { id: 
 }
 
 /** The surahs lined up to play after this one. */
-export function UpNext({ tone = "dark" }: { tone?: "dark" | "light" }) {
+export function UpNext() {
   const { p, ready, queueRemove, queueClear, playAll, set } = useApp();
   const { t, number, surah } = useUI();
   const [saved, setSaved] = useState(false);
@@ -32,9 +32,9 @@ export function UpNext({ tone = "dark" }: { tone?: "dark" | "light" }) {
     setSaved(true);
   }
   return (
-    <section className={`pulse-upnext ${tone}`} aria-labelledby={`upnext-title-${tone}`}>
+    <section className="pulse-upnext" aria-labelledby="upnext-title">
       <div className="pulse-upnext-head">
-        <h3 id={`upnext-title-${tone}`}><ListMusic size={16} aria-hidden="true" /> {t("পরে বাজবে", "Up next")} <span>{number(p.queue.length)}</span></h3>
+        <h3 id="upnext-title"><ListMusic size={16} aria-hidden="true" /> {t("পরে বাজবে", "Up next")} <span>{number(p.queue.length)}</span></h3>
         <button className="chip" disabled={saved} onClick={saveAsPlaylist}>{saved ? t("সংরক্ষিত", "Saved") : t("তালিকা হিসেবে রাখুন", "Save as playlist")}</button>
         <button className="chip" onClick={queueClear}>{t("সব মুছুন", "Clear")}</button>
       </div>
@@ -202,6 +202,46 @@ export function Playlists() {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Repeat a range of ayahs of the playing surah, for memorising. */
+export function AyahRepeat() {
+  const { ready, surahTrack, surahAyah, captions, loop, startLoop, stopLoop } = useApp();
+  const { t, number } = useUI();
+  const count = chapters[(surahTrack?.id ?? 1) - 1]?.count ?? 1;
+  const [from, setFrom] = useState(0);
+  const [to, setTo] = useState(0);
+  const [times, setTimes] = useState(3);
+  if (!surahTrack || !captions?.length) return null;
+  const start = from || surahAyah || 1;
+  const end = to || Math.min(count, start + 2);
+  const options = Array.from({ length: count }, (_, index) => <option key={index} value={index + 1}>{number(index + 1)}</option>);
+  return (
+    <section className="pulse-repeat" aria-labelledby="pulse-repeat-title">
+      <h3 id="pulse-repeat-title">{t("আয়াত রিপিট", "Repeat ayahs")}</h3>
+      {loop ? (
+        <div className="pulse-repeat-on">
+          <p role="status">{t("আয়াত", "Ayah")} {number(loop.from)}–{number(loop.to)} · {loop.times ? `${number(loop.done + 1)}/${number(loop.times)}` : "∞"}</p>
+          <button className="chip" onClick={stopLoop}>{t("রিপিট বন্ধ", "Stop repeating")}</button>
+        </div>
+      ) : (
+        <form className="pulse-repeat-form" onSubmit={(event) => {
+          event.preventDefault();
+          startLoop(Math.min(start, end), Math.max(start, end), times);
+        }}>
+          <label>{t("থেকে", "From ayah")}<select value={start} onChange={(event) => setFrom(+event.target.value)}>{options}</select></label>
+          <label>{t("পর্যন্ত", "To ayah")}<select value={end} onChange={(event) => setTo(+event.target.value)}>{options}</select></label>
+          <label>{t("কতবার", "Times")}
+            <select value={times} onChange={(event) => setTimes(+event.target.value)}>
+              {[2, 3, 5, 7, 10].map((value) => <option key={value} value={value}>{number(value)}</option>)}
+              <option value={0}>{t("থামানো পর্যন্ত", "Until stopped")}</option>
+            </select>
+          </label>
+          <button className="chip" disabled={!ready}>{t("শুরু করুন", "Start")}</button>
+        </form>
+      )}
     </section>
   );
 }

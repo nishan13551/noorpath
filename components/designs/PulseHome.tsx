@@ -101,7 +101,7 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
     { href: "/hifz", label: t("হিফজ", "Hifz"), sub: hifzDue ? t(`আজ ${number(hifzDue)}টি রিভিউ`, `${hifzDue} due today`) : t("মুখস্থ করুন", "Memorise"), Icon: BookMarked },
     { href: "/learn", label: t("শব্দ শিখুন", "Learn words"), sub: t(`${number(p.learned.length)}টি শেখা`, `${p.learned.length} learned`), Icon: Layers },
     { href: "/meaning", label: t("বাংলা অর্থ", "Meanings"), sub: t("অনুবাদ ও টীকা", "Translation & notes"), Icon: Languages },
-    { href: "/profile#goal", label: t("খতমের লক্ষ্য", "Reading goal"), sub: goal ? `${number(goal.percent)}%` : t("ঠিক করুন", "Set one"), Icon: Flag },
+    { href: "/profile#goal", label: t("খতমের লক্ষ্য", "Reading goal"), sub: !goal ? t("ঠিক করুন", "Set one") : goal.finished ? t("সম্পন্ন!", "Done!") : t(`আজ ${number(goal.perDay)}টি · ${number(goal.percent)}%`, `${goal.perDay} today · ${goal.percent}%`), Icon: Flag },
   ];
 
   return (

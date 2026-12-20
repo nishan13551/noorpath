@@ -12,14 +12,9 @@ import {
 } from "react";
 import useSWR from "swr";
 import { getDb } from "@/lib/db";
-import { initial, Progress, schema, withDefaults, add, dayKey, ReciterId, nextSurahRepeat } from "@/lib/progress";
+import { initial, Progress, schema, add, dayKey, ReciterId, nextSurahRepeat } from "@/lib/progress";
 import { Verse, stream, reciters, chapters, surahStream } from "@/lib/content";
 import { interfaceLanguage } from "@/lib/ui";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ListMusic, Pause, Play, SkipBack, SkipForward, Repeat, X } from "lucide-react";
-import { UpNext } from "./Listening";
-import { SurahRepeatButton } from "./SurahRepeatButton";
 import { captionAt, useRecitationText, type Caption } from "./recitationText";
 import { surahArtwork } from "./designs/artwork";
 import { registerServiceWorker } from "@/lib/offline";
@@ -129,7 +124,6 @@ export function Provider({ children }: { children: ReactNode }) {
   const wantsPlay = useRef(false);
   const retries = useRef(0);
   const lastGood = useRef(0);
-  const pathname = usePathname();
   const [mediaReciter, setMediaReciter] = useState<ReciterId>("7");
   const [sleep, setSleep] = useState<SleepTimer>(null);
   const [loop, setLoop] = useState<AyahLoop>(null);
@@ -155,7 +149,7 @@ export function Provider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     try {
-      set(withDefaults(schema.parse(JSON.parse(localStorage.getItem(localKey) || "{}"))));
+      set(schema.parse(JSON.parse(localStorage.getItem(localKey) || "{}")));
     } catch {
       set(initial);
     }
@@ -165,12 +159,11 @@ export function Provider({ children }: { children: ReactNode }) {
     if (loadedKey !== localKey) return;
     document.documentElement.dataset.theme = p.dark ? "dark" : "light";
     document.documentElement.dataset.palette = p.palette;
-    document.documentElement.dataset.layout = p.layout;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", getComputedStyle(document.documentElement).getPropertyValue("--bg").trim());
     document.documentElement.lang = p.language;
     try {
       localStorage.setItem(localKey, JSON.stringify(p));
-      localStorage.setItem("noor:look", JSON.stringify({ dark: p.dark, palette: p.palette, layout: p.layout, chosen: p.layoutChosen }));
+      localStorage.setItem("noor:look", JSON.stringify({ dark: p.dark, palette: p.palette }));
     } catch {
       notify(p.language === "en" ? "Progress cannot be saved in this browser." : "এই ব্রাউজারে অগ্রগতি সংরক্ষণ করা যাচ্ছে না।");
     }
@@ -466,8 +459,6 @@ export function Provider({ children }: { children: ReactNode }) {
     setSurahTrack(null);
     setList([]);
   }
-  // The Pulse and Bento designs draw their own player.
-  const ownPlayer = p.layout === "pulse" || p.layout === "bento";
 
   function finishVerse(el: HTMLAudioElement) {
     if (!current || activeTrack.current !== current) return;
@@ -700,92 +691,6 @@ export function Provider({ children }: { children: ReactNode }) {
           } else finishVerse(el);
         }}
       />
-      {!ownPlayer && (current || (surahTrack && pathname !== "/")) && (
-        <aside className="player" aria-label={t("তিলাওয়াত প্লেয়ার", "Recitation player")}>
-          <div className="player-info">
-            <strong className="player-title">
-              <Link href={`/surah/${surahTrack?.id ?? active.replace(":", "#a")}`}>{surah(playerSurah)}{active && ` · ${number(active)}`}{surahAyah > 0 && ` · ${t("আয়াত", "Ayah")} ${number(surahAyah)}`}</Link>
-            </strong>
-            <small className="player-reciter">{t(reciters[playerReciter].name, reciters[playerReciter].en)}</small>
-          </div>
-          <div className="player-controls">
-            <button
-              className="player-btn"
-              disabled={surahTrack ? !canSkip(-1) : !at}
-              aria-label={surahTrack ? t("আগের সূরা", "Previous surah") : t("আগের আয়াত", "Previous verse")}
-              onClick={() => surahTrack ? skipSurah(-1) : play(list, at - 1, continuous.current)}
-            >
-              <SkipBack size={20} />
-            </button>
-            <button
-              className="player-btn primary"
-              aria-label={playing ? t("বিরতি", "Pause") : t("শুনুন", "Play")}
-              onClick={togglePlayback}
-            >
-              {playing ? <Pause size={20} /> : <Play size={20} />}
-            </button>
-            <button
-              className="player-btn"
-              disabled={surahTrack ? !canSkip(1) : at === list.length - 1}
-              aria-label={surahTrack ? t("পরের সূরা", "Next surah") : t("পরের আয়াত", "Next verse")}
-              onClick={() => surahTrack ? skipSurah(1) : play(list, at + 1, continuous.current)}
-            >
-              <SkipForward size={20} />
-            </button>
-            <input
-              className="player-progress"
-              aria-label={t("অডিওর অবস্থান", "Audio position")}
-              type="range"
-              min="0"
-              max={duration || 1}
-              step=".01"
-              value={time}
-              disabled={!duration}
-              onChange={(e) => seek(+e.target.value)}
-            />
-            <select
-              className="player-speed"
-              aria-label={t("প্লেব্যাক গতি", "Playback speed")}
-              value={p.speed}
-              onChange={(e) => set((o) => ({ ...o, speed: +e.target.value }))}
-            >
-              {[0.75, 1, 1.25, 1.5].map((n) => (
-                <option key={n} value={n}>
-                  {n}×
-                </option>
-              ))}
-            </select>
-            {surahTrack && <SurahRepeatButton
-              className="player-btn player-repeat"
-              mode={p.surahRepeat}
-              language={p.language}
-              onChange={() => set((o) => ({ ...o, surahRepeat: nextSurahRepeat(o.surahRepeat) }))}
-            />}
-            {!surahTrack && <button
-              className="player-btn player-repeat"
-              aria-label={t("আয়াত পুনরাবৃত্তি", "Repeat verse")}
-              aria-pressed={p.repeat}
-              onClick={() => set((o) => ({ ...o, repeat: !o.repeat }))}
-            >
-              <Repeat size={20} />
-            </button>}
-            {p.queue.length > 0 && <>
-              <button className="player-btn player-queue" popoverTarget="upnext-popover"
-                aria-label={t(`পরে বাজবে: ${number(p.queue.length)}টি সূরা`, `Up next: ${p.queue.length} surah${p.queue.length === 1 ? "" : "s"}`)}>
-                <ListMusic size={20} /><span className="player-queue-count" aria-hidden="true">{number(p.queue.length)}</span>
-              </button>
-              <div id="upnext-popover" className="upnext-popover" popover="auto"><UpNext tone="light" /></div>
-            </>}
-            <button
-              className="player-btn"
-              aria-label={t("প্লেয়ার বন্ধ করুন", "Close player")}
-              onClick={closePlayer}
-            >
-              <X size={20} />
-            </button>
-          </div>
-        </aside>
-      )}
       {notice && (
         <div role="status" className="toast">
           {notice}

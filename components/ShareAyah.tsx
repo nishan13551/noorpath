@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Download, Share2, X } from "lucide-react";
+import { Check, Copy, Download, Share2, X } from "lucide-react";
 import { plain, type Verse } from "@/lib/content";
 import { drawAyahCard } from "@/lib/share-image";
 import { useApp, useUI } from "./store";
@@ -47,6 +47,19 @@ export default function ShareAyah({ verse, onClose }: { verse: Verse; onClose: (
     };
   }, [verse, reference, id, ayah]);
 
+  const [copied, setCopied] = useState(false);
+  const canCopy = !!file && typeof ClipboardItem !== "undefined" && !!navigator.clipboard?.write;
+  async function copy() {
+    if (!file) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
+      setCopied(true);
+      notify(t("ছবি কপি হয়েছে — যেকোনো জায়গায় পেস্ট করুন।", "Picture copied — paste it anywhere."));
+    } catch {
+      notify(t("কপি করা যায়নি। ছবিটি সেভ করুন।", "Could not copy. Save the picture instead."));
+    }
+  }
+
   const canShare = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
 
   async function share() {
@@ -82,6 +95,9 @@ export default function ShareAyah({ verse, onClose }: { verse: Verse; onClose: (
       <div className="share-actions">
         {canShare && (
           <button className="btn btn-primary" onClick={share}><Share2 size={18} /> {t("শেয়ার", "Share")}</button>
+        )}
+        {canCopy && (
+          <button className="btn btn-secondary" onClick={copy}>{copied ? <Check size={18} /> : <Copy size={18} />} {copied ? t("কপি হয়েছে", "Copied") : t("ছবি কপি", "Copy picture")}</button>
         )}
         <button className={`btn ${canShare ? "btn-secondary" : "btn-primary"}`} disabled={!file} onClick={save}><Download size={18} /> {t("ছবি সেভ করুন", "Save picture")}</button>
       </div>

@@ -3,7 +3,7 @@ import { Moon, Sun } from "lucide-react";
 import { useApp, useUI } from "../store";
 import ThemePicker from "../ThemePicker";
 
-/** Language, light/dark and the design picker, for the Pulse and Bento menus. */
+/** Language, light/dark and colours, for the Pulse menus. */
 export default function SettingsPanel() {
   const { p, set, ready } = useApp();
   const { t, english } = useUI();

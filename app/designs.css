@@ -1,16 +1,8 @@
 /*
- * Pulse and Bento: whole new interfaces (components/designs). Unlike the other
- * designs they bring their own menus, player and home page; the colour themes
- * and dark mode still apply.
+ * Pulse: the site's interface (components/designs). It brings its own menus,
+ * player and home page; the colour themes and dark mode still apply.
  */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-
-/* The server draws Pulse (the default). Until the page wakes up, anyone who
-   picked another design sees neither Pulse's frame nor the classic one. */
-:root:not([data-layout="pulse"]) :is(.pulse-side, .pulse-top, .pulse-bar, .pulse-tabs, .pulse-home) { display: none; }
-/* Before the page wakes up, hide the classic menus and home so they never flash. */
-:root:is([data-layout="pulse"], [data-layout="bento"]) body > :is(header[role="banner"], .nav-mobile, footer[role="contentinfo"]),
-:root:is([data-layout="pulse"], [data-layout="bento"]) .home-page { display: none; }
 
 /* Shared */
 .design-popover:popover-open {
@@ -255,169 +247,6 @@
   :root[data-layout="pulse"] .reader-bar { top: 64px; }
 }
 
-/* ───────────────────────── Bento ───────────────────────── */
-:root[data-layout="bento"] { --radius: 14px; --radius-lg: 22px; --radius-sm: 10px; scroll-padding-top: 80px; }
-:root[data-layout="bento"] body {
-  background-image: radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1.2px);
-  background-size: 22px 22px;
-}
-.bento-top {
-  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px;
-  width: min(1180px, 100%); height: 68px; margin: 0 auto; padding: 0 20px;
-}
-.bento-top::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.bento-search {
-  display: flex; align-items: center; gap: 10px; flex: 1; max-width: 560px; min-height: 46px; margin: 0 auto; padding: 0 8px 0 16px;
-  border: 1px solid var(--line); border-radius: 14px; background: var(--bg-elevated); color: var(--text-muted); font-size: 14.5px; text-align: start;
-  box-shadow: var(--shadow-sm);
-}
-.bento-search span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bento-search:hover { border-color: var(--line-strong); color: var(--text); }
-.bento-search kbd, .bento-command kbd { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font: 600 12px/1.6 ui-monospace, monospace; color: var(--text-muted); }
-.bento-round { border-radius: 12px; border-color: var(--line); background: var(--bg-elevated); }
-:root[data-layout="bento"] main { padding: 16px 0 140px; min-height: calc(100dvh - 68px); }
-.bento-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; padding: 0 16px 120px; color: var(--text-subtle); font-size: 13px; }
-.bento-foot span { font-weight: 600; color: var(--text-muted); }
-.bento-foot a:hover { color: var(--text); text-decoration: underline; }
-
-.bento-dock {
-  position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%);
-  display: flex; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 22px;
-  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 16px 40px -12px rgb(0 0 0 / .35);
-}
-.bento-dock a { display: grid; justify-items: center; gap: 1px; min-width: 66px; min-height: 52px; padding: 7px 10px 5px; border-radius: 16px; color: var(--text-muted); font-size: 11.5px; font-weight: 600; transition: background .15s, color .15s, transform .15s; }
-.bento-dock a:hover { color: var(--text); background: var(--primary-light); transform: translateY(-2px); }
-.bento-dock a.current { background: var(--primary); color: var(--on-primary); }
-
-.bento-player { position: fixed; right: 22px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 65; }
-.bento-orb {
-  --done: 0deg;
-  display: grid; place-items: center; width: 64px; height: 64px; padding: 4px; border: 0; border-radius: 50%;
-  background: conic-gradient(var(--accent) var(--done), color-mix(in srgb, var(--primary) 30%, var(--line)) 0);
-  box-shadow: 0 14px 30px -10px rgb(0 0 0 / .45);
-}
-.bento-orb-face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--primary); color: var(--on-primary); }
-.bento-orb:disabled { opacity: .6; }
-.is-playing .bento-orb { animation: orbGlow 2.4s ease-in-out infinite; }
-@keyframes orbGlow { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent), 0 14px 30px -10px rgb(0 0 0 / .45); } }
-.bento-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
-.bento-bars i { width: 4px; border-radius: 2px; background: currentColor; animation: bar 1s ease-in-out infinite; }
-.bento-bars i:nth-child(2) { animation-delay: -.3s; }
-.bento-bars i:nth-child(3) { animation-delay: -.6s; }
-@keyframes bar { 0%, 100% { height: 30%; } 50% { height: 100%; } }
-.bento-player-card {
-  position: absolute; right: 0; bottom: 78px; display: grid; gap: 8px; width: min(320px, calc(100vw - 28px)); padding: 16px;
-  border: 1px solid var(--line); border-radius: 22px; background: var(--bg-elevated); box-shadow: var(--shadow-lg);
-  animation: cardIn .18s ease;
-}
-@keyframes cardIn { from { opacity: 0; transform: translateY(8px); } }
-.bento-player-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.bento-player-head div { display: grid; line-height: 1.35; min-width: 0; }
-.bento-player-head strong { font-size: 17px; }
-.bento-player-head small { color: var(--text-muted); font-size: 12.5px; }
-.bento-player-card input[type="range"] { width: 100%; accent-color: var(--primary); }
-.bento-player-controls { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.bento-play { display: grid; place-items: center; width: 58px; height: 58px; flex-shrink: 0; border: 0; border-radius: 50%; background: var(--primary); color: var(--on-primary); transition: transform .12s; }
-.bento-play:hover:not(:disabled) { transform: scale(1.06); }
-.bento-player-links { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 14px; }
-
-.bento-command { width: min(640px, calc(100vw - 24px)); max-height: 76dvh; margin: 10vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--bg-elevated); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden; }
-.bento-command::backdrop { background: rgb(10 10 12 / .45); backdrop-filter: blur(3px); }
-.bento-command-box { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--line); color: var(--text-muted); }
-.bento-command-box input { flex: 1; min-height: 58px; border: 0; background: transparent; font-size: 17px; color: var(--text); outline: none; }
-.bento-command-list { max-height: calc(76dvh - 60px); margin: 0; padding: 8px; overflow-y: auto; list-style: none; }
-.bento-command-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px; background: transparent; text-align: start; font-size: 15px; }
-.bento-command-list button:hover, .bento-command-list button:focus-visible { background: var(--primary-light); outline: none; }
-.bento-command-list button span { flex: 1; }
-.bento-command-list button svg { color: var(--primary); flex-shrink: 0; }
-.bento-command-list small { color: var(--text-subtle); font-size: 12px; }
-.bento-command-empty { padding: 18px; text-align: center; color: var(--text-muted); }
-
-/* Home */
-.bento-home { width: min(1180px, 100%); margin: 0 auto; padding: 0 20px; }
-.bento-intro h1 { margin: 6px 0 0; font-size: clamp(28px, 4vw, 40px); letter-spacing: -.8px; }
-.bento-intro p { margin: 0 0 18px; color: var(--text-muted); }
-.bento-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px; }
-.tile {
-  position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 22px;
-  background: var(--bg-elevated); color: var(--text); text-align: start; box-shadow: var(--shadow-sm); transition: transform .15s, box-shadow .15s, border-color .15s;
-}
-a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--line-strong); }
-.tile h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; }
-.tile-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tile-head > div { display: flex; }
-.tile-kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .8; }
-.tile .tile-big { margin: 0; font-size: clamp(26px, 3vw, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -.6px; }
-.tile-big small { font-size: 15px; font-weight: 500; color: var(--text-muted); letter-spacing: 0; }
-.tile-sub { margin: 0; color: var(--text-muted); font-size: 13.5px; }
-.tile-arrow { position: absolute; top: 16px; right: 16px; color: var(--text-subtle); }
-.tile-verse { grid-column: span 2; grid-row: span 2; justify-content: space-between; }
-.tile-verse .daily-verse { margin: 8px 0; font-size: clamp(26px, 3vw, 34px); line-height: 2; }
-.tile-listen { grid-row: span 2; justify-content: flex-end; border: 0; color: var(--on-primary); background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--accent) 60%, transparent), transparent 55%), var(--primary); }
-.tile-listen .tile-sub { color: inherit; opacity: .85; }
-.tile-arabic { margin: auto 0 6px; font-size: 40px; line-height: 1.6; opacity: .9; }
-.tile-listen .tile-listen-bar { background: rgb(255 255 255 / .25); }
-.tile-listen .tile-listen-bar span { background: currentColor; }
-.tile-listen .bento-play { position: absolute; top: 16px; right: 16px; background: var(--on-primary); color: var(--primary); }
-.tile-listen-bar { height: 5px; margin-top: 8px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.tile-listen-bar span { display: block; height: 100%; border-radius: 3px; background: var(--primary); }
-.tile-ring { position: relative; display: grid; place-items: center; width: 108px; margin: 4px auto; }
-.tile-ring strong { position: absolute; font-size: 22px; }
-.bento-ring { width: 100%; transform: rotate(-90deg); }
-.bento-ring circle { fill: none; stroke-width: 10; stroke-linecap: round; }
-.bento-ring-track { stroke: var(--line); }
-.bento-ring-fill { stroke: var(--primary); transition: stroke-dashoffset .6s ease; }
-.tile-goal { align-items: center; text-align: center; }
-.tile-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: auto 0 0; padding: 0; list-style: none; }
-.tile-days li { aspect-ratio: 1; border-radius: 5px; background: var(--line); }
-.tile-days li.on { background: var(--accent); }
-.tile-small { justify-content: flex-end; min-height: 150px; }
-.tile-small > svg:first-child { color: var(--primary); margin-bottom: auto; }
-.tile-search { cursor: pointer; font: inherit; background: color-mix(in srgb, var(--accent) 14%, var(--bg-elevated)); }
-.tile-surahs { grid-column: 1 / -1; }
-.tile-surahs ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
-.tile-surahs li { display: flex; align-items: center; gap: 4px; padding-right: 4px; border-radius: 14px; background: var(--bg); }
-.tile-surahs li a { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; min-height: 52px; padding: 6px 10px; }
-.tile-surahs li a span:nth-child(2) { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tile-surahs li a:hover span:nth-child(2) { color: var(--primary); }
-.tile-surahs .arabic { font-size: 18px; color: var(--text-muted); }
-
-:root[data-layout="bento"] .reader-bar { top: 68px; }
-:root[data-layout="bento"] .toast { bottom: 100px; }
-
-@media (max-width: 960px) {
-  .bento-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile-verse { grid-row: auto; }
-  .tile-listen { grid-row: auto; min-height: 240px; }
-  .tile-surahs ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile-search { grid-column: 1 / -1; min-height: 0; }
-}
-@media (max-width: 860px) {
-  .bento-top { height: 60px; padding: 0 12px; gap: 8px; }
-  .bento-top .brand-text { display: none; }
-  .bento-search { min-height: 44px; }
-  .bento-search kbd { display: none; }
-  :root[data-layout="bento"] main { padding-top: 8px; }
-  :root[data-layout="bento"] .reader-bar { top: 60px; }
-  .bento-dock { left: 10px; right: 10px; transform: none; justify-content: space-between; bottom: max(10px, env(safe-area-inset-bottom)); }
-  .bento-dock a { flex: 1; min-width: 0; padding-inline: 2px; font-size: 10.5px; }
-  .bento-player { right: 14px; bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .bento-orb { width: 58px; height: 58px; }
-  .bento-player-card { bottom: 70px; }
-  :root[data-layout="bento"] .toast { bottom: calc(160px + env(safe-area-inset-bottom)); }
-}
-@media (max-width: 560px) {
-  .bento-home { padding: 0 12px; }
-  .bento-grid { gap: 10px; }
-  .tile { padding: 15px; border-radius: 18px; }
-  .tile-small { min-height: 130px; }
-  .tile-surahs ul { grid-template-columns: 1fr; }
-  .tile-verse .daily-verse { font-size: 26px; }
-}
-@media (max-width: 380px) { .bento-dock a span { display: none; } .bento-dock a { min-height: 48px; place-content: center; } }
-.bento-command .bento-command-box input { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-
 /* ───── Pulse polish: roomier edges, touch feedback, motion ───── */
 /* Rows keep their side padding when they snap, so the first card never touches the edge. */
 .pulse-row { scroll-snap-type: x proximity; scroll-padding-inline: 24px; overscroll-behavior-x: contain; scrollbar-width: none; }
@@ -649,19 +478,6 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 .pulse-list-editor-add .chip { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .pulse-kahf-mark { margin-top: 8px; min-height: 36px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .4); border-radius: 999px; background: none; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
 .pulse-kahf-mark:active { transform: scale(.96); }
-/* Listening blocks on the classic-frame and Bento homes. */
-.home-page > .pulse-kahf, .home-page > .pulse-playlists { margin-top: 28px; }
-.bento-extras { display: grid; gap: 28px; margin-top: 28px; }
-/* Up next on light surfaces (the classic player's pop-up). */
-.pulse-upnext.light { margin: 0; background: none; color: var(--text); }
-.pulse-upnext.light .chip { background: var(--bg-elevated); border: 1px solid var(--line); }
-.pulse-upnext.light .pulse-upnext-head h3 span { background: var(--primary-light); color: var(--primary); }
-.upnext-popover {
-  position: fixed; inset: auto 12px 92px auto; width: min(380px, calc(100vw - 24px)); margin: 0; padding: 14px;
-  border: 1px solid var(--line); border-radius: 18px; background: var(--bg); color: var(--text); box-shadow: var(--shadow-lg, 0 18px 50px rgb(0 0 0 / .25));
-}
-.player-queue { position: relative; }
-.player-queue-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--primary); color: var(--on-primary); font-size: 11px; line-height: 18px; font-weight: 700; }
 /* Play-next button beside each surah in the index. */
 .surah-row { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
 .surah-row > .surah-card { flex: 1; min-width: 0; border-bottom: 0; }
@@ -669,7 +485,15 @@ a.tile:hover, button.tile:hover { transform: translateY(-3px); box-shadow: var(-
 .backup-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .backup-actions label { position: relative; cursor: pointer; }
 .backup-actions label:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
-[data-layout="studio"] .surah-row, [data-layout="zen"] .surah-row { border-bottom: 0; }
-[data-layout="mushaf"] .surah-row { border-bottom-style: dotted; }
-[data-layout="mushaf"] .surah-row > .surah-card { border-bottom: 0; }
-.bento-player-card .pulse-upnext ol { max-height: 180px; }
+
+/* Repeat a range of ayahs, in the full-screen player. */
+.pulse-repeat { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: rgb(255 255 255 / .08); }
+.pulse-repeat h3 { margin: 0 0 8px; font-size: 15px; }
+.pulse-repeat-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; }
+.pulse-repeat-form label { display: grid; gap: 4px; font-size: 12.5px; opacity: .9; }
+.pulse-repeat select { min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .25); background: rgb(0 0 0 / .25); color: inherit; font: inherit; }
+.pulse-repeat select option { color: #111; }
+.pulse-repeat .chip { min-height: 40px; color: inherit; background: rgb(255 255 255 / .14); border-color: transparent; }
+.pulse-repeat-on { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pulse-repeat-on p { margin: 0; font-weight: 600; }
+@media (max-width: 420px) { .pulse-repeat-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pulse-repeat-form .chip { grid-column: 1 / -1; } }

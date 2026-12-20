@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri_Quran, Hind_Siliguri } from "next/font/google";
 import "./globals.css";
-import "./layouts.css";
 import "./designs.css";
 import Shell from "@/components/Shell";
 import { Provider } from "@/components/store";
@@ -58,11 +57,11 @@ const arabic = Amiri_Quran({
   variable: "--font-arabic",
 });
 
-const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";if(/^(madinah|layl|iznik|desert)$/.test(l.palette))d.dataset.palette=l.palette;var y=l.layout;if(!/^(classic|mushaf|studio|zen|pulse|bento)$/.test(y)||(y==="classic"&&!l.chosen))y="pulse";d.dataset.layout=y}catch(e){}`;
+const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";d.dataset.palette=/^(rose|olive|amethyst|slate|saffron)$/.test(l.palette)?l.palette:"iznik";d.dataset.layout="pulse"}catch(e){}`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn" data-layout="pulse" className={`${bangla.variable} ${arabic.variable}`} suppressHydrationWarning>
+    <html lang="bn" data-layout="pulse" data-palette="iznik" className={`${bangla.variable} ${arabic.variable}`} suppressHydrationWarning>
       <head>
         {/* Apply the saved colour theme before the first paint, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: lookScript }} />
