@@ -119,6 +119,7 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
       </ul>
 
       <section className={`pulse-hero${deck.isPlaying ? " playing" : ""}`} style={{ "--hue": (deck.id * 47) % 360 } as React.CSSProperties} aria-labelledby="pulse-hero-title">
+        <span className="pulse-hero-glow" aria-hidden="true" />
         <SurahArt id={deck.id} size="lg" />
         <div className="pulse-hero-text">
           <p className="pulse-kicker">{deck.playerOpen ? t("এখন বাজছে", "Now playing") : t("শোনা চালিয়ে যান", "Continue listening")}</p>
