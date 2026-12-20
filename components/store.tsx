@@ -59,6 +59,11 @@ type Store = {
   playSurah: (id: number, reciter: ReciterId, autoplay?: boolean, remember?: boolean, start?: number) => void;
   skipSurah: (direction: 1 | -1) => void;
   canSkip: (direction: 1 | -1) => boolean;
+  /** Up next: add a surah, take one out, empty it, or play a list (the first now, the rest queued). */
+  queueAdd: (id: number) => void;
+  queueRemove: (index: number) => void;
+  queueClear: () => void;
+  playAll: (ids: number[], reciter?: ReciterId) => void;
   surahAyah: number;
   captions: Caption[] | undefined;
   sleep: SleepTimer;
@@ -280,10 +285,29 @@ export function Provider({ children }: { children: ReactNode }) {
     if (autoplay) resumeRecitation();
   }
   const randomSurah = (current: number) => pickRandomSurah(current, shuffleHistory);
+  function playNextInQueue(reciter: ReciterId, autoplay = true) {
+    const [next, ...rest] = p.queue;
+    if (!next) return false;
+    set((old) => ({ ...old, queue: rest }));
+    playSurah(next, reciter, autoplay);
+    return true;
+  }
+  function queueAdd(id: number) {
+    // With nothing loaded, "play next" simply means play.
+    if (!surahTrack && !list.length) return playSurah(id, p.reciter);
+    set((old) => ({ ...old, queue: [...old.queue, id].slice(-50) }));
+    notify(t(`"${surah(id)}" পরে বাজবে`, `"${surah(id)}" added to Up next`));
+  }
+  function playAll(ids: number[], reciter: ReciterId = p.reciter) {
+    const [first, ...rest] = ids;
+    if (!first) return;
+    set((old) => ({ ...old, queue: rest }));
+    playSurah(first, reciter);
+  }
   function canSkip(direction: 1 | -1) {
     const id = surahTrack?.id;
     if (!id) return false;
-    if (direction === 1) return p.shuffle || id < chapters.length;
+    if (direction === 1) return p.queue.length > 0 || p.shuffle || id < chapters.length;
     return (p.shuffle && shuffleHistory.length > 0) || id > 1;
   }
   function skipSurah(direction: 1 | -1) {
@@ -292,7 +316,8 @@ export function Provider({ children }: { children: ReactNode }) {
     // The element knows a just-requested play before React state does.
     const playing = Boolean(audio.current && !audio.current.paused);
     if (direction === 1) {
-      if (p.shuffle) playSurah(randomSurah(id), reciter, playing);
+      if (p.queue.length) playNextInQueue(reciter, playing);
+      else if (p.shuffle) playSurah(randomSurah(id), reciter, playing);
       else if (id < chapters.length) playSurah(id + 1, reciter, playing);
     } else if (p.shuffle && shuffleHistory.length) {
       const previous = shuffleHistory.at(-1)!;
@@ -572,6 +597,10 @@ export function Provider({ children }: { children: ReactNode }) {
         playSurah,
         skipSurah,
         canSkip,
+        queueAdd,
+        queueRemove: (index: number) => set((old) => ({ ...old, queue: old.queue.filter((_, i) => i !== index) })),
+        queueClear: () => set((old) => ({ ...old, queue: [] })),
+        playAll,
         surahAyah,
         captions,
         sleep,
@@ -650,6 +679,7 @@ export function Provider({ children }: { children: ReactNode }) {
         onEnded={(event) => {
           const el = event.currentTarget;
           if (!el.ended) return;
+          if (surahTrack?.id === 18) set((old) => ({ ...old, kahfDone: dayKey() }));
           if (surahTrack) {
             const mode = p.surahRepeat;
             if (advanceOnEnd.current && sleep?.kind === "end") {
@@ -657,6 +687,8 @@ export function Provider({ children }: { children: ReactNode }) {
               stopForSleep();
             } else if (advanceOnEnd.current && mode === "one") {
               playSurah(surahTrack.id, surahTrack.reciter, true, false);
+            } else if (advanceOnEnd.current && p.queue.length) {
+              playNextInQueue(surahTrack.reciter);
             } else if (advanceOnEnd.current && mode === "all") {
               const next = p.shuffle ? randomSurah(surahTrack.id) : surahTrack.id < chapters.length ? surahTrack.id + 1 : 1;
               playSurah(next, surahTrack.reciter);

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { BookOpen, ChevronDown, Play, Search, X } from "lucide-react";
+import { BookOpen, ChevronDown, ListPlus, Play, Search, X } from "lucide-react";
 import { chapters } from "@/lib/content";
 import { useApp, useUI } from "../store";
 import { useSurahSearch } from "../useSurahSearch";
@@ -18,7 +18,7 @@ function soundsLike(query: string) {
 
 /** Find a surah from the home card: a dropdown of all 114 surahs, narrowed as you type. */
 export default function HeroSearch() {
-  const { ready, playSurah, p, surahTrack } = useApp();
+  const { ready, playSurah, p, surahTrack, queueAdd } = useApp();
   const { t, number, surah } = useUI();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -87,6 +87,7 @@ export default function HeroSearch() {
                   <span className="hero-result-ar arabic" lang="ar" dir="rtl" aria-hidden="true">{c.ar}</span>
                   <button type="button" className="hero-result-btn play" disabled={!ready} aria-label={`${t("শুনুন", "Play")}: ${surah(c.id)}`}
                     onClick={() => choose(c.id)}><Play size={15} fill="currentColor" /></button>
+                  <button type="button" className="hero-result-btn" aria-label={`${t("পরে বাজান", "Play next")}: ${surah(c.id)}`} onClick={() => queueAdd(c.id)}><ListPlus size={15} /></button>
                   <Link className="hero-result-btn" href={`/surah/${c.id}`} prefetch={false} aria-label={`${t("পড়ুন", "Read")}: ${surah(c.id)}`}><BookOpen size={15} /></Link>
                 </li>
               )) : <li className="hero-results-empty">{t("কোনো সূরা পাওয়া যায়নি", "No surah found")}</li>}
