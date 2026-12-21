@@ -44,11 +44,21 @@ export const plain = (s: string) =>
     .replace(/<sup\b[^>]*>.*?<\/sup>/gs, "")
     .replace(/<[^>]+>/g, "")
     .replaceAll("&nbsp;", " ");
-export const reciterOrder: ReciterId[] = ["7", "8", "1"];
-export const reciters: Record<ReciterId, { name: string; en: string; folder: string; chapterAudioId: number }> = {
-  "7": { name: "মিশারি আল-আফাসি", en: "Mishary Alafasy", folder: "Alafasy_128kbps", chapterAudioId: 7 },
-  "8": { name: "ইয়াসার আল-দোসসারি", en: "Yasser Al-Dossary", folder: "Yasser_Ad-Dussary_128kbps", chapterAudioId: 97 },
-  "1": { name: "আবদুল বাসিত (মুজাওয়াদ)", en: "Abdul Basit (Mujawwad)", folder: "Abdul_Basit_Mujawwad_128kbps", chapterAudioId: 1 },
+export const reciterOrder: ReciterId[] = ["7", "3", "10", "8", "6", "9", "2", "1", "4", "5", "12", "168"];
+/** chapterAudioId is Quran.com's recitation (with ayah timings); qdc is its full-surah file on QuranicAudio. */
+export const reciters: Record<ReciterId, { name: string; en: string; folder: string; chapterAudioId: number; qdc: string }> = {
+  "7": { name: "মিশারি আল-আফাসি", en: "Mishary Alafasy", folder: "Alafasy_128kbps", chapterAudioId: 7, qdc: "qdc/mishari_al_afasy/murattal/{n}" },
+  "3": { name: "আবদুর রহমান আস-সুদাইস", en: "Abdur-Rahman As-Sudais", folder: "Abdurrahmaan_As-Sudais_192kbps", chapterAudioId: 3, qdc: "qdc/abdurrahmaan_as_sudais/murattal/{n}" },
+  "10": { name: "সাউদ আশ-শুরাইম", en: "Saud Ash-Shuraim", folder: "Saood_ash-Shuraym_128kbps", chapterAudioId: 10, qdc: "qdc/saud_ash-shuraym/murattal/{nnn}" },
+  "8": { name: "ইয়াসার আল-দোসসারি", en: "Yasser Al-Dossary", folder: "Yasser_Ad-Dussary_128kbps", chapterAudioId: 97, qdc: "quran/yasser_ad-dussary//{nnn}" },
+  "6": { name: "মাহমুদ খলিল আল-হুসারি", en: "Mahmoud Khalil Al-Husary", folder: "Husary_128kbps", chapterAudioId: 6, qdc: "qdc/khalil_al_husary/murattal/{n}" },
+  "9": { name: "মুহাম্মদ সিদ্দিক আল-মিনশাবি", en: "Muhammad Siddiq Al-Minshawi", folder: "Minshawy_Murattal_128kbps", chapterAudioId: 9, qdc: "qdc/siddiq_minshawi/murattal/{n}" },
+  "2": { name: "আবদুল বাসিত (মুরাত্তাল)", en: "Abdul Basit (Murattal)", folder: "Abdul_Basit_Murattal_192kbps", chapterAudioId: 2, qdc: "qdc/abdul_baset/murattal/{n}" },
+  "1": { name: "আবদুল বাসিত (মুজাওয়াদ)", en: "Abdul Basit (Mujawwad)", folder: "Abdul_Basit_Mujawwad_128kbps", chapterAudioId: 1, qdc: "qdc/abdul_baset/mujawwad/{n}" },
+  "4": { name: "আবু বকর আশ-শাতরি", en: "Abu Bakr Ash-Shatri", folder: "Abu_Bakr_Ash-Shaatree_128kbps", chapterAudioId: 4, qdc: "qdc/abu_bakr_shatri/murattal/{n}" },
+  "5": { name: "হানি আর-রিফাই", en: "Hani Ar-Rifai", folder: "Hani_Rifai_192kbps", chapterAudioId: 5, qdc: "qdc/hani_ar_rifai/murattal/{n}" },
+  "12": { name: "আল-হুসারি (শিক্ষণ, ধীরে)", en: "Al-Husary (teaching, slow)", folder: "Husary_Muallim_128kbps", chapterAudioId: 12, qdc: "qdc/khalil_al_husary/muallim/{n}" },
+  "168": { name: "আল-মিনশাবি (শিশুদের সাথে)", en: "Al-Minshawi (with children)", folder: "Minshawy_Teacher_128kbps", chapterAudioId: 168, qdc: "qdc/siddiq_minshawi/kids_repeat/{n}" },
 };
 export function stream(path: string) {
   return new URL(path, "https://audio.qurancdn.com/").href;
@@ -56,11 +66,6 @@ export function stream(path: string) {
 
 // Matches the 114 chapter URLs for each reciter in Quran.com's audio catalog.
 export function surahStream(id: number, reciter: ReciterId) {
-  const base = "https://download.quranicaudio.com";
-  const files: Record<ReciterId, string> = {
-    "7": `qdc/mishari_al_afasy/murattal/${id}`,
-    "8": `quran/yasser_ad-dussary//${String(id).padStart(3, "0")}`,
-    "1": `qdc/abdul_baset/mujawwad/${id}`,
-  };
-  return `${base}/${files[reciter]}.mp3`;
+  const file = reciters[reciter].qdc.replace("{nnn}", String(id).padStart(3, "0")).replace("{n}", String(id));
+  return `https://download.quranicaudio.com/${file}.mp3`;
 }

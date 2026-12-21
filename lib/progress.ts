@@ -1,9 +1,10 @@
 import { z } from "zod/mini";
+import { cityIds } from "./cities";
 
 // zod/mini keeps the browser download small; each field falls back to its default.
 const d = <T extends z.core.$ZodType>(schema: T, value: z.core.util.NoUndefined<z.core.output<T>>) => z._default(schema, value);
 const safe = <T extends z.core.$ZodType>(schema: T, value: z.core.util.NoUndefined<z.core.output<T>>) => z._default(z.catch(schema, value), value);
-const reciter = z.enum(["7", "1", "8"]);
+const reciter = z.enum(["7", "3", "10", "8", "6", "9", "2", "1", "4", "5", "12", "168"]);
 export const schema = z.object({
   bookmarks: d(z.array(z.string()), []),
   saved: d(z.array(z.string()), []),
@@ -40,6 +41,8 @@ export const schema = z.object({
   /** Memorised ayahs ("2:255") in Leitner boxes, with the next review day. */
   hifz: safe(z.record(z.string(), z.object({ box: z.number().check(z.int(), z.minimum(0), z.maximum(6)), due: z.string() })), {}),
   hifzSurah: safe(z.number().check(z.int(), z.minimum(1), z.maximum(114)), 1),
+  /** Colour the Arabic by tajweed rule on the surah page. */
+  tajweed: safe(z.boolean(), false),
   tafsir: safe(z.enum(["ahsanul", "zakaria", "mokhtasar", "ibnkathir", "fathulmajid"]), "ahsanul"),
   /** Finish the whole Quran in `days` days, counted from `start` (ayahs already read: `base`). */
   goal: safe(
@@ -48,6 +51,18 @@ export const schema = z.object({
   ),
   /** Daily reading reminder: local time, and whether this device shows notifications. */
   reminder: safe(z.nullable(z.object({ time: z.string().check(z.regex(/^([01]\d|2[0-3]):[0-5]\d$/)), notify: z.boolean() })), null),
+  /** Ramadan: city for sehri/iftar, moon-sighting shift in days, and the juz read in Ramadan `year` (Hijri). */
+  ramadan: safe(
+    z.object({
+      city: z.enum(cityIds),
+      shift: z.number().check(z.int(), z.minimum(-1), z.maximum(2)),
+      year: z.number(),
+      juz: z.array(z.number().check(z.int(), z.minimum(1), z.maximum(30))),
+    }),
+    { city: "dhaka", shift: 1, year: 0, juz: [] },
+  ),
+  /** The home card offering to install the app was closed. */
+  installDismissed: safe(z.boolean(), false),
   attempts: d(z.number(), 0),
   correct: d(z.number(), 0),
 });

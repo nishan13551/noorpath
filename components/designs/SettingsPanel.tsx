@@ -2,6 +2,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useApp, useUI } from "../store";
 import ThemePicker from "../ThemePicker";
+import { InstallButton } from "../InstallApp";
 
 /** Language, light/dark and colours, for the Pulse menus. */
 export default function SettingsPanel() {
@@ -11,6 +12,7 @@ export default function SettingsPanel() {
   return (
     <div className="design-settings">
       <p className="mobile-settings-title">{t("সেটিংস", "Settings")}</p>
+      <InstallButton />
       <div className="design-settings-row">
         <div className="language-switch" role="group" aria-label={t("ইন্টারফেসের ভাষা", "Interface language")}>
           <button lang="bn" aria-pressed={!english} disabled={!ready} onClick={() => set((o) => ({ ...o, language: "bn" }))}>বাংলা</button>

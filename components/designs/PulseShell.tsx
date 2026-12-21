@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-  BookMarked, BookOpen, ChevronDown, Download, House, Languages, Layers, Library, List, Maximize2, Moon, Pause, Play,
+  BookMarked, BookOpen, ChevronDown, Download, House, Layers, Library, List, Maximize2, Moon, MoonStar, Pause, Play,
   Bookmark, ListMusic, Search, Settings, Share2, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
 import { chapters, plain, reciterOrder, reciters, surahStream, type Verse } from "@/lib/content";
@@ -26,7 +26,7 @@ const nav = [
   ["/quran", "সূরা", "Surahs", List],
   ["/learn", "শিখুন", "Learn", Layers],
   ["/hifz", "হিফজ", "Hifz", BookMarked],
-  ["/meaning", "বাংলা অর্থ", "Meanings", Languages],
+  ["/ramadan", "রমজান", "Ramadan", MoonStar],
 ] as const;
 
 export function SurahArt({ id, size = "md" }: { id: number; size?: "sm" | "md" | "lg" }) {
@@ -45,7 +45,7 @@ export default function PulseShell({ children }: { children: React.ReactNode }) 
   const downloads = useDownloads();
   const [nowOpen, setNowOpen] = useState(false);
   const current = (href: string) =>
-    path === href || (href === "/quran" && path.startsWith("/surah/")) || (href === "/meaning" && path.startsWith("/meaning/"));
+    path === href || (href === "/quran" && path.startsWith("/surah/"));
   const saved = reciterOrder.flatMap((reciter) =>
     chapters.map((_, index) => index + 1).filter((id) => downloads[surahStream(id, reciter)] === "done"),
   );
@@ -279,6 +279,15 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
   const verseKey = caption ? `${deck.id}:${caption.ayah}` : "";
   const [sharing, setSharing] = useState(false);
   const close = () => dialog.current?.close();
+  // Twelve reciters scroll sideways; bring the chosen one into view.
+  const reciterRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = reciterRow.current;
+    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!row || !chosen) return;
+    const [box, chip] = [row.getBoundingClientRect(), chosen.getBoundingClientRect()];
+    row.scrollLeft += chip.left - box.left - (box.width - chip.width) / 2;
+  }, [deck.reciter]);
   const sleepChoices = [[15, "১৫ মি.", "15 min"], [30, "৩০ মি.", "30 min"], [60, "৬০ মি.", "60 min"]] as const;
 
   return (
@@ -330,7 +339,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
           <button className="icon-btn" disabled={!deck.canStep(1)} aria-label={t("পরেরটি", "Next")} onClick={() => deck.step(1)}><SkipForward /></button>
           <SurahRepeatButton className="icon-btn" mode={p.surahRepeat} language={p.language} disabled={!ready} onChange={deck.cycleRepeat} />
         </div>
-        <div className="pulse-chips" role="group" aria-label={t("কারি", "Reciter")}>
+        <div ref={reciterRow} className="pulse-chips pulse-chips-scroll" role="group" aria-label={t("কারি", "Reciter")}>
           {reciterOrder.map((id) => (
             <button key={id} className="chip" aria-pressed={deck.reciter === id} disabled={!ready} onClick={() => deck.chooseReciter(id)}>
               {t(reciters[id].name, reciters[id].en)}

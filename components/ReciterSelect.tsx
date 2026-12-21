@@ -20,7 +20,7 @@ export default function ReciterSelect({ id }: { id: string }) {
       >
         {reciterOrder.map((reciter) => (
           <option key={reciter} value={reciter}>
-            {t(reciter === "8" ? `${reciters[reciter].name} (${reciters[reciter].en})` : reciters[reciter].name, reciters[reciter].en)}
+            {t(`${reciters[reciter].name} (${reciters[reciter].en})`, reciters[reciter].en)}
           </option>
         ))}
       </select>

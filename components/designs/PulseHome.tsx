@@ -1,9 +1,10 @@
 "use client";
+import { InstallCard } from "../InstallApp";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Flag, Languages, Layers, ListMusic, Pause, Play, Plus, Share2, Trash2 } from "lucide-react";
-import { chapters, featured, plain, reciterOrder, reciters, type Verse } from "@/lib/content";
+import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Flag, Layers, Moon, ListMusic, Pause, Play, Plus, Share2, Trash2 } from "lucide-react";
+import { chapters, featured, plain, reciters, type Verse } from "@/lib/content";
 import { dayKey, goalStatus } from "@/lib/progress";
 import { useApp, useUI } from "../store";
 import { SurahArt } from "./PulseShell";
@@ -14,7 +15,6 @@ import { KahfCard, Playlists } from "../Listening";
 
 const ShareAyah = dynamic(() => import("../ShareAyah"), { ssr: false });
 const shortSurahs = [112, 113, 114, 103, 108, 110, 111, 109, 107, 105, 97, 99, 100, 101, 102, 104, 106, 93, 94, 95];
-const evening = [67, 36, 18, 55, 56, 32, 2, 19];
 
 function Shelf({ title, ids, more }: { title: string; ids: number[]; more?: string }) {
   const { ready, playSurah, p, surahTrack, playing, togglePlayback } = useApp();
@@ -100,13 +100,14 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
     { href: "/saved", label: t("সংরক্ষিত", "Saved"), sub: `${number(p.bookmarks.length + p.saved.length)}`, Icon: Bookmark },
     { href: "/hifz", label: t("হিফজ", "Hifz"), sub: hifzDue ? t(`আজ ${number(hifzDue)}টি রিভিউ`, `${hifzDue} due today`) : t("মুখস্থ করুন", "Memorise"), Icon: BookMarked },
     { href: "/learn", label: t("শব্দ শিখুন", "Learn words"), sub: t(`${number(p.learned.length)}টি শেখা`, `${p.learned.length} learned`), Icon: Layers },
-    { href: "/meaning", label: t("বাংলা অর্থ", "Meanings"), sub: t("অনুবাদ ও টীকা", "Translation & notes"), Icon: Languages },
+    { href: "/ramadan", label: t("রমজান", "Ramadan"), sub: t("সাহরি, ইফতার ও খতম", "Sehri, iftar & khatm"), Icon: Moon },
     { href: "/profile#goal", label: t("খতমের লক্ষ্য", "Reading goal"), sub: !goal ? t("ঠিক করুন", "Set one") : goal.finished ? t("সম্পন্ন!", "Done!") : t(`আজ ${number(goal.perDay)}টি · ${number(goal.percent)}%`, `${goal.perDay} today · ${goal.percent}%`), Icon: Flag },
   ];
 
   return (
     <div className="pulse-home">
       <h1 className="pulse-greeting">{t("আসসালামু আলাইকুম", "Assalamu alaikum")} {greeting && <span>· {greeting}</span>}</h1>
+      <InstallCard />
 
       <ul className="pulse-quick">
         {quick.map(({ href, label, sub, Icon }) => (
@@ -167,22 +168,6 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
 
       <Shelf title={t("শুরু করার মতো সূরা", "Surahs to start with")} ids={[...featured]} more="/quran" />
       <Shelf title={t("ছোট সূরা — নামাজের জন্য", "Short surahs for prayer")} ids={shortSurahs} />
-      <Shelf title={t("রাতে শোনার জন্য", "For the night")} ids={evening} />
-
-      <section className="pulse-shelf">
-        <div className="pulse-shelf-head"><h2>{t("কারি", "Reciters")}</h2></div>
-        <ul className="pulse-row pulse-reciters">
-          {reciterOrder.map((id) => (
-            <li key={id}>
-              <button aria-pressed={deck.reciter === id} disabled={!ready} onClick={() => deck.chooseReciter(id)}>
-                <span className="pulse-reciter-face" aria-hidden="true">{reciters[id].en.split(" ").map((part) => part[0]).slice(0, 2).join("")}</span>
-                <strong>{t(reciters[id].name, reciters[id].en)}</strong>
-                <small>{deck.reciter === id ? t("বেছে নেওয়া", "Selected") : t("কারি", "Reciter")}</small>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

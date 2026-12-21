@@ -57,7 +57,7 @@ const arabic = Amiri_Quran({
   variable: "--font-arabic",
 });
 
-const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";d.dataset.palette=/^(rose|olive|amethyst|slate|saffron)$/.test(l.palette)?l.palette:"iznik";d.dataset.layout="pulse"}catch(e){}`;
+const lookScript = `try{var l=JSON.parse(localStorage.getItem("noor:look")||"{}"),d=document.documentElement;d.dataset.theme=l.dark?"dark":"light";d.dataset.palette=/^(rose|olive|amethyst|slate|saffron)$/.test(l.palette)?l.palette:"iznik";d.dataset.layout="pulse"}catch(e){}addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__installPrompt=e;dispatchEvent(new Event("noor:installable"))});`;
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
