@@ -490,8 +490,8 @@
 .pulse-repeat { margin-top: 8px; padding: 12px 14px; border-radius: 16px; background: rgb(255 255 255 / .08); }
 .pulse-repeat h3 { margin: 0 0 8px; font-size: 15px; }
 .pulse-repeat-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; }
-.pulse-repeat-form label { display: grid; gap: 4px; font-size: 12.5px; opacity: .9; }
-.pulse-repeat select { min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .25); background: rgb(0 0 0 / .25); color: inherit; font: inherit; }
+.pulse-repeat-form label { display: grid; gap: 4px; margin: 0; color: rgb(255 255 255 / .85); font-size: 13px; font-weight: 600; }
+.pulse-repeat select { min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .25); background: rgb(0 0 0 / .3); color: #fff; -webkit-text-fill-color: #fff; font: inherit; font-size: 16px; font-weight: 600; }
 .pulse-repeat select option { color: #111; }
 .pulse-repeat .chip { min-height: 40px; color: inherit; background: rgb(255 255 255 / .14); border-color: transparent; }
 .pulse-repeat-on { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
