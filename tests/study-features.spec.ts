@@ -34,11 +34,13 @@ test('search engines may index the site and find every surah', async ({ page, re
   const sitemap = await (await request.get('/sitemap.xml')).text();
   expect(sitemap).toContain('<loc>https://surah-nishan.vercel.app/surah/114</loc>');
   expect(sitemap).toContain('<loc>https://surah-nishan.vercel.app/meaning/2/255</loc>');
-  expect(sitemap.match(/<loc>/g)).toHaveLength(8 + 114 + 6236);
+  expect(sitemap.match(/<loc>/g)).toHaveLength(9 + 114 + 6236);
 
   await page.goto('/surah/36');
   await expect(page).toHaveTitle(/Ya-Sin/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://surah-nishan.vercel.app/surah/36');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://surah-nishan.vercel.app/og/36.jpg');
+  expect((await page.request.get('/og/36.jpg')).headers()['content-type']).toBe('image/jpeg');
 });
 
 test('hifz hides the text, marks ayahs memorised and reviews them when due', async ({ page }) => {

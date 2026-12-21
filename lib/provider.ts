@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
-import { reciters, type Verse } from "./content";
+import { reciterOrder, reciters, type Verse } from "./content";
 import { verseSchema } from "./verse-schema";
 import type { ReciterId } from "./progress";
 import { attachTimings } from "./recitations";
@@ -55,7 +55,7 @@ async function sourceChapter(id: number, reciter: string): Promise<Verse[]> {
     !Number.isInteger(id) ||
     id < 1 ||
     id > 114 ||
-    !["1", "7", "8"].includes(reciter)
+    !reciterOrder.includes(reciter as ReciterId)
   )
     throw Error("Invalid chapter");
   const audioFolder = reciters[reciter as ReciterId].folder;
@@ -90,8 +90,9 @@ async function sourceChapter(id: number, reciter: string): Promise<Verse[]> {
   const all: Verse[] = [];
   let page: number | null = 1;
   while (page) {
-    // Preference "8" is local to Noorpath; Foundation's ID 8 is Al-Minshawi.
-    const foundationReciter = reciter === "8" ? "7" : reciter;
+    // Only Alafasy (7) and Abdul Basit (1) share IDs with the Foundation API; others use EveryAyah.
+    const ownAudio = reciter === "7" || reciter === "1";
+    const foundationReciter = ownAudio ? reciter : "7";
     const url = `https://apis.quran.foundation/content/api/v4/verses/by_chapter/${id}?language=bn&words=true&fields=text_uthmani&word_fields=text_uthmani&translations=161&audio=${foundationReciter}&per_page=50&page=${page}`;
     const get = async () =>
       fetch(url, {
@@ -114,7 +115,7 @@ async function sourceChapter(id: number, reciter: string): Promise<Verse[]> {
       })
       .parse(await response.json());
     for (const verse of result.verses) {
-      if (reciter === "8") verse.audio = { url: recitationFile(verse.verse_number) };
+      if (!ownAudio) verse.audio = { url: recitationFile(verse.verse_number) };
       all.push(verse);
     }
     page = result.pagination.next_page;

@@ -1,5 +1,7 @@
 "use client";
-import { memo, useEffect, useRef, useState, type RefObject } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import useSWR from "swr";
+import { tajweedGroups, tajweedWords, type TajweedPiece } from "@/lib/tajweed";
 import Link from "next/link";
 import { BookOpen, Bookmark, Check, CheckCheck, Headphones, Play, Share2, Volume2, X, List } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -224,12 +226,16 @@ type AyahApi = { play: (index: number) => void; share: (v: Verse) => void; bookm
 type AyahProps = {
   v: Verse; index: number; surahId: number; language: Progress["language"]; api: RefObject<AyahApi | null>;
   active: boolean; spokenWord: number; selectedWord: number; showWords: boolean; pron: boolean;
-  canPlay: boolean; bookmarked: boolean; studied: boolean;
+  canPlay: boolean; bookmarked: boolean; studied: boolean; tajweed?: TajweedPiece[][];
 };
+
+/** One word, with its tajweed rules coloured. */
+const Pieces = ({ pieces }: { pieces: TajweedPiece[] }) =>
+  pieces.map((piece, i) => piece.rule ? <span key={i} className={`tj tj-${piece.rule}`}>{piece.text}</span> : piece.text);
 
 /** One ayah card. Memoised so the audio clock and new render slices only
  * update the ayahs whose state changed, not all 286 of Al-Baqarah. */
-const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, active, spokenWord, selectedWord, showWords, pron, canPlay, bookmarked, studied }: AyahProps) {
+const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, active, spokenWord, selectedWord, showWords, pron, canPlay, bookmarked, studied, tajweed }: AyahProps) {
   const { t, number } = interfaceLanguage(language);
   const n = index + 1;
   return (
@@ -250,7 +256,7 @@ const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, acti
       </div>
 
       <div translate="no" dir="rtl" lang="ar" className="arabic ayah-text">
-        {showWords && words(v).length ? words(v).map((w) => (
+        {showWords && words(v).length ? words(v).map((w, i) => (
             <button
               key={w.position}
               className={selectedWord === w.position ? "selected" : undefined}
@@ -258,8 +264,11 @@ const AyahItem = memo(function AyahItem({ v, index, surahId, language, api, acti
               aria-label={`${w.text_uthmani} — ${t("শব্দের অর্থ দেখুন", "See word meaning")}`}
               onClick={() => api.current?.open(v, w)}
             >
-              {w.text_uthmani}
+              {tajweed?.length === words(v).length ? <Pieces pieces={tajweed[i]} /> : w.text_uthmani}
             </button>
+          ))
+          : tajweed ? tajweed.map((pieces, i) => (
+            <Fragment key={i}>{i > 0 && " "}<span data-spoken={spokenWord === i + 1 || undefined}><Pieces pieces={pieces} /></span></Fragment>
           ))
           : spokenWord > 0 ? verseTokens(v.text_uthmani).map(({ text, position }, i) =>
             position === spokenWord ? <span key={i} data-spoken="true">{text}</span> : text
@@ -307,6 +316,12 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
   const canPlay = ready && !isLoading && !error;
   const [mode, setMode] = useState(true);
   const [pron, setPron] = useState(false);
+  const { data: tajweedMarkup } = useSWR<Record<string, string>>(ready && p.tajweed ? `/api/tajweed/${id}` : null, async (url: string) => {
+    const response = await fetch(url);
+    if (!response.ok) throw Error();
+    return response.json();
+  }, { revalidateOnFocus: false, shouldRetryOnError: false });
+  const tajweed = useMemo(() => tajweedMarkup && new Map(Object.entries(tajweedMarkup).map(([key, markup]) => [key, tajweedWords(markup)])), [tajweedMarkup]);
   const [selected, select] = useState<{ v: Verse; w: Word } | null>(null);
   const [sharing, setSharing] = useState<Verse | null>(null);
   const followedHash = useRef("");
@@ -392,6 +407,9 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
             <button className="btn btn-ghost btn-sm" aria-pressed={mode} onClick={() => setMode(!mode)}>
               {mode && <Check size={16} />} {t("শব্দে শব্দে", "Word by word")}
             </button>
+            <button className="btn btn-ghost btn-sm" aria-pressed={p.tajweed} disabled={!ready} onClick={() => set((state) => ({ ...state, tajweed: !state.tajweed }))}>
+              {p.tajweed && <Check size={16} />} {t("তাজবীদের রং", "Tajweed colours")}
+            </button>
             {hasPron && (
               <button className="btn btn-ghost btn-sm" aria-pressed={pron} onClick={() => setPron(!pron)}>
                 {pron && <Check size={16} />} {t("বাংলা উচ্চারণ", "Bangla pronunciation")}
@@ -435,6 +453,12 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
             {pron && t(" · বাংলা উচ্চারণ: Khalid Hassan / al_quran", " · Bangla pronunciation: Khalid Hassan / al_quran")}
           </p>
 
+          {p.tajweed && (
+            <ul className="tajweed-legend" aria-label={t("তাজবীদের রঙের অর্থ", "What the tajweed colours mean")}>
+              {tajweedGroups.map((group) => <li key={group.id}><span className={`tj-dot tj-${group.id}`} aria-hidden="true" />{t(group.bn, group.en)}</li>)}
+              {!tajweed && <li role="status">{t("লোড হচ্ছে…", "Loading…")}</li>}
+            </ul>
+          )}
           <div className="ayahs">
           {list[0]?.preface && <p className="arabic reader-preface" lang="ar" dir="rtl">{list[0].preface}</p>}
           {list.slice(0, shown).map((v, i) => (
@@ -453,6 +477,7 @@ export default function Reader({ id, demo, preview }: { id: number; demo: boolea
               canPlay={canPlay}
               bookmarked={p.bookmarks.includes(v.verse_key)}
               studied={p.studied.includes(v.verse_key)}
+              tajweed={p.tajweed ? tajweed?.get(v.verse_key) : undefined}
             />
           ))}
           </div>

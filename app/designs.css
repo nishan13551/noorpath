@@ -140,13 +140,6 @@
 }
 .pulse-tile:hover .pulse-tile-play, .pulse-tile-play:focus-visible { opacity: 1; transform: none; }
 @media (hover: none) { .pulse-tile-play { opacity: 1; transform: none; } }
-.pulse-reciters li { flex: 0 0 150px; }
-.pulse-reciters button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 12px; border: 0; border-radius: 14px; background: transparent; text-align: center; }
-.pulse-reciters button:hover { background: var(--bg-elevated); }
-.pulse-reciters button[aria-pressed="true"] .pulse-reciter-face { outline: 3px solid var(--primary); outline-offset: 3px; }
-.pulse-reciter-face { display: grid; place-items: center; width: 108px; aspect-ratio: 1; border-radius: 50%; font-size: 30px; font-weight: 700; color: var(--on-primary); background: linear-gradient(140deg, var(--accent), var(--primary)); }
-.pulse-reciters strong { font-size: 14px; line-height: 1.3; }
-.pulse-reciters small { color: var(--text-muted); font-size: 12px; }
 
 /* Full-screen now playing */
 .pulse-now {
@@ -262,13 +255,13 @@
 }
 /* Phones keep the last hover after a tap, so hover colours apply only with a mouse. */
 @media (hover: none) {
-  .pulse-tile-link:hover, .pulse-reciters button:hover, .pulse-search:hover, .pulse-quick a:hover { background: transparent; }
+  .pulse-tile-link:hover, .pulse-search:hover, .pulse-quick a:hover { background: transparent; }
   .pulse-quick a:hover { background: color-mix(in srgb, var(--text) 6%, var(--bg-elevated)); }
   :root[data-layout="pulse"] .icon-btn:hover:not(:disabled):not([aria-pressed="true"]) { background: transparent; color: inherit; }
 }
 /* A short press-in on everything you can tap. */
-:is(.pulse-tile-link, .pulse-quick a, .pulse-reciters button, .pulse-hero .btn, .pulse-bar-track, .pulse-tabs a) { transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .15s; -webkit-tap-highlight-color: transparent; }
-:is(.pulse-tile-link, .pulse-quick a, .pulse-reciters button, .pulse-bar-track):active { transform: scale(.96); }
+:is(.pulse-tile-link, .pulse-quick a, .pulse-hero .btn, .pulse-bar-track, .pulse-tabs a) { transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .15s; -webkit-tap-highlight-color: transparent; }
+:is(.pulse-tile-link, .pulse-quick a, .pulse-bar-track):active { transform: scale(.96); }
 :is(.pulse-play, .pulse-tile-play, :root[data-layout="pulse"] .icon-btn, .pulse-tabs a):active:not(:disabled) { transform: scale(.88); }
 :root[data-layout="pulse"] .icon-btn { -webkit-tap-highlight-color: transparent; transition: transform .15s, background .15s; }
 
@@ -497,3 +490,65 @@
 .pulse-repeat-on { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .pulse-repeat-on p { margin: 0; font-weight: 600; }
 @media (max-width: 420px) { .pulse-repeat-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pulse-repeat-form .chip { grid-column: 1 / -1; } }
+
+/* Reciters in the full-screen player: one row that scrolls sideways. */
+.pulse-chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
+.pulse-chips-scroll::-webkit-scrollbar { display: none; }
+.pulse-chips-scroll .chip { flex-shrink: 0; scroll-snap-align: center; white-space: nowrap; }
+
+/* Ramadan: sehri and iftar, the one-juz-a-day khatm, and duas. */
+.ramadan-page { display: grid; gap: 20px; max-width: 760px; }
+.ramadan-page .page-header { margin-bottom: 0; }
+.ramadan-page h2 { margin: 0; font-size: 19px; }
+.ramadan-page section { padding: 18px; border-radius: 20px; background: var(--bg-elevated); border: 1px solid var(--line); }
+.ramadan-times { color: #fff; border: 0 !important; background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #000)) !important; }
+.ramadan-times .caption { color: rgb(255 255 255 / .82); margin: 12px 0 0; }
+.ramadan-times-head, .ramadan-khatm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ramadan-city select { width: auto; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .35); background: rgb(0 0 0 / .2); color: #fff; -webkit-text-fill-color: #fff; font-size: 16px; font-weight: 600; }
+.ramadan-city option { color: #111; }
+.ramadan-time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.ramadan-time-grid p { display: grid; gap: 2px; margin: 0; padding: 14px; border-radius: 14px; background: rgb(255 255 255 / .12); }
+.ramadan-time-grid span { font-size: 14px; opacity: .9; }
+.ramadan-time-grid strong { font-size: 28px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.ramadan-countdown { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; background: rgb(0 0 0 / .18); }
+.ramadan-countdown strong { font-size: 24px; font-variant-numeric: tabular-nums; }
+.ramadan-khatm { display: grid; gap: 14px; }
+.ramadan-khatm-head p { margin: 0; color: var(--text-muted); }
+.ramadan-khatm-head strong { color: var(--text); font-size: 20px; }
+.ramadan-today { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px; border-radius: 16px; background: var(--primary-light); }
+.ramadan-today .kicker { margin: 0; color: var(--primary); font-size: 12.5px; font-weight: 600; }
+.ramadan-today h3 { margin: 2px 0; font-size: 22px; }
+.ramadan-today p { margin: 0; }
+.ramadan-today-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ramadan-juz { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ramadan-juz button { width: 100%; aspect-ratio: 1; min-height: 32px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ramadan-juz button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.ramadan-juz button.is-today { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ramadan-duas { display: grid; gap: 12px; }
+.ramadan-dua { padding-top: 12px; border-top: 1px solid var(--line); }
+.ramadan-dua h3 { margin: 0 0 6px; font-size: 15px; color: var(--primary); }
+.ramadan-dua .arabic { margin: 0 0 8px; font-size: 26px; line-height: 1.9; }
+.ramadan-dua p { margin: 0 0 4px; }
+.ramadan-dua-say { font-weight: 600; }
+.ramadan-moon p { margin: 8px 0 12px; color: var(--text-muted); }
+.ramadan-moon-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 560px) { .ramadan-juz { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } .ramadan-time-grid strong { font-size: 24px; } }
+
+/* Tajweed colours: one per group of rules, lighter in dark mode. Large Arabic text needs 3:1. */
+:root { --tj-madd: #2453d6; --tj-ghunnah: #b45000; --tj-qalqalah: #c8000a; --tj-ikhfa: #8a1fa8; --tj-idgham: #1d7d1d; --tj-iqlab: #00799e; --tj-silent: #7a7f85; }
+:root[data-theme="dark"] { --tj-madd: #8fb0ff; --tj-ghunnah: #ffad66; --tj-qalqalah: #ff7b7b; --tj-ikhfa: #dc9bff; --tj-idgham: #7fd86a; --tj-iqlab: #5fd3ff; --tj-silent: #9aa1a8; }
+.tj-madd { color: var(--tj-madd); } .tj-ghunnah { color: var(--tj-ghunnah); } .tj-qalqalah { color: var(--tj-qalqalah); }
+.tj-ikhfa { color: var(--tj-ikhfa); } .tj-idgham { color: var(--tj-idgham); } .tj-iqlab { color: var(--tj-iqlab); } .tj-silent { color: var(--tj-silent); }
+.tajweed-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--bg-elevated); border: 1px solid var(--line); list-style: none; font-size: 13.5px; }
+.tajweed-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.tj-dot { width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+
+/* Install the app: settings button, home card and the how-to sheet. */
+.install-button { align-self: flex-start; }
+.install-card { position: relative; display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 16px 48px 16px 16px; border-radius: var(--radius); background: var(--bg-elevated); border: 1px solid var(--line-strong); }
+.install-card h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.install-card p { margin: 0 0 10px; color: var(--muted); font-size: .95rem; }
+.install-card-icon, .install-step-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--accent-light); color: var(--accent); }
+.install-card-close { position: absolute; top: 6px; right: 6px; }
+.install-steps { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; gap: 12px; counter-reset: step; }
+.install-steps li { display: flex; gap: 12px; align-items: center; line-height: 1.5; }

@@ -1,8 +1,8 @@
 import { expect, test } from './classic';
 
 test('find a surah and study its Bengali meaning one ayah at a time', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'বাংলা অর্থ', exact: true }).click();
+  // The Meanings tab was removed from the menu; the page stays reachable by address and from each ayah.
+  await page.goto('/meaning');
   await expect(page.getByRole('heading', { name: 'কুরআনের বাংলা অর্থ' })).toBeVisible();
   await expect(page.locator('.surah-card')).toHaveCount(114);
   await page.getByRole('link', { name: /আল-ফাতিহা দিয়ে শুরু/ }).click();
