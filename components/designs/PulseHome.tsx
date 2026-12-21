@@ -107,7 +107,6 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
   return (
     <div className="pulse-home">
       <h1 className="pulse-greeting">{t("আসসালামু আলাইকুম", "Assalamu alaikum")} {greeting && <span>· {greeting}</span>}</h1>
-      <InstallCard />
 
       <ul className="pulse-quick">
         {quick.map(({ href, label, sub, Icon }) => (
@@ -136,6 +135,8 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
         </div>
         <HeroSearch />
       </section>
+
+      <InstallCard />
 
       <KahfCard />
       <RecentShelf />
