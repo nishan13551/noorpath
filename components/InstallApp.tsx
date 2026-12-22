@@ -110,7 +110,7 @@ export function InstallCard() {
       <div>
         <h2 id="install-card-title">{t("নূরপাঠ অ্যাপ হিসেবে রাখুন", "Keep Noorpath as an app")}</h2>
         <p>{t("হোম স্ক্রিন থেকে এক চাপে খুলুন, পুরো স্ক্রিনে।", "Open it in one tap from your home screen, full screen.")}</p>
-        <button className="btn btn-primary btn-sm" onClick={install}>{mode === "prompt" ? t("ইনস্টল করুন", "Install") : t("কীভাবে করবেন", "Show me how")}</button>
+        <button className="btn btn-primary btn-sm" onClick={install}>{t("অ্যাপ ইনস্টল করুন", "Install app")}</button>
       </div>
       <button className="icon-btn install-card-close" aria-label={t("বন্ধ করুন", "Close")} onClick={() => set((o) => ({ ...o, installDismissed: true }))}><X size={20} /></button>
       {guide && <InstallGuide ios={mode === "ios"} onClose={closeGuide} />}

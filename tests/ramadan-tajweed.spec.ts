@@ -62,7 +62,7 @@ test.describe('install', () => {
   test('iPhone users get a how-to; the card can be closed for good', async ({ page }) => {
     await page.goto('/');
     const card = page.getByRole('region', { name: 'নূরপাঠ অ্যাপ হিসেবে রাখুন' });
-    await card.getByRole('button', { name: 'কীভাবে করবেন' }).click();
+    await card.getByRole('button', { name: 'অ্যাপ ইনস্টল করুন' }).click();
     const guide = page.getByRole('dialog', { name: 'অ্যাপ হিসেবে যোগ করুন' });
     await expect(guide).toContainText('Add to Home Screen');
     await guide.getByRole('button', { name: 'ঠিক আছে' }).click();
