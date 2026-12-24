@@ -154,22 +154,24 @@
 .pulse-now[open] { animation: pulseUp .25s ease; }
 @keyframes pulseUp { from { transform: translateY(40px); opacity: 0; } }
 .pulse-now-inner { display: flex; flex-direction: column; gap: 18px; width: min(520px, 100%); min-height: 100%; margin: 0 auto; padding: max(14px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom)); }
+.pulse-now-controls { display: flex; flex-direction: column; min-width: 0; gap: 14px; }
 .pulse-now .icon-btn { color: #fff; }
 .pulse-now .icon-btn:hover:not(:disabled), .pulse-now .icon-btn[aria-pressed="true"] { background: rgb(255 255 255 / .14); color: #fff; }
 .pulse-now-head { display: flex; align-items: center; justify-content: space-between; }
 .pulse-now-head p { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; opacity: .85; }
 .pulse-now-art {
-  flex: 1; display: grid; align-content: center; gap: 14px; min-height: 260px; padding: 26px 22px; border-radius: 18px; text-align: center;
+  display: flex; flex-direction: column; min-height: 260px; max-height: 58dvh; padding: 26px 22px; border-radius: 18px; text-align: center;
   background: radial-gradient(circle at 70% 15%, hsl(calc(var(--hue) + 50) 70% 70% / .35), transparent 50%), rgb(255 255 255 / .07);
   border: 1px solid rgb(255 255 255 / .12);
 }
+.pulse-now-art > * { flex: none; margin-block: auto; }
 .pulse-now-name { margin: 0; font-size: clamp(54px, 15vw, 92px); line-height: 1.5; }
 .pulse-now-ayah { margin: 0; font-size: clamp(24px, 6vw, 32px); line-height: 2; }
 .pulse-now-meaning { margin: 0; font-size: 16px; line-height: 1.7; opacity: .9; }
 .pulse-now-title h2 { margin: 0; font-size: 26px; letter-spacing: -.4px; }
 .pulse-now-title p { margin: 2px 0 0; opacity: .8; }
 .pulse-now .pulse-progress { color: rgb(255 255 255 / .8); }
-.pulse-now .pulse-progress input { accent-color: #fff; }
+.pulse-now .pulse-progress input { accent-color: #fff; min-width: 0; }
 .pulse-now-transport { justify-content: space-between; }
 .pulse-now-transport .pulse-play { width: 72px; height: 72px; background: #fff; color: #111; }
 .pulse-now-transport .icon-btn svg { width: 26px; height: 26px; }
@@ -177,6 +179,36 @@
 .pulse-now .chip[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
 .pulse-chip-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 2px; font-size: 13px; opacity: .8; }
 .pulse-sleep-note { margin: -8px 0 0; font-size: 13px; opacity: .8; }
+.pulse-now-reciter { display: grid; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; }
+.pulse-now-reciter select { min-height: 44px; color-scheme: dark; color: #fff; background: rgb(0 0 0 / .24); border-color: rgb(255 255 255 / .3); border-radius: 10px; }
+.pulse-now-reciter option { color: #fff; background: #2d231f; }
+
+@media (min-width: 861px) {
+  .pulse-now { background: radial-gradient(ellipse at 18% 9%, #4b322b, #241a18 55%, #181211); }
+  .pulse-now-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: clamp(16px, 3vw, 40px);
+    width: min(1260px, 100%);
+    padding: clamp(16px, 4vh, 44px) clamp(24px, 5vw, 72px);
+  }
+  .pulse-now-handle { display: none; }
+  .pulse-now-head { grid-column: 1 / -1; border-bottom: 1px solid rgb(255 243 221 / .16); padding-bottom: 10px; }
+  .pulse-now-art {
+    height: clamp(300px, 65dvh, 620px);
+    max-height: none;
+    padding: clamp(20px, 3vw, 44px);
+    background: radial-gradient(ellipse at top, #694536, #382620 72%);
+    border-color: rgb(255 226 187 / .23);
+  }
+  .pulse-now-ayah { font-size: clamp(28px, 3.1vw, 43px); }
+  .pulse-now-ayah.long { font-size: clamp(24px, 2.5vw, 34px); }
+  .pulse-now-meaning { font-size: 18px; }
+  .pulse-now-title h2 { font-size: clamp(27px, 3vw, 38px); }
+  .pulse-now-transport .pulse-play { background: #fff3dd; color: #382620; }
+}
 
 /* Other pages inside Pulse */
 :root[data-layout="pulse"] .toast { bottom: calc(var(--pulse-bar) + 16px); }
@@ -492,9 +524,6 @@
 @media (max-width: 420px) { .pulse-repeat-form { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pulse-repeat-form .chip { grid-column: 1 / -1; } }
 
 /* Reciters in the full-screen player: one row that scrolls sideways. */
-.pulse-chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding: 2px 4px; scroll-snap-type: x proximity; overscroll-behavior-x: contain; }
-.pulse-chips-scroll::-webkit-scrollbar { display: none; }
-.pulse-chips-scroll .chip { flex-shrink: 0; scroll-snap-align: center; white-space: nowrap; }
 
 /* Ramadan: sehri and iftar, the one-juz-a-day khatm, and duas. */
 .ramadan-page { display: grid; gap: 20px; max-width: 760px; }

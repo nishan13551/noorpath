@@ -244,9 +244,9 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
     // Focus the sheet itself, not the first button, so no focus ring shows on a phone.
     inner.current?.focus({ preventScroll: true });
   }, []);
-  // Swipe down anywhere (except on the sliders) to minimise, like a music app.
+  // Leave the verse and controls free to scroll.
   function dragStart(event: React.TouchEvent) {
-    if ((event.target as HTMLElement).closest("input") || (dialog.current?.scrollTop ?? 0) > 0) return;
+    if (!(event.target as Element).closest(".pulse-now-head, .pulse-now-handle") || (dialog.current?.scrollTop ?? 0) > 0) return;
     drag.current = { y: event.touches[0].clientY, dy: 0 };
   }
   function dragMove(event: React.TouchEvent) {
@@ -279,15 +279,10 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
   const verseKey = caption ? `${deck.id}:${caption.ayah}` : "";
   const [sharing, setSharing] = useState(false);
   const close = () => dialog.current?.close();
-  // Twelve reciters scroll sideways; bring the chosen one into view.
-  const reciterRow = useRef<HTMLDivElement>(null);
+  const versePanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const row = reciterRow.current;
-    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!row || !chosen) return;
-    const [box, chip] = [row.getBoundingClientRect(), chosen.getBoundingClientRect()];
-    row.scrollLeft += chip.left - box.left - (box.width - chip.width) / 2;
-  }, [deck.reciter]);
+    if (versePanel.current) versePanel.current.scrollTop = 0;
+  }, [verseKey]);
   const sleepChoices = [[15, "১৫ মি.", "15 min"], [30, "৩০ মি.", "30 min"], [60, "৬০ মি.", "60 min"]] as const;
 
   return (
@@ -301,7 +296,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
           <p>{t("এখন বাজছে", "Now playing")}</p>
           <Link className="icon-btn" href={`/surah/${deck.id}`} onClick={close} aria-label={t("সূরা পড়ুন", "Read surah")}><BookOpen /></Link>
         </header>
-        <div className="pulse-now-art">
+        <div ref={versePanel} className="pulse-now-art" role="region" tabIndex={0} aria-label={t("আয়াত ও বাংলা অর্থ", "Ayah and Bengali meaning")}>
           {caption ? (
             <div className="pulse-now-verse" key={caption.ayah} aria-live="polite">
               <div className="pulse-now-verse-bar">
@@ -320,43 +315,47 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
             <p className="arabic pulse-now-name" lang="ar" dir="rtl">{deck.chapter.ar}</p>
           )}
         </div>
-        <div className="pulse-now-title">
-          <h2 id="pulse-now-title">{deck.title}</h2>
-          <p>{deck.reciterName} · {deck.detail}</p>
-        </div>
-        <div className="pulse-progress">
-          <span>{number(clock(deck.elapsed))}</span>
-          <input type="range" min={0} max={deck.total || 1} step="any" value={deck.total ? deck.elapsed : 0} disabled={!deck.total}
-            aria-label={t("অডিওর অবস্থান", "Audio position")} onChange={(event) => seek(event.currentTarget.valueAsNumber)} />
-          <span>{deck.total ? number(clock(deck.total)) : "—:—"}</span>
-        </div>
-        <div className="pulse-transport pulse-now-transport">
-          <button className="icon-btn" aria-pressed={p.shuffle} disabled={!ready} aria-label={t("এলোমেলো সূরা", "Shuffle surahs")} onClick={deck.toggleShuffle}><Shuffle /></button>
-          <button className="icon-btn" disabled={!deck.canStep(-1)} aria-label={t("আগেরটি", "Previous")} onClick={() => deck.step(-1)}><SkipBack /></button>
-          <button className="pulse-play" disabled={!ready} aria-label={deck.isPlaying ? t("বিরতি", "Pause") : t("শুনুন", "Play")} onClick={deck.toggle}>
-            {deck.isPlaying ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" />}
-          </button>
-          <button className="icon-btn" disabled={!deck.canStep(1)} aria-label={t("পরেরটি", "Next")} onClick={() => deck.step(1)}><SkipForward /></button>
-          <SurahRepeatButton className="icon-btn" mode={p.surahRepeat} language={p.language} disabled={!ready} onChange={deck.cycleRepeat} />
-        </div>
-        <div ref={reciterRow} className="pulse-chips pulse-chips-scroll" role="group" aria-label={t("কারি", "Reciter")}>
-          {reciterOrder.map((id) => (
-            <button key={id} className="chip" aria-pressed={deck.reciter === id} disabled={!ready} onClick={() => deck.chooseReciter(id)}>
-              {t(reciters[id].name, reciters[id].en)}
+        <div className="pulse-now-controls">
+          <div className="pulse-now-title">
+            <h2 id="pulse-now-title">{deck.title}</h2>
+            <p>{deck.reciterName} · {deck.detail}</p>
+          </div>
+          <div className="pulse-progress">
+            <span>{number(clock(deck.elapsed))}</span>
+            <input type="range" min={0} max={deck.total || 1} step="any" value={deck.total ? deck.elapsed : 0} disabled={!deck.total}
+              aria-label={t("অডিওর অবস্থান", "Audio position")} onChange={(event) => seek(event.currentTarget.valueAsNumber)} />
+            <span>{deck.total ? number(clock(deck.total)) : "—:—"}</span>
+          </div>
+          <div className="pulse-transport pulse-now-transport">
+            <button className="icon-btn" aria-pressed={p.shuffle} disabled={!ready} aria-label={t("এলোমেলো সূরা", "Shuffle surahs")} onClick={deck.toggleShuffle}><Shuffle /></button>
+            <button className="icon-btn" disabled={!deck.canStep(-1)} aria-label={t("আগেরটি", "Previous")} onClick={() => deck.step(-1)}><SkipBack /></button>
+            <button className="pulse-play" disabled={!ready} aria-label={deck.isPlaying ? t("বিরতি", "Pause") : t("শুনুন", "Play")} onClick={deck.toggle}>
+              {deck.isPlaying ? <Pause size={30} fill="currentColor" /> : <Play size={30} fill="currentColor" />}
             </button>
-          ))}
+            <button className="icon-btn" disabled={!deck.canStep(1)} aria-label={t("পরেরটি", "Next")} onClick={() => deck.step(1)}><SkipForward /></button>
+            <SurahRepeatButton className="icon-btn" mode={p.surahRepeat} language={p.language} disabled={!ready} onChange={deck.cycleRepeat} />
+          </div>
+          <label className="pulse-now-reciter">
+            {t("কারি", "Reciter")}
+            <select value={deck.reciter} disabled={!ready} onChange={(event) => {
+              const id = reciterOrder.find((id) => id === event.target.value);
+              if (id) deck.chooseReciter(id);
+            }}>
+              {reciterOrder.map((id) => <option key={id} value={id}>{t(reciters[id].name, reciters[id].en)}</option>)}
+            </select>
+          </label>
+          <AyahRepeat key={deck.id} />
+          <div className="pulse-chips" role="group" aria-label={t("স্লিপ টাইমার", "Sleep timer")}>
+            <span className="pulse-chip-label"><Moon size={15} aria-hidden="true" /> {t("স্লিপ", "Sleep")}</span>
+            {sleepChoices.map(([minutes, bn, en]) => (
+              <button key={minutes} className="chip" disabled={!ready} onClick={() => setSleep({ kind: "time", at: Date.now() + minutes * 60000 })}>{t(bn, en)}</button>
+            ))}
+            <button className="chip" disabled={!surahTrack} aria-pressed={sleep?.kind === "end"} onClick={() => setSleep({ kind: "end" })}>{t("সূরা শেষে", "End of surah")}</button>
+            {sleep && <button className="chip" onClick={() => setSleep(null)}>{t("বন্ধ", "Off")}</button>}
+          </div>
+          {sleep?.kind === "time" && <p className="pulse-sleep-note" role="status">{t("স্লিপ টাইমার চালু", "Sleep timer is on")}</p>}
+          <UpNext />
         </div>
-        <AyahRepeat />
-        <UpNext />
-        <div className="pulse-chips" role="group" aria-label={t("স্লিপ টাইমার", "Sleep timer")}>
-          <span className="pulse-chip-label"><Moon size={15} aria-hidden="true" /> {t("স্লিপ", "Sleep")}</span>
-          {sleepChoices.map(([minutes, bn, en]) => (
-            <button key={minutes} className="chip" disabled={!ready} onClick={() => setSleep({ kind: "time", at: Date.now() + minutes * 60000 })}>{t(bn, en)}</button>
-          ))}
-          <button className="chip" disabled={!surahTrack} aria-pressed={sleep?.kind === "end"} onClick={() => setSleep({ kind: "end" })}>{t("সূরা শেষে", "End of surah")}</button>
-          {sleep && <button className="chip" onClick={() => setSleep(null)}>{t("বন্ধ", "Off")}</button>}
-        </div>
-        {sleep?.kind === "time" && <p className="pulse-sleep-note" role="status">{t("স্লিপ টাইমার চালু", "Sleep timer is on")}</p>}
       </div>
       {sharing && caption && (
         <ShareAyah onClose={() => setSharing(false)}

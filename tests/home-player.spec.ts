@@ -63,7 +63,7 @@ test('the Pulse player plays on demand, follows the ayahs, and supports transpor
   await expect(bar.getByRole('button', { name: 'Next' })).toBeDisabled();
   await bar.getByRole('button', { name: 'Full screen player' }).click();
   const nas = page.getByRole('dialog', { name: 'An-Nas' });
-  await nas.getByRole('button', { name: 'Yasser Al-Dossary' }).click();
+  await nas.getByRole('combobox', { name: 'Reciter' }).selectOption({ label: 'Yasser Al-Dossary' });
   await expect(audio).toHaveAttribute('data-test-recording', /yasser_ad-dussary\/+114\.mp3$/);
   await expect(nas.getByRole('button', { name: 'Pause' })).toBeVisible();
   await nas.getByRole('button', { name: 'Pause' }).click();
