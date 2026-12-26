@@ -2,7 +2,7 @@
 // and plays surahs the listener downloaded (see lib/offline.ts).
 const AUDIO_CACHE = "noor-audio-v1";
 const PAGE_CACHE = "noor-pages-v1";
-const PRECACHE = ["/", "/quran"];
+const PRECACHE = ["/", "/today", "/quran"];
 const ASSET_CACHE = "noor-assets-v1";
 const AUDIO_HOST = "download.quranicaudio.com";
 

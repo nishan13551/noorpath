@@ -46,7 +46,7 @@ test('an ayah in the reader can be shared and a whole surah marked as read', asy
   await expect(page.getByRole('link', { name: /Next surah/ })).toHaveAttribute('href', '/surah/113');
 });
 
-test('a reading goal is set on the profile and shown on the home page', async ({ page }) => {
+test('a reading goal is set on the profile; the home page links to the surahs instead', async ({ page }) => {
   await seed(page, { studied: ['1:1', '1:2'] });
   await page.goto('/profile');
   await page.getByRole('button', { name: '30 days' }).click();
@@ -54,7 +54,9 @@ test('a reading goal is set on the profile and shown on the home page', async ({
   const goal = (await saved(page)).goal;
   expect(goal).toMatchObject({ days: 30, base: 2 });
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /Reading goal/ })).toContainText('208 today · 0%');
+  await expect(page.getByRole('link', { name: /Reading goal/ })).toHaveCount(0);
+  await page.locator('.pulse-quick').getByRole('link', { name: /Surahs/ }).click();
+  await expect(page).toHaveURL(/\/quran$/);
 });
 
 test('the daily reminder downloads a calendar file for the chosen time', async ({ page, request }) => {

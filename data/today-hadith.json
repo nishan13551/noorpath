@@ -1,0 +1,709 @@
+{
+ "fridayBest": {
+  "book": "muslim",
+  "ref": "854",
+  "ar": "خَيْرُ يَوْمٍ طَلَعَتْ عَلَيْهِ الشَّمْسُ يَوْمُ الْجُمُعَةِ فِيهِ خُلِقَ آدَمُ وَفِيهِ أُدْخِلَ الْجَنَّةَ وَفِيهِ أُخْرِجَ مِنْهَا وَلاَ تَقُومُ السَّاعَةُ إِلاَّ فِي يَوْمِ الْجُمُعَةِ",
+  "bn": "সূর্য উদিত হওয়ার দিনগুলোর মধ্যে জুমুআর দিন সর্বোত্তম। এ দিন আদম (আঃ) কে সৃষ্টি করা হয়েছে, এ দিন তাকে জান্নাতে প্রবেশ করানো হয়েছে এবং এ দিন সেখান থেকে তাকে বের করে দেয়া হয়েছে, জুমুআর দিনই কিয়ামত সংঘটিত হবে।",
+  "en": "The best day on which the sun has risen is Friday; on it Adam was created. on it he was made to enter Paradise, on it he was expelled from it. And the last hour will take place on no day other than Friday"
+ },
+ "fridayGhusl": {
+  "book": "bukhari",
+  "ref": "883",
+  "ar": "لاَ يَغْتَسِلُ رَجُلٌ يَوْمَ الْجُمُعَةِ، وَيَتَطَهَّرُ مَا اسْتَطَاعَ مِنْ طُهْرٍ، وَيَدَّهِنُ مِنْ دُهْنِهِ، أَوْ يَمَسُّ مِنْ طِيبِ بَيْتِهِ ثُمَّ يَخْرُجُ، فَلاَ يُفَرِّقُ بَيْنَ اثْنَيْنِ، ثُمَّ يُصَلِّي مَا كُتِبَ لَهُ، ثُمَّ يُنْصِتُ إِذَا تَكَلَّمَ الإِمَامُ، إِلاَّ غُفِرَ لَهُ مَا بَيْنَهُ وَبَيْنَ الْجُمُعَةِ الأُخْرَى",
+  "bn": "যে ব্যক্তি জুমু‘আহর দিন গোসল করে এবং যথাসাধ্য ভালরূপে পবিত্রতা অর্জন করে ও নিজের তেল হতে ব্যবহার করে বা নিজ ঘরের সুগন্ধি ব্যবহার করে, অতঃপর বের হয় এবং দু’ জন লোকের মাঝে ফাঁক না করে, অতঃপর তার নির্ধারিত সালাত আদায় করে এবং ইমামের খুৎবা দেয়ার সময় চুপ থাকে, তা হলে তার সে জুমু‘আহ হতে আরেক জুমু‘আহ পর্যন্ত সময়ের যাবতীয় গুনাহ মাফ করে দেয়া হয়।",
+  "en": "Whoever takes a bath on Friday, purifies himself as much as he can, then uses his (hair) oil or perfumes himself with the scent of his house, then proceeds (for the Jumua prayer) and does not separate two persons sitting together (in the mosque), then prays as much as (Allah has) written for him and then remains silent while the Imam is delivering the Khutba, his sins in-between the present and the last Friday would be forgiven"
+ },
+ "fridayHour": {
+  "book": "bukhari",
+  "ref": "935",
+  "ar": "فِيهِ سَاعَةٌ لاَ يُوَافِقُهَا عَبْدٌ مُسْلِمٌ، وَهْوَ قَائِمٌ يُصَلِّي، يَسْأَلُ اللَّهَ تَعَالَى شَيْئًا إِلاَّ أَعْطَاهُ إِيَّاهُ",
+  "bn": "এ দিনে এমন একটি মুহূর্ত রয়েছে, যে কোন মুসলিম বান্দা যদি এ সময় সালাতে দাঁড়িয়ে আল্লাহর নিকট কিছু প্রার্থনা করে, তবে তিনি তাকে অবশ্যই তা দিয়ে থাকেন",
+  "en": "There is an hour (opportune time) on Friday and if a Muslim gets it while praying and asks something from Allah, then Allah will definitely meet his demand."
+ },
+ "fridayLastHour": {
+  "book": "abudawud",
+  "ref": "1048",
+  "grades": [
+   "Al-Albani: Sahih",
+   "Muhammad Muhyi Al-Din Abdul Hamid: Sahih",
+   "Zubair Ali Zai: Isnaad Sahih"
+  ],
+  "ar": "يَوْمُ الْجُمُعَةِ ثِنْتَا عَشْرَةَ. يُرِيدُ سَاعَةً لاَ يُوجَدُ مُسْلِمٌ يَسْأَلُ اللَّهَ عَزَّ وَجَلَّ شَيْئًا إِلاَّ آتَاهُ اللَّهُ عَزَّ وَجَلَّ فَالْتَمِسُوهَا آخِرَ سَاعَةٍ بَعْدَ الْعَصْرِ",
+  "bn": "জুমু‘আহর দিনের বার ঘন্টার মধ্যে এমন একটি মুহুর্ত রয়েছে যদি কোন মুসলিম এ সময় আল্লাহর কাছে কিছু প্রার্থনা করে তাহলে মহান ও সর্বশক্তিমান আল্লাহ তাকে তা দান করেন। এ মুহুর্তটি তোমরা ‘আসরের শেষ সময়ে অনুসন্ধান করো।",
+  "en": "Friday is divided into twelve hours. Amongst them there is an hour in which a Muslim does not ask Allah for anything but He gives it to him. So seek it in the last hour after the afternoon prayer"
+ },
+ "fridaySalawat": {
+  "book": "abudawud",
+  "ref": "1047",
+  "grades": [
+   "Al-Albani: Sahih",
+   "Muhammad Muhyi Al-Din Abdul Hamid: Sahih",
+   "Shuaib Al Arnaut: Sahih Lighairihi",
+   "Zubair Ali Zai: Daif"
+  ],
+  "ar": "إِنَّ مِنْ أَفْضَلِ أَيَّامِكُمْ يَوْمَ الْجُمُعَةِ فِيهِ خُلِقَ آدَمُ وَفِيهِ قُبِضَ وَفِيهِ النَّفْخَةُ وَفِيهِ الصَّعْقَةُ فَأَكْثِرُوا عَلَىَّ مِنَ الصَّلاَةِ فِيهِ فَإِنَّ صَلاَتَكُمْ مَعْرُوضَةٌ عَلَىَّ",
+  "bn": "তোমাদের দিনসমূহের মধ্যে সর্বোত্তম হলো জুমু‘আহর দিন। এদিন আদম (আ)-কে সৃষ্টি করা হয়েছিলো, এদিনই তাঁর রূহ কবজ করা হয়েছিলো, এদিন শিংগায় ফুৎকার দেয়া হবে এবং এদিনই বিকট শব্দ করা হবে। কাজেই এদিন তোমরা আমার উপর বেশি বেশি দরূদ পাঠ করো। কারণ তোমাদের দরূদ আমার কাছে পেশ করা হয়।",
+  "en": "Among the most excellent of your days is Friday; on it Adam was created, on it he died, on it the last trumpet will be blown, and on it the shout will be made, so invoke more blessings on me that day, for your blessings will be submitted to me."
+ },
+ "fridaySilence": {
+  "book": "bukhari",
+  "ref": "934",
+  "ar": "إِذَا قُلْتَ لِصَاحِبِكَ يَوْمَ الْجُمُعَةِ أَنْصِتْ. وَالإِمَامُ يَخْطُبُ فَقَدْ لَغَوْتَ",
+  "bn": "জুমু‘আহর দিন যখন তোমার পাশের মুসল্লীকে চুপ থাক বলবে, অথচ ইমাম খুৎবাহ দিচ্ছেন, তা হলে তুমি একটি অনর্থক কথা বললে।",
+  "en": "When the Imam is delivering the Khutba, and you ask your companion to keep quiet and listen, then no doubt you have done an evil act"
+ },
+ "fridayFast": {
+  "book": "bukhari",
+  "ref": "1985",
+  "ar": "لاَ يَصُومَنَّ أَحَدُكُمْ يَوْمَ الْجُمُعَةِ، إِلاَّ يَوْمًا قَبْلَهُ أَوْ بَعْدَهُ",
+  "bn": "তোমাদের কেউ যেন শুধু জুম‘আর দিনে সওম পালন না করে কিন্তু তার পূর্বে একদিন অথবা পরের দিন (যদি পালন করে তবে জুমু‘আর দিনে সওম পালন করা যায়)।",
+  "en": "None of you should fast on Friday unless he fasts a day before or after it"
+ },
+ "fridayNight": {
+  "book": "muslim",
+  "ref": "1144",
+  "ar": "لاَ تَخْتَصُّوا لَيْلَةَ الْجُمُعَةِ بِقِيَامٍ مِنْ بَيْنِ اللَّيَالِي وَلاَ تَخُصُّوا يَوْمَ الْجُمُعَةِ بِصِيَامٍ مِنْ بَيْنِ الأَيَّامِ إِلاَّ أَنْ يَكُونَ فِي صَوْمٍ يَصُومُهُ أَحَدُكُمْ",
+  "bn": "তোমরা রাতগুলোর মধ্যে কেবলমাত্র জুমুআর রাতকে জাগরণের (নৈশ ইবাদাতের) জন্য নির্দিষ্ট করে নিও না, আর দিনগুলোর মধ্যে শুধু জুমুআর দিনকে সিয়ামের জন্য নির্দিষ্ট করে নিও না। তবে যদি তোমাদের কেউ সর্বদা (নাফল) সিয়াম (রোজা/রোযা) পালন করে আর এ সিয়ামের (ধারাবাহিকতার) মধ্যে জুমুআর দিন এসে যায় তাহলে ভিন্ন কথা। অর্থাৎ সে ঐদিন (নাফল) সিয়াম পালন করতে পারে।",
+  "en": "Do not single out the night (preceding) Friday among the nights for prayer and do not single out Friday among days for fasting but only when anyone among you is accustomed to fast (on dates) which coincide with this day (Friday)"
+ },
+ "kahfTen": {
+  "book": "muslim",
+  "ref": "809",
+  "ar": "مَنْ حَفِظَ عَشْرَ آيَاتٍ مِنْ أَوَّلِ سُورَةِ الْكَهْفِ عُصِمَ مِنَ الدَّجَّالِ",
+  "bn": "যে ব্যক্তি সূরাহ আল কাহফ এর প্রথম দশটি আয়াত মুখস্থ করবে সে দাজ্জালের ফিতনাহ থেকে নিরাপদ থাকবে।",
+  "en": "If anyone learns by heart the first ten verses of the Surah al-Kahf, he will be protected from the Dajjal"
+ },
+ "mondayBorn": {
+  "book": "muslim",
+  "ref": "1162",
+  "ar": "فِيهِ وُلِدْتُ وَفِيهِ أُنْزِلَ عَلَىَّ",
+  "bn": "ঐদিন আমি জন্মলাভ করেছি এবং ঐদিন আমার উপর (কুরআন) নাযিল হয়েছে।",
+  "en": "It is (the day) when I was born and revelation was sent down to me"
+ },
+ "deedsShown": {
+  "book": "tirmidhi",
+  "ref": "747",
+  "grades": [
+   "Ahmad Muhammad Shakir: Sahih",
+   "Al-Albani: Sahih",
+   "Bashar Awad Maarouf: Hasan",
+   "Zubair Ali Zai: Isnaad Hasan"
+  ],
+  "ar": "تُعْرَضُ الأَعْمَالُ يَوْمَ الاِثْنَيْنِ وَالْخَمِيسِ فَأُحِبُّ أَنْ يُعْرَضَ عَمَلِي وَأَنَا صَائِمٌ",
+  "bn": "প্রতি সোমবার ও বৃহস্পতিবার (আল্লাহ তা'আলার দরবারে) আমল পেশ করা হয়। সুতরাং আমার আমলসমূহ যেন রোযা পালনরত অবস্থায় পেশ করা হোক এটাই আমার পছন্দনীয়।",
+  "en": "Deeds are presented on Monday and Thursday, and I love that my deeds be presented while I am fasting"
+ },
+ "deedsPardon": {
+  "book": "muslim",
+  "ref": "2565",
+  "ar": "تُعْرَضُ أَعْمَالُ النَّاسِ فِي كُلِّ جُمُعَةٍ مَرَّتَيْنِ يَوْمَ الاِثْنَيْنِ وَيَوْمَ الْخَمِيسِ فَيُغْفَرُ لِكُلِّ عَبْدٍ مُؤْمِنٍ إِلاَّ عَبْدًا بَيْنَهُ وَبَيْنَ أَخِيهِ شَحْنَاءُ فَيُقَالُ اتْرُكُوا - أَوِ ارْكُوا - هَذَيْنِ حَتَّى يَفِيئَا",
+  "bn": "মানুষের আমল (সপ্তাহে দু’বার) সোমবার ও বৃহস্পতিবার (আল্লাহর দরবারে) উপস্থাপন করা হয়। এরপর প্রত্যেক মুমিন বান্দাকে ক্ষমা করা হয়। তবে সে ব্যক্তিকে নয়, যার ভাই এর সাথে তার দুশমনি রয়েছে। তখন বলা হবে, এ দু’জনকে বর্জন করো অথবা অবকাশ দাও যতক্ষণ না তারা মীমাংসার প্রতি প্রত্যাবর্তন করে।",
+  "en": "The deeds of people would be presented every week on two days, viz. Monday and Thursday, and every believing servant would be granted pardon except the one in whose (heart) there is rancour against his brother and it would he said:Leave them and put them off until they are turned to reconciliation"
+ },
+ "thursdayTravel": {
+  "book": "bukhari",
+  "ref": "2950",
+  "told": true,
+  "ar": "أَنَّ النَّبِيَّ صلى الله عليه وسلم خَرَجَ يَوْمَ الْخَمِيسِ فِي غَزْوَةِ تَبُوكَ، وَكَانَ يُحِبُّ أَنْ يَخْرُجَ يَوْمَ الْخَمِيسِ",
+  "bn": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম তাবুকের যুদ্ধে বৃহস্পতিবার বের হন আর বৃহস্পতিবার বের হওয়াই তিনি পছন্দ করতেন।",
+  "en": "The Prophet (ﷺ) set out on Thursday for the Ghazwa of Tabuk and he used to prefer to set out (i.e. travel) on Thursdays"
+ },
+ "saturdayQuba": {
+  "book": "bukhari",
+  "ref": "1193",
+  "told": true,
+  "ar": "كَانَ النَّبِيُّ صلى الله عليه وسلم يَأْتِي مَسْجِدَ قُبَاءٍ كُلَّ سَبْتٍ مَاشِيًا وَرَاكِبًا",
+  "bn": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম প্রতি শনিবার কুবা মসজিদে আসতেন, কখনো পদব্রজে, কখনো সওয়ারীতে।",
+  "en": "The Prophet (ﷺ) used to go to the Mosque of Quba every Saturday (sometimes) walking and (sometimes) riding."
+ },
+ "whiteDays": {
+  "book": "tirmidhi",
+  "ref": "761",
+  "grades": [
+   "Ahmad Muhammad Shakir: Hasan Sahih",
+   "Al-Albani: Hasan Sahih",
+   "Bashar Awad Maarouf: Hasan",
+   "Zubair Ali Zai: Isnaad Hasan"
+  ],
+  "ar": "يَا أَبَا ذَرٍّ إِذَا صُمْتَ مِنَ الشَّهْرِ ثَلاَثَةَ أَيَّامٍ فَصُمْ ثَلاَثَ عَشْرَةَ وَأَرْبَعَ عَشْرَةَ وَخَمْسَ عَشْرَةَ",
+  "bn": "হে আবু যার! তুমি প্রতি মাসে তিন দিন রোযা পালন করতে চাইলে তের, চৌদ্দ ও পনের তারিখে তা পালন কর।",
+  "en": "O Abu Dharr! When you fast three days out of a month, then fast the thirteenth, fourteenth, and fifteenth"
+ },
+ "threeAdvice": {
+  "book": "bukhari",
+  "ref": "1981",
+  "told": true,
+  "ar": "أَوْصَانِي خَلِيلِي صلى الله عليه وسلم بِثَلاَثٍ صِيَامِ ثَلاَثَةِ أَيَّامٍ مِنْ كُلِّ شَهْرٍ، وَرَكْعَتَىِ الضُّحَى، وَأَنْ أُوتِرَ قَبْلَ أَنْ أَنَامَ",
+  "bn": "আমার বন্ধু সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম আমাকে তিনটি বিষয়ে নির্দেশ দিয়েছেন, প্রতি মাসে তিন দিন করে সওম পালন করা এবং দু‘রাক‘আত সালাতুয-যুহা এবং ঘুমানোর পূর্বে বিতর সালাত আদায় করা।",
+  "en": "My friend (the Prophet (ﷺ) ) advised me to observe three things: (1) to fast three days a month; (2) to pray two rak`at of Duha prayer (forenoon prayer); and (3) to pray witr before sleeping"
+ },
+ "sacredMonths": {
+  "book": "bukhari",
+  "ref": "3197",
+  "ar": "السَّنَةُ اثْنَا عَشَرَ شَهْرًا، مِنْهَا أَرْبَعَةٌ حُرُمٌ، ثَلاَثَةٌ مُتَوَالِيَاتٌ ذُو الْقَعْدَةِ وَذُو الْحِجَّةِ وَالْمُحَرَّمُ، وَرَجَبُ مُضَرَ الَّذِي بَيْنَ جُمَادَى وَشَعْبَانَ",
+  "bn": "বারো মাসে এক বছর। এর মধ্যে চারটি মাস সম্মানিত। যুল-কা‘দাহ, যূল-হিজ্জাহ ও মুহাররাম। তিনটি মাস পরস্পর রয়েছে। আর একটি মাস হলো রজব-ই-মুযারা যা জুমাদা ও শা‘বান মাসের মাঝে অবস্থিত।",
+  "en": "The year is of twelve months, out of which four months are sacred: Three are in succession Dhul-Qa' da, Dhul-Hijja and Muharram, and (the fourth is) Rajab of (the tribe of) Mudar which comes between Jumada-ath-Thaniyah and Sha`ban"
+ },
+ "muharramFast": {
+  "book": "muslim",
+  "ref": "1163",
+  "ar": "أَفْضَلُ الصِّيَامِ بَعْدَ رَمَضَانَ شَهْرُ اللَّهِ الْمُحَرَّمُ وَأَفْضَلُ الصَّلاَةِ بَعْدَ الْفَرِيضَةِ صَلاَةُ اللَّيْلِ",
+  "bn": "রমযানের সিয়ামের পর সর্বোত্তম সওম হচ্ছে আল্লাহর মাস মুহাররমের সওম এবং ফারয (ফরয) সালাতের পর সর্বোত্তম সালাত (সালাত/নামাজ/নামায) হচ্ছে রাতের সালাত।",
+  "en": "The most excellent fast after Ramadan is God's month. al-Muharram, and the most excellent prayer after what is prescribed is prayer during the night"
+ },
+ "ashuraYear": {
+  "book": "muslim",
+  "ref": "1162",
+  "ar": "وَصِيَامُ يَوْمِ عَاشُورَاءَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ",
+  "bn": "আশুরার সওম সম্পর্কে আমি আল্লাহর কাছে আশাবাদী যে, তাতে পূর্ববর্তী বছরের গুনাহসমূহের কাফফারাহ হয়ে যাবে।",
+  "en": "I seek from Allah that fasting on the day of Ashura may atone for the sins of the preceding year"
+ },
+ "ashuraNinth": {
+  "book": "muslim",
+  "ref": "1134",
+  "ar": "لَئِنْ بَقِيتُ إِلَى قَابِلٍ لأَصُومَنَّ التَّاسِعَ",
+  "bn": "আমি যদি আগামী বছর বেঁচে থাকি তবে মুহাররমের নবম তারিখেও সিয়াম (রোজা/রোযা) পালন করব।",
+  "en": "If I live till the next (year), I would definitely observe fast on the 9th"
+ },
+ "ashuraMusa": {
+  "book": "bukhari",
+  "ref": "2004",
+  "told": true,
+  "ar": "قَدِمَ النَّبِيُّ صلى الله عليه وسلم الْمَدِينَةَ، فَرَأَى الْيَهُودَ تَصُومُ يَوْمَ عَاشُورَاءَ، فَقَالَ مَا هَذَا. قَالُوا هَذَا يَوْمٌ صَالِحٌ، هَذَا يَوْمٌ نَجَّى اللَّهُ بَنِي إِسْرَائِيلَ مِنْ عَدُوِّهِمْ، فَصَامَهُ مُوسَى. قَالَ فَأَنَا أَحَقُّ بِمُوسَى مِنْكُمْ. فَصَامَهُ وَأَمَرَ بِصِيَامِهِ",
+  "bn": "আল্লাহর রাসূল সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম মাদ্বীনায় আগমন করে দেখতে পেলেন যে, ইয়াহুদীগণ ‘আশূরার দিনে সওম পালন করে। তিনি জিজ্ঞেস করলেনঃ কি ব্যাপার? (তোমরা এ দিনে সওম পালন কর কেন?) তারা বলল, এ অতি উত্তম দিন, এ দিনে আল্লাহ তা‘আলা বনী ইসরাঈলকে তাদের শত্রুর কবল হতে নাজাত দান করেন, ফলে এ দিনে মূসা (আঃ) সওম পালন করেন। আল্লাহর রাসূল সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম বললেন ঃ আমি তোমাদের অপেক্ষা মূসার অধিক নিকটবর্তী, এরপর তিনি এ দিনে সওম পালন করেন এবং সওম পালনের নির্দেশ দেন।",
+  "en": "The Prophet (ﷺ) came to Medina and saw the Jews fasting on the day of Ashura. He asked them about that. They replied, \"This is a good day, the day on which Allah rescued Bani Israel from their enemy. So, Moses fasted this day.\" The Prophet (ﷺ) said, \"We have more claim over Moses than you.\" So, the Prophet fasted on that day and ordered (the Muslims) to fast (on that day)"
+ },
+ "noOmen": {
+  "book": "bukhari",
+  "ref": "5707",
+  "ar": "لاَ عَدْوَى وَلاَ طِيَرَةَ وَلاَ هَامَةَ وَلاَ صَفَرَ، وَفِرَّ مِنَ الْمَجْذُومِ كَمَا تَفِرُّ مِنَ الأَسَدِ",
+  "bn": "রোগের কোন সংক্রমণ নেই, কুলক্ষণ বলে কিছু নেই, পেঁচা অশুভের লক্ষণ নয়, সফর মাসের কোন অশুভ নেই। কুষ্ঠ রোগী থেকে দূরে থাক, যেভাবে তুমি বাঘ থেকে দূরে থাক।",
+  "en": "(There is) no 'Adwa (no contagious disease is conveyed without Allah's permission). nor is there any bad omen (from birds), nor is there any Hamah, nor is there any bad omen in the month of Safar, and one should run away from the leper as one runs away from a lion."
+ },
+ "mirajPrayer": {
+  "book": "bukhari",
+  "ref": "349",
+  "ar": "هِيَ خَمْسٌ وَهْىَ خَمْسُونَ، لاَ يُبَدَّلُ الْقَوْلُ لَدَىَّ",
+  "bn": "এই পাঁচই (নেকির দিক দিয়ে) পঞ্চাশ (বলে গণ্য হবে)। আমার কথার কোন রদবদল হয় না।",
+  "en": "These are five prayers and they are all (equal to) fifty (in reward) for My Word does not change."
+ },
+ "salawatTen": {
+  "book": "muslim",
+  "ref": "408",
+  "ar": "مَنْ صَلَّى عَلَىَّ وَاحِدَةً صَلَّى اللَّهُ عَلَيْهِ عَشْرًا",
+  "bn": "যে ব্যক্তি আমার উপর একবার দুরূদ পড়ে আল্লাহ তার উপর দশবার রহমত নাযিল করেন।",
+  "en": "He who blesses me once, Allah would bless him ten times"
+ },
+ "shabanFast": {
+  "book": "bukhari",
+  "ref": "1969",
+  "told": true,
+  "ar": "فَمَا رَأَيْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم اسْتَكْمَلَ صِيَامَ شَهْرٍ إِلاَّ رَمَضَانَ، وَمَا رَأَيْتُهُ أَكْثَرَ صِيَامًا مِنْهُ فِي شَعْبَانَ",
+  "bn": "আমি আল্লাহর রাসূল সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম -কে রমাযান ব্যতীত কোন পুরা মাসের সওম পালন করতে দেখিনি এবং শা‘বান মাসের চেয়ে কোন মাসে অধিক (নফল) সওম পালন করতে দেখিনি।",
+  "en": "I never saw Allah's Messenger (ﷺ) fasting for a whole month except the month of Ramadan, and did not see him fasting in any month more than in the month of Sha'ban"
+ },
+ "shabanDeeds": {
+  "book": "nasai",
+  "ref": "2357",
+  "grades": [
+   "Abu Ghuddah: Hasan",
+   "Al-Albani: Hasan",
+   "Zubair Ali Zai: Isnaad Hasan"
+  ],
+  "ar": "ذَلِكَ شَهْرٌ يَغْفُلُ النَّاسُ عَنْهُ بَيْنَ رَجَبٍ وَرَمَضَانَ وَهُوَ شَهْرٌ تُرْفَعُ فِيهِ الأَعْمَالُ إِلَى رَبِّ الْعَالَمِينَ فَأُحِبُّ أَنْ يُرْفَعَ عَمَلِي وَأَنَا صَائِمٌ",
+  "bn": "শা'বান মাস রজব এবং রমযানের মধ্যবর্তী এমন একটি মাস যে মাসের (গুরুত্ব সম্পর্কে) মানুষ খবর রাখে না অথচ এ মাসে আমলনামা সমূহ আল্লাহ রাব্বুল আলামীনের নিকটে উত্তলোন করা হয়। তাই আমি পছন্দ করি যে, আমার আমলনামা আল্লাহ তা’আলার নিকটে উত্তোলন করা হবে আমার সাওম পালনরত অবস্থায়।",
+  "en": "That is a month to which people do not pay much attention, between Rajab and Ramadan. It is a month in which the deeds are taken up to the Lord of the worlds, and I like that my deeds be taken up when I am fasting"
+ },
+ "midShaban": {
+  "book": "ibnmajah",
+  "ref": "1390",
+  "grades": [
+   "Al-Albani: Hasan",
+   "Muhammad Fouad Abd al-Baqi: Hasan",
+   "Shuaib Al Arnaut: Daif",
+   "Zubair Ali Zai: Daif"
+  ],
+  "ar": "إِنَّ اللَّهَ لَيَطَّلِعُ فِي لَيْلَةِ النِّصْفِ مِنْ شَعْبَانَ فَيَغْفِرُ لِجَمِيعِ خَلْقِهِ إِلاَّ لِمُشْرِكٍ أَوْ مُشَاحِنٍ",
+  "bn": "আল্লাহ মধ্য শাবানের রাতে আত্নপ্রকাশ করেন এবং মুশরিক ও হিংসুক ব্যতীত তাঁর সৃষ্টির সকলকে ক্ষমা করেন।",
+  "en": "Allah looks down on the night of the middle of Sha’ban and forgives all His creation, apart from the idolater and the Mushahin."
+ },
+ "beforeRamadan": {
+  "book": "bukhari",
+  "ref": "1914",
+  "ar": "لاَ يَتَقَدَّمَنَّ أَحَدُكُمْ رَمَضَانَ بِصَوْمِ يَوْمٍ أَوْ يَوْمَيْنِ، إِلاَّ أَنْ يَكُونَ رَجُلٌ كَانَ يَصُومُ صَوْمَهُ فَلْيَصُمْ ذَلِكَ الْيَوْمَ",
+  "bn": "তোমরা কেউ রমাযানের একদিন কিংবা দু’দিন আগে হতে সওম শুরু করবে না। তবে কেউ যদি এ সময় সিয়াম পালনে অভ্যস্ত থাকে তাহলে সে সেদিন সওম পালন করতে পারবে।",
+  "en": "None of you should fast a day or two before the month of Ramadan unless he has the habit of fasting (Nawafil) (and if his fasting coincides with that day) then he can fast that day"
+ },
+ "moonRamadan": {
+  "book": "muslim",
+  "ref": "1080",
+  "ar": "لاَ تَصُومُوا حَتَّى تَرَوُا الْهِلاَلَ وَلاَ تُفْطِرُوا حَتَّى تَرَوْهُ فَإِنْ أُغْمِيَ عَلَيْكُمْ فَاقْدِرُوا لَهُ",
+  "bn": "তোমরা (রমাযানের) চাঁদ না দেখে রোযা শুরু করবে না এবং চাঁদ (শাওওয়াল মাসের চাঁদ) না দেখা পর্যন্ত ইফতারও করো না। আর আকাশ মেঘাচ্ছন্ন থাকলে ত্রিশদিন পূর্ণ কর।",
+  "en": "Do not fast till you see the new moon, and do not break fast till you see it; but if the weather is cloudy calculate about it"
+ },
+ "ramadanFast": {
+  "book": "bukhari",
+  "ref": "38",
+  "ar": "مَنْ صَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
+  "bn": "যে ব্যক্তি ঈমানসহ পুণ্যের আশায় রমাযানের সিয়াম ব্রত পালন করে, তার পূর্বের গুনাহ ক্ষমা করে দেয়া হয়।",
+  "en": "Whoever observes fasts during the month of Ramadan out of sincere faith, and hoping to attain Allah's rewards, then all his past sins will be forgiven"
+ },
+ "ramadanNight": {
+  "book": "bukhari",
+  "ref": "37",
+  "ar": "مَنْ قَامَ رَمَضَانَ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
+  "bn": "যে ব্যক্তি রমাযানের রাতে ঈমানসহ পুণ্যের আশায় রাত জেগে ইবাদত করে, তার পূর্বের গুনাহ্ ক্ষমা করে দেয়া হয়।",
+  "en": "Whoever establishes prayers during the nights of Ramadan faithfully out of sincere faith and hoping to attain Allah's rewards (not for showing off), all his past sins will be forgiven"
+ },
+ "suhoor": {
+  "book": "bukhari",
+  "ref": "1923",
+  "ar": "تَسَحَّرُوا فَإِنَّ فِي السَّحُورِ بَرَكَةً",
+  "bn": "তোমরা সাহরী খাও, কেননা সাহরীতে বরকত রয়েছে।",
+  "en": "Take Suhur as there is a blessing in it"
+ },
+ "iftarEarly": {
+  "book": "bukhari",
+  "ref": "1957",
+  "ar": "لاَ يَزَالُ النَّاسُ بِخَيْرٍ مَا عَجَّلُوا الْفِطْرَ",
+  "bn": "লোকেরা যতদিন শীঘ্র ইফতার করবে, ততদিন তারা কল্যাণের উপর থাকবে।",
+  "en": "The people will remain on the right path as long as they hasten the breaking of the fast"
+ },
+ "falseSpeech": {
+  "book": "bukhari",
+  "ref": "1903",
+  "ar": "مَنْ لَمْ يَدَعْ قَوْلَ الزُّورِ وَالْعَمَلَ بِهِ فَلَيْسَ لِلَّهِ حَاجَةٌ فِي أَنْ يَدَعَ طَعَامَهُ وَشَرَابَهُ",
+  "bn": "যে ব্যক্তি মিথ্যা বলা ও সে অনুযায়ী আমল বর্জন করেনি, তার এ পানাহার পরিত্যাগ করায় আল্লাহর কোন প্রয়োজন নেই।",
+  "en": "Whoever does not give up forged speech and evil actions, Allah is not in need of his leaving his food and drink (i.e. Allah will not accept his fasting)"
+ },
+ "feedFasting": {
+  "book": "tirmidhi",
+  "ref": "807",
+  "grades": [
+   "Ahmad Muhammad Shakir: Sahih",
+   "Al-Albani: Sahih",
+   "Bashar Awad Maarouf: Hasan Sahih",
+   "Zubair Ali Zai: Isnaad Sahih"
+  ],
+  "ar": "مَنْ فَطَّرَ صَائِمًا كَانَ لَهُ مِثْلُ أَجْرِهِ غَيْرَ أَنَّهُ لاَ يَنْقُصُ مِنْ أَجْرِ الصَّائِمِ شَيْئًا",
+  "bn": "কোন রোযা পালনকারীকে যে লোক ইফতার করায় সে লোকের জন্যও রোযা পালনকারীর সমপরিমাণ সাওয়াব রয়েছে। কিন্তু এর ফলে রোযা পালনকারীর সাওয়াব থেকে বিন্দুমাত্র কমানো হবে না।",
+  "en": "Whoever provides the food for a fasting person to break his fast with, then for him is the same reward as his (the fasting person's), without anything being diminished from the reward of the fasting person"
+ },
+ "lastTen": {
+  "book": "bukhari",
+  "ref": "2024",
+  "told": true,
+  "ar": "كَانَ النَّبِيُّ صلى الله عليه وسلم إِذَا دَخَلَ الْعَشْرُ شَدَّ مِئْزَرَهُ، وَأَحْيَا لَيْلَهُ، وَأَيْقَظَ أَهْلَهُ",
+  "bn": "যখন রমাযানের শেষ দশক আসত তখন নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম তাঁর লুঙ্গি কষে নিতেন (বেশি বেশি ইবাদতের প্রস্তুতি নিতেন) এবং রাত্র জেগে থাকতেন ও পরিবার-পরিজনকে জাগিয়ে দিতেন।",
+  "en": "With the start of the last ten days of Ramadan, the Prophet (ﷺ) used to tighten his waist belt (i.e. work hard) and used to pray all the night, and used to keep his family awake for the prayers"
+ },
+ "itikaf": {
+  "book": "bukhari",
+  "ref": "2026",
+  "told": true,
+  "ar": "أَنَّ النَّبِيَّ صلى الله عليه وسلم كَانَ يَعْتَكِفُ الْعَشْرَ الأَوَاخِرَ مِنْ رَمَضَانَ حَتَّى تَوَفَّاهُ اللَّهُ",
+  "bn": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম রমাযানের শেষ দশক ই‘তিকাফ করতেন। তাঁর ওফাত পর্যন্ত এই নিয়মই ছিল।",
+  "en": "The Prophet (ﷺ) used to practice I`tikaf in the last ten days of Ramadan till he died"
+ },
+ "qadrOdd": {
+  "book": "bukhari",
+  "ref": "2017",
+  "ar": "تَحَرَّوْا لَيْلَةَ الْقَدْرِ فِي الْوِتْرِ مِنَ الْعَشْرِ الأَوَاخِرِ مِنْ رَمَضَانَ",
+  "bn": "তোমরা রমাযানের শেষ দশকের বেজোড় রাতে লাইলাতুল কদরের অনুসন্ধান কর।",
+  "en": "Search for the Night of Qadr in the odd nights of the last ten days of Ramadan"
+ },
+ "qadrDua": {
+  "book": "tirmidhi",
+  "ref": "3513",
+  "grades": [
+   "Ahmad Muhammad Shakir: Sahih",
+   "Al-Albani: Sahih",
+   "Bashar Awad Maarouf: Hasan Sahih",
+   "Zubair Ali Zai: Daif"
+  ],
+  "ar": "قُولِي اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+  "bn": "তুমি বল, হে আল্লাহ! তুমি সম্মানিত ক্ষমাকারী, তুমি মাফ করতেই পছন্দ কর, অতএব তুমি আমাকে মাফ করে দাও",
+  "en": "Say: “O Allah, indeed You are Pardoning, [Generous,] You love pardon, so pardon me (Allāhumma innaka `Afuwwun [Karīmun], tuḥibbul-`afwa fa`fu `annī).”"
+ },
+ "fitrah": {
+  "book": "bukhari",
+  "ref": "1503",
+  "told": true,
+  "ar": "فَرَضَ رَسُولُ اللَّهِ صلى الله عليه وسلم زَكَاةَ الْفِطْرِ صَاعًا مِنْ تَمْرٍ، أَوْ صَاعًا مِنْ شَعِيرٍ عَلَى الْعَبْدِ وَالْحُرِّ، وَالذَّكَرِ وَالأُنْثَى، وَالصَّغِيرِ وَالْكَبِيرِ مِنَ الْمُسْلِمِينَ، وَأَمَرَ بِهَا أَنْ تُؤَدَّى قَبْلَ خُرُوجِ النَّاسِ إِلَى الصَّلاَةِ",
+  "bn": "প্রত্যেক গোলাম, আযাদ, পুরুষ, নারী, প্রাপ্ত বয়স্ক, অপ্রাপ্ত বয়স্ক মুসলিমের উপর আল্লাহর রাসূল সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম সদাকাতুল ফিতর হিসেবে খেজুর হোক অথবা যব হোক এক সা’ পরিমাণ আদায় করা ফারয করেছেন এবং লোকজনের ঈদের সালাতের বের হবার পূর্বেই তা আদায় করার নির্দেশ দিয়েছেন।",
+  "en": "Allah's Messenger (ﷺ) enjoined the payment of one Sa' of dates or one Sa' of barley as Zakat-ul-Fitr on every Muslim slave or free, male or female, young or old, and he ordered that it be paid before the people went out to offer the `Id prayer."
+ },
+ "eidDates": {
+  "book": "bukhari",
+  "ref": "953",
+  "told": true,
+  "ar": "كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم لاَ يَغْدُو يَوْمَ الْفِطْرِ حَتَّى يَأْكُلَ تَمَرَاتٍ",
+  "bn": "আল্লাহর রাসূল সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম ‘ঈদুল ফিত্রের দিন কিছু খেজুর না খেয়ে বের হতেন না।",
+  "en": "Allah's Messenger (ﷺ) never proceeded (for the prayer) on the Day of `Id-ul-Fitr unless he had eaten some dates."
+ },
+ "eidRoute": {
+  "book": "bukhari",
+  "ref": "986",
+  "told": true,
+  "ar": "كَانَ النَّبِيُّ صلى الله عليه وسلم إِذَا كَانَ يَوْمُ عِيدٍ خَالَفَ الطَّرِيقَ",
+  "bn": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম ‘ঈদের দিন (বাড়ী ফেরার পথে) ভিন্ন পথে আসতেন।",
+  "en": "On the Day of `Id the Prophet (ﷺ) used to return (after offering the `Id prayer) through a way different from that by which he went"
+ },
+ "eidPrayer": {
+  "book": "bukhari",
+  "ref": "989",
+  "told": true,
+  "ar": "أَنَّ النَّبِيَّ صلى الله عليه وسلم خَرَجَ يَوْمَ الْفِطْرِ، فَصَلَّى رَكْعَتَيْنِ لَمْ يُصَلِّ قَبْلَهَا وَلاَ بَعْدَهَا",
+  "bn": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম বিলাল (রাযি.)-কে সঙ্গে নিয়ে ‘ঈদুল ফিত্রের দিন বের হয়ে দু’ রাক‘আত সালাত আদায় করেন। তিনি এর পূর্বে ও পরে কোন সালাত আদায় করেননি।",
+  "en": "The Prophet (ﷺ) went out and offered a two rak`at prayer on the Day of `Id ul Fitr and did not offer any other prayer before or after it and at that time Bilal was accompanying him"
+ },
+ "eidNoFast": {
+  "book": "muslim",
+  "ref": "1138",
+  "told": true,
+  "ar": "أَنَّ رَسُولَ اللَّهِ صلى الله عليه وسلم نَهَى عَنْ صِيَامِ يَوْمَيْنِ يَوْمِ الأَضْحَى وَيَوْمِ الْفِطْرِ",
+  "bn": "রসূলুল্লাহ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম দু'দিন সিয়াম (রোজা/রোযা) পালন করতে নিষেধ করেছেন- কুরবানীর ঈদের দিন আর ঈদুল ফিতরের দিন।",
+  "en": "The Messenger of Allah (ﷺ) forbade fasting on these two days. 'Id-ul-Adha and 'Id-ul-Fitr"
+ },
+ "twoEids": {
+  "book": "abudawud",
+  "ref": "1134",
+  "grades": [
+   "Al-Albani: Sahih",
+   "Muhammad Muhyi Al-Din Abdul Hamid: Sahih",
+   "Shuaib Al Arnaut: Sahih",
+   "Zubair Ali Zai: Isnaad Sahih"
+  ],
+  "ar": "إِنَّ اللَّهَ قَدْ أَبْدَلَكُمْ بِهِمَا خَيْرًا مِنْهُمَا يَوْمَ الأَضْحَى وَيَوْمَ الْفِطْرِ",
+  "bn": "মহান আল্লাহ তোমাদের এ দু’ দিনের পরিবর্তে উত্তম দু‘টি দিন দান করেছেন। তা হলো, ঈদুল আযহা ও ঈদুল ফিত্বরের দিন।",
+  "en": "Allah has substituted for them something better than them, the day of sacrifice and the day of the breaking of the fast"
+ },
+ "shawwalSix": {
+  "book": "muslim",
+  "ref": "1164",
+  "ar": "مَنْ صَامَ رَمَضَانَ ثُمَّ أَتْبَعَهُ سِتًّا مِنْ شَوَّالٍ كَانَ كَصِيَامِ الدَّهْرِ",
+  "bn": "রমযান মাসের সিয়াম (রোজা/রোযা) পালন করে পরে শাওয়াল মাসে ছয়দিন সিয়াম (রোজা/রোযা) পালন করা সারা বছর সওম পালন করার মত।",
+  "en": "He who observed the fast of Ramadan and then followed it with six (fasts) of Shawwal. it would be as if he fasted perpetually"
+ },
+ "hajjPure": {
+  "book": "bukhari",
+  "ref": "1521",
+  "ar": "مَنْ حَجَّ لِلَّهِ فَلَمْ يَرْفُثْ وَلَمْ يَفْسُقْ رَجَعَ كَيَوْمِ وَلَدَتْهُ أُمُّهُ",
+  "bn": "যে ব্যক্তি আল্লাহর উদ্দেশে হাজ্জ করলো এবং অশালীন কথাবার্তা ও গুনাহ হতে বিরত রইল, সে ঐ দিনের মত নিষ্পাপ হয়ে হাজ্জ হতে ফিরে আসবে যেদিন তাকে তার মা জন্ম দিয়েছিল।",
+  "en": "Whoever performs Hajj for Allah's pleasure and does not have sexual relations with his wife, and does not do evil or sins then he will return (after Hajj free from all sins) as if he were born anew"
+ },
+ "tenDays": {
+  "book": "tirmidhi",
+  "ref": "757",
+  "grades": [
+   "Ahmad Muhammad Shakir: Sahih",
+   "Al-Albani: Sahih",
+   "Bashar Awad Maarouf: Hasan Sahih",
+   "Zubair Ali Zai: Sahih"
+  ],
+  "ar": "مَا مِنْ أَيَّامٍ الْعَمَلُ الصَّالِحُ فِيهِنَّ أَحَبُّ إِلَى اللَّهِ مِنْ هَذِهِ الأَيَّامِ الْعَشْرِ",
+  "bn": "এমন কোন দিন নেই যে দিনসমূহের সৎকাজ আল্লাহ্ তা'আলার নিকট যুলহিজ্জা মাসের এই দশ দিনের সৎকাজ অপেক্ষা বেশি প্রিয়।",
+  "en": "There are no days in which righteous deeds are more beloved to Allah than those ten days."
+ },
+ "hairNails": {
+  "book": "muslim",
+  "ref": "1977",
+  "ar": "إِذَا دَخَلَتِ الْعَشْرُ وَأَرَادَ أَحَدُكُمْ أَنْ يُضَحِّيَ فَلاَ يَمَسَّ مِنْ شَعَرِهِ وَبَشَرِهِ شَيْئًا",
+  "bn": "যখন (যিলহাজ্জ মাসের) প্রথম দশদিন উপস্থিত হয়, আর তোমাদের কেউ কুরবানী করার ইচ্ছা করে, তবে সে যেন তার চুল ও নখের কিছুই স্পর্শ না করে (কর্তন না করে)।",
+  "en": "When any one of you intending to sacrifice the animal enters in the month (of Dhu'l-Hijja) he should not get his hair or nails touched (cut)."
+ },
+ "arafahFast": {
+  "book": "muslim",
+  "ref": "1162",
+  "ar": "صِيَامُ يَوْمِ عَرَفَةَ أَحْتَسِبُ عَلَى اللَّهِ أَنْ يُكَفِّرَ السَّنَةَ الَّتِي قَبْلَهُ وَالسَّنَةَ الَّتِي بَعْدَهُ",
+  "bn": "আরাফাহ দিবসের সওম সম্পর্কে আমি আল্লাহর কাছে আশাবাদী যে, তাতে পূর্ববর্তী বছর ও পরবর্তী বছরের গুনাহের ক্ষতিপূরণ হয়ে যাবে।",
+  "en": "I seek from Allah that fasting on the day of 'Arafa may atone for the sins of the preceding and the coming years"
+ },
+ "arafahFree": {
+  "book": "muslim",
+  "ref": "1348",
+  "ar": "مَا مِنْ يَوْمٍ أَكْثَرَ مِنْ أَنْ يُعْتِقَ اللَّهُ فِيهِ عَبْدًا مِنَ النَّارِ مِنْ يَوْمِ عَرَفَةَ",
+  "bn": "আরাফাহ দিবসের তুলনায় এমন কোন দিন নেই- যেদিন আল্লাহ তা'আলা সর্বাধিক সংখ্যক লোককে দোযখের আগুন থেকে মুক্তি দান করেন।",
+  "en": "There is no day when God sets free more servants from Hell than the Day of 'Arafa."
+ },
+ "arafahDua": {
+  "book": "tirmidhi",
+  "ref": "3585",
+  "grades": [
+   "Ahmad Muhammad Shakir: Hasan",
+   "Al-Albani: Hasan",
+   "Zubair Ali Zai: Daif"
+  ],
+  "ar": "خَيْرُ الدُّعَاءِ دُعَاءُ يَوْمِ عَرَفَةَ وَخَيْرُ مَا قُلْتُ أَنَا وَالنَّبِيُّونَ مِنْ قَبْلِي لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+  "bn": "আরাফাতের দিনের দু'আই উত্তম দুআ। আমি ও আমার আগের নবীগণ যা বলেছিলেন তার মধ্যে সর্বোত্তম কথাঃ “আল্লাহ ছাড়া কোন মা'বূদ নেই। তিনি এক, তার কোন অংশীদার নেই, সার্বভৌমত্ব তারই এবং সমস্ত কিছুর উপর তিনি সর্বশক্তিমান”",
+  "en": "The best of supplication is the supplication of the Day of `Arafah. And the best of what I and the Prophets before me have said is: None has the right to be worshipped but Allah, Alone, without partner, to Him belongs all that exists, and to Him belongs the Praise, and He is powerful over all things."
+ },
+ "adhaPrayerFirst": {
+  "book": "bukhari",
+  "ref": "5545",
+  "ar": "إِنَّ أَوَّلَ مَا نَبْدَأُ بِهِ فِي يَوْمِنَا هَذَا أَنْ نُصَلِّيَ ثُمَّ نَرْجِعَ فَنَنْحَرَ، مَنْ فَعَلَهُ فَقَدْ أَصَابَ سُنَّتَنَا، وَمَنْ ذَبَحَ قَبْلُ فَإِنَّمَا هُوَ لَحْمٌ قَدَّمَهُ لأَهْلِهِ، لَيْسَ مِنَ النُّسُكِ فِي شَىْءٍ",
+  "bn": "আমাদের এ দিনে আমরা সর্বাগ্রে যে কাজটি করব তা হল সালাত আদায় করব। এরপর ফিরে এসে আমরা কুরবানী করব। যে ব্যক্তি এভাবে তা আদায় করল সে আমাদের নীতি অনুসরণ করল। আর যে ব্যক্তি আগেই যবহ্ করল, তা এমন গোশতরূপে গণ্য যা সে তার পরিবারের জন্য আগাম ব্যবস্থা করল। এটা কিছুতেই কুরবানী বলে গণ্য নয়।",
+  "en": "The first thing we will do on this day of ours, is to offer the (`Id) prayer and then return to slaughter the sacrifice. Whoever does so, he acted according to our Sunna (tradition), and whoever slaughtered (the sacrifice) before the prayer, what he offered was just meat he presented to his family, and that will not be considered as Nusak (sacrifice)."
+ },
+ "adhaEat": {
+  "book": "ibnmajah",
+  "ref": "1756",
+  "told": true,
+  "grades": [
+   "Al-Albani: Sahih",
+   "Muhammad Fouad Abd al-Baqi: Sahih",
+   "Shuaib Al Arnaut: Sahih Lighairihi",
+   "Zubair Ali Zai: Isnaad Hasan"
+  ],
+  "ar": "أَنَّ رَسُولَ اللَّهِ ـ صلى الله عليه وسلم ـ كَانَ لاَ يَخْرُجُ يَوْمَ الْفِطْرِ حَتَّى يَأْكُلَ وَكَانَ لاَ يَأْكُلُ يَوْمَ النَّحْرِ حَتَّى يَرْجِعَ",
+  "bn": "রাসূলুল্লাহ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম ঈদুল ফিতরের দিন আহার না করে (ঈদের মাঠে) রওয়ানা হতেন না এবং কুরবাণীর দিন ঈদগাহ থেকে ফিরে না আসা পর্যন্ত আহার করতেন না।",
+  "en": "The Messenger of Allah (ﷺ) would not go out on the Day of Fitr until he had eaten, and he would not eat on the Day of Nahr (the day of sacrifice) until he came back"
+ },
+ "adhaSacrifice": {
+  "book": "bukhari",
+  "ref": "5565",
+  "told": true,
+  "ar": "ضَحَّى النَّبِيُّ صلى الله عليه وسلم بِكَبْشَيْنِ أَمْلَحَيْنِ أَقْرَنَيْنِ، ذَبَحَهُمَا بِيَدِهِ، وَسَمَّى وَكَبَّرَ وَوَضَعَ رِجْلَهُ عَلَى صِفَاحِهِمَا",
+  "bn": "নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম দু’টি সাদা-কালো রং এর শিং ওয়ালা ভেড়া কুরবানী করেন। তিনি ভেড়া দু’টির পার্শ্বে তাঁর পা রেখে ‘বিসমিল্লাহি আল্লাহু আকবার’ বলে স্বহস্তেসেই দু’টিকে যবহ্ করেন।",
+  "en": "The Prophet (ﷺ) offered as sacrifices, two horned rams, black and white in color. He slaughtered them with his own hands and mentioned Allah's Name over them and said Takbir and put his foot on their sides"
+ },
+ "tashriq": {
+  "book": "muslim",
+  "ref": "1141",
+  "ar": "أَيَّامُ التَّشْرِيقِ أَيَّامُ أَكْلٍ وَشُرْبٍ",
+  "bn": "আইয়্যামে তাশরীক হচ্ছে পানাহার করার দিন।",
+  "en": "The days of Tashriq are the days of eating and drinking"
+ },
+ "prayerOnTime": {
+  "book": "bukhari",
+  "ref": "527",
+  "ar": "الصَّلاَةُ عَلَى وَقْتِهَا",
+  "bn": "যথা সময়ে সালাত আদায় করা।",
+  "en": "To offer the prayers at their early stated fixed times."
+ },
+ "twelveRakah": {
+  "book": "muslim",
+  "ref": "728",
+  "ar": "مَنْ صَلَّى فِي يَوْمٍ ثِنْتَىْ عَشْرَةَ سَجْدَةً تَطَوُّعًا بُنِيَ لَهُ بَيْتٌ فِي الْجَنَّةِ",
+  "bn": "যে ব্যক্তি দিনে ১২ রাকাআত নফল (সুন্নাত) সালাত আদায় করে তার জন্য জান্নাতে একটি ঘর নির্মাণ করা হয়",
+  "en": "He who observed twelve voluntary rak'ahs, a house will be built for him in Paradise"
+ },
+ "jamaah": {
+  "book": "muslim",
+  "ref": "656",
+  "ar": "مَنْ صَلَّى الْعِشَاءَ فِي جَمَاعَةٍ فَكَأَنَّمَا قَامَ نِصْفَ اللَّيْلِ وَمَنْ صَلَّى الصُّبْحَ فِي جَمَاعَةٍ فَكَأَنَّمَا صَلَّى اللَّيْلَ كُلَّهُ",
+  "bn": "যে ব্যক্তি জামা'আতের সাথে ইশার সালাত আদায় করল সে যেন অর্ধেক রাত পর্যন্ত সালাত আদায় করল। আর যে ব্যক্তি ফজরের সালাত জামাআতের সাথে আদায় করল সে যেন সারা রাত জেগে সালাত আদায় করল।",
+  "en": "He who observed the 'Isha' prayer in congregation, it was as if he prayed up to midnight, and he who prayed the morning prayer in congregation, it was as if he prayed the whole night"
+ },
+ "afterPrayer": {
+  "book": "muslim",
+  "ref": "597",
+  "ar": "مَنْ سَبَّحَ اللَّهَ فِي دُبُرِ كُلِّ صَلاَةٍ ثَلاَثًا وَثَلاَثِينَ وَحَمِدَ اللَّهَ ثَلاَثًا وَثَلاَثِينَ وَكَبَّرَ اللَّهَ ثَلاَثًا وَثَلاَثِينَ فَتِلْكَ تِسْعَةٌ وَتِسْعُونَ وَقَالَ تَمَامَ الْمِائَةِ لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَىْءٍ قَدِيرٌ غُفِرَتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ",
+  "bn": "যে ব্যক্তি প্রত্যেক ওয়াক্ত সালাতের শেষে তেত্রিশবার আল্লাহর তাসবীহ বা পবিত্রতা বর্ণনা করবে, তেত্রিশবার আল্লাহর তাহমীদ বা আল্লাহর প্রশংসা করবে এবং তেত্রিশবার তাকবীর বা আল্লাহর মহত্ব বর্ণনা করবে আর এভাবে নিরানব্বই বার হওয়ার পর শততম পূর্ণ করতে বলবে “লা-ইলা-হা ইল্লাল্ল-হু ওয়াহদাহু লা- শারীকা-লাহু লাহুল মুলকু ওয়ালাহুল হামদু ওয়াহুওয়া আলা- কুল্লি শাইয়িন কদীর” (অর্থাৎ- আল্লাহ ছাড়া প্রকৃত কোন ইলাহ নেই। তিনি একক ও তার কোন অংশীদার নেই। সার্বভৌম ক্ষমতার অধিকারী একমাত্র তিনিই। সব প্রশংসা তারই প্রাপ্য। তিনি সবকিছু করতে সক্ষম- তার গুনাহসমূহ সমুদ্রের ফেনারাশির মতো অসংখ্য হলেও ক্ষমা করে দেয়া হয়।)।",
+  "en": "If anyone extols Allah after every prayer thirty-three times, and praises Allah thirty-three times, and declares His Greatness thirty-three times, ninety-nine times in all, and says to complete a hundred:\" There is no god but Allah, having no partner with Him, to Him belongs sovereignty and to Him is praise due, and He is Potent over everything,\" his sins will be forgiven even If these are as abundant as the foam of the sea"
+ },
+ "subhan100": {
+  "book": "bukhari",
+  "ref": "6405",
+  "ar": "مَنْ قَالَ سُبْحَانَ اللَّهِ وَبِحَمْدِهِ. فِي يَوْمٍ مِائَةَ مَرَّةٍ حُطَّتْ خَطَايَاهُ، وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ",
+  "bn": "যে লোক প্রতিদিন একশ’বার সুবাহানাল্লাহি ওয়া বিহামদিহ বলবে তার গুনাহগুলো ক্ষমা করে দেয়া হবে তা সমুদ্রের ফেনা পরিমাণ হলেও।",
+  "en": "Whoever says, 'Subhan Allah wa bihamdihi,' one hundred times a day, will be forgiven all his sins even if they were as much as the foam of the sea"
+ },
+ "twoPhrases": {
+  "book": "bukhari",
+  "ref": "6406",
+  "ar": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ، سُبْحَانَ اللَّهِ الْعَظِيمِ، سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+  "bn": "দু’টি বাক্য এমন যা মুখে উচ্চারণ করা অতি সহজ, পাল্লায় অতি ভারী, আর আল্লাহর নিকট অতি প্রিয়। তা হলোঃ সুবহানাল্লাহিল আযীম, সুবহানাল্লাহি ওয়া বিহামদিহ।",
+  "en": "There are two expressions which are very easy for the tongue to say, but they are very heavy in the balance and are very dear to The Beneficent (Allah), and they are, 'Subhan Allah Al- `Azim and 'Subhan Allah wa bihamdihi"
+ },
+ "istighfar": {
+  "book": "bukhari",
+  "ref": "6306",
+  "ar": "اللَّهُمَّ أَنْتَ رَبِّي، لاَ إِلَهَ إِلاَّ أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَىَّ وَأَبُوءُ لَكَ بِذَنْبِي، فَاغْفِرْ لِي، فَإِنَّهُ لاَ يَغْفِرُ الذُّنُوبَ إِلاَّ أَنْتَ",
+  "bn": "হে আল্লাহ! তুমি আমার প্রতিপালক। তুমিই আমাকে সৃষ্টি করেছ। আমি তোমারই গোলাম। আমি যথাসাধ্য তোমার সঙ্গে কৃত প্রতিজ্ঞা ও অঙ্গীকারের উপর আছি। আমি আমার সব কৃতকর্মের কুফল থেকে তোমার কাছে আশ্রয় চাচ্ছি। তুমি আমার প্রতি তোমার যে নি‘য়ামত দিয়েছ তা স্বীকার করছি। আর আমার কৃত গুনাহের কথাও স্বীকার করছি। তুমি আমাকে ক্ষমা কর।",
+  "en": "Allahumma anta Rabbi la ilaha illa anta, Khalaqtani wa ana `Abduka, wa ana `ala `ahdika wa wa`dika mastata`tu, A`udhu bika min Sharri ma sana`tu, abu'u Laka bini`matika `alaiya, wa abu'u laka bidhanbi faghfir lee fa innahu la yaghfiru adhdhunuba illa anta."
+ },
+ "lastBaqarah": {
+  "book": "bukhari",
+  "ref": "5009",
+  "ar": "مَنْ قَرَأَ بِالآيَتَيْنِ مِنْ آخِرِ سُورَةِ الْبَقَرَةِ فِي لَيْلَةٍ كَفَتَاهُ",
+  "bn": "কেউ যদি রাতে সূরাহ বাকারার শেষ দু’টি আয়াত পাঠ করে, সেটাই তার জন্য যথেষ্ট।",
+  "en": "If somebody recited the last two Verses of Surat Al-Baqara at night, that will be sufficient for him"
+ },
+ "witr": {
+  "book": "bukhari",
+  "ref": "998",
+  "ar": "اجْعَلُوا آخِرَ صَلاَتِكُمْ بِاللَّيْلِ وِتْرًا",
+  "bn": "বিতরকে তোমাদের রাতের শেষ সালাত করবে।",
+  "en": "Make witr as your last prayer at night"
+ },
+ "duha": {
+  "book": "muslim",
+  "ref": "720",
+  "ar": "يُصْبِحُ عَلَى كُلِّ سُلاَمَى مِنْ أَحَدِكُمْ صَدَقَةٌ فَكُلُّ تَسْبِيحَةٍ صَدَقَةٌ وَكُلُّ تَحْمِيدَةٍ صَدَقَةٌ وَكُلُّ تَهْلِيلَةٍ صَدَقَةٌ وَكُلُّ تَكْبِيرَةٍ صَدَقَةٌ وَأَمْرٌ بِالْمَعْرُوفِ صَدَقَةٌ وَنَهْىٌ عَنِ الْمُنْكَرِ صَدَقَةٌ وَيُجْزِئُ مِنْ ذَلِكَ رَكْعَتَانِ يَرْكَعُهُمَا مِنَ الضُّحَى",
+  "bn": "প্রতিটি দিন শুরু হওয়ার সাথে সাথে তোমাদের প্রত্যেকের প্রতিটি অস্থি-বন্ধনী ও গিটের উপর সদাকাহ ওয়াজিব হয়। সুতরাং প্রতিটি তাসবীহ অর্থাৎ সুবহানাল্ল-হ' বলা সদাকাহ হিসেবে গণ্য হয়। প্রতিটি তাহমীদ অর্থাৎ আলহমদুলিল্লা-হ' বলা তার জন্য সদাকাহ হিসেবে গণ্য হয়। প্রতিটি 'আল্ল-হু আকবার’ তার জন্য এবং নাহী আলিন মুনকার অর্থাৎ খারাপ কাজ থেকে বিরত রাখার প্রতিটি প্রয়াসও তার জন্য অনুরূপ সদাকাহ বলে গণ্য হয়। তবে 'যুহা’ বা চাশ্‌তের মাত্র দু' রাকাআত সালাত যদি সে আদায় করে তাহলে তা এ সবগুলো সমকক্ষ হতে পারে।",
+  "en": "In the morning charity is due from every bone in the body of every one of you. Every utterance of Allah's glorification is an act of charity. Every utterance of praise of Him is an act of charity, every utterance of profession of His Oneness is an act of charity, every utterance of profession of His Greatness is an act of charity, enjoining good is an act of charity, forbidding what is distreputable is an act of charity, and two rak'ahs which one prays in the forenoon will suffice"
+ },
+ "lastThird": {
+  "book": "bukhari",
+  "ref": "1145",
+  "ar": "يَنْزِلُ رَبُّنَا تَبَارَكَ وَتَعَالَى كُلَّ لَيْلَةٍ إِلَى السَّمَاءِ الدُّنْيَا حِينَ يَبْقَى ثُلُثُ اللَّيْلِ الآخِرُ يَقُولُ مَنْ يَدْعُونِي فَأَسْتَجِيبَ لَهُ مَنْ يَسْأَلُنِي فَأُعْطِيَهُ مَنْ يَسْتَغْفِرُنِي فَأَغْفِرَ لَهُ",
+  "bn": "মহামহিম আল্লাহ্ তা‘আলা প্রতি রাতে রাতের শেষ তৃতীয়াংশ অবশিষ্ট থাকাকালে পৃথিবীর নিকটবর্তী আসমানে অবতরণ করে ঘোষণা করতে থাকেনঃ কে আছে এমন, যে আমাকে ডাকবে? আমি তার ডাকে সাড়া দিব। কে আছে এমন যে, আমার নিকট চাইবে? আমি তাকে তা দিব। কে আছে এমন আমার নিকট ক্ষমা চাইবে? আমি তাকে ক্ষমা করব।",
+  "en": "Our Lord, the Blessed, the Superior, comes every night down on the nearest Heaven to us when the last third of the night remains, saying: \"Is there anyone to invoke Me, so that I may respond to invocation? Is there anyone to ask Me, so that I may grant him his request? Is there anyone seeking My forgiveness, so that I may forgive him?"
+ },
+ "threeQuls": {
+  "book": "abudawud",
+  "ref": "5082",
+  "grades": [
+   "Al-Albani: Hasan",
+   "Muhammad Muhyi Al-Din Abdul Hamid: Hasan",
+   "Shuaib Al Arnaut: Hasan Sahih",
+   "Zubair Ali Zai: Isnaad Hasan"
+  ],
+  "ar": "قُلْ هُوَ اللَّهُ أَحَدٌ وَالْمُعَوِّذَتَيْنِ حِينَ تُمْسِي وَحِينَ تُصْبِحُ ثَلاَثَ مَرَّاتٍ تَكْفِيكَ مِنْ كُلِّ شَىْءٍ",
+  "bn": "তুমি সন্ধ্যায় ও সকালে উপনীত হয়ে তিনবার সূরা কুল হুয়াল্লাহু (সূরা ইখলাস), সূরা নাস ও ফালাক পড়বে; এতে তুমি যাবতীয় অনিষ্ট থেকে রক্ষা পাবে।",
+  "en": "Say: \"Say, He is Allah, One,\" and al-Mu'awwadhatan three times in the morning and evening; they will serve you for every purpose"
+ },
+ "learnQuran": {
+  "book": "bukhari",
+  "ref": "5027",
+  "ar": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
+  "bn": "তোমাদের মধ্যে ঐ ব্যক্তি সবচেয়ে উত্তম যে কুরআন শিখে এবং অন্যকে শিখায়।",
+  "en": "The best among you (Muslims) are those who learn the Qur'an and teach it"
+ },
+ "steadyDeeds": {
+  "book": "bukhari",
+  "ref": "6464",
+  "ar": "سَدِّدُوا وَقَارِبُوا، وَاعْلَمُوا أَنْ لَنْ يُدْخِلَ أَحَدَكُمْ عَمَلُهُ الْجَنَّةَ، وَأَنَّ أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ",
+  "bn": "তোমরা ঠিকভাবে নিষ্ঠাসহ কাজ করে নৈকট্য লাভ কর। জেনে রেখ, তোমাদের কাউকে তার ‘আমল জান্নাতে প্রবেশ করাবে না এবং আল্লাহর কাছে সর্বাধিক প্রিয় ‘আমল হলো, যা সদাসর্বদা নিয়মিত করা হয় যদিও তা অল্প হয়।",
+  "en": "Do good deeds properly, sincerely and moderately and know that your deeds will not make you enter Paradise, and that the most beloved deed to Allah is the most regular and constant even if it were little"
+ },
+ "jointCharity": {
+  "book": "bukhari",
+  "ref": "2989",
+  "ar": "كُلُّ سُلاَمَى مِنَ النَّاسِ عَلَيْهِ صَدَقَةٌ كُلَّ يَوْمٍ تَطْلُعُ فِيهِ الشَّمْسُ، يَعْدِلُ بَيْنَ الاِثْنَيْنِ صَدَقَةٌ، وَيُعِينُ الرَّجُلَ عَلَى دَابَّتِهِ، فَيَحْمِلُ عَلَيْهَا، أَوْ يَرْفَعُ عَلَيْهَا مَتَاعَهُ صَدَقَةٌ، وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ، وَكُلُّ خَطْوَةٍ يَخْطُوهَا إِلَى الصَّلاَةِ صَدَقَةٌ، وَيُمِيطُ الأَذَى عَنِ الطَّرِيقِ صَدَقَةٌ",
+  "bn": "মানুষের প্রত্যেক জোড়ার প্রতি সদাকাহ রয়েছে, প্রতি দিন যাতে সূর্য উদিত হয় দু’জন লোকের মধ্যে সুবিচার করাও সদাকাহ, কাউকে সাহায্য করে সাওয়ারীতে আরোহণ করিয়ে দেয়া বা তার উপরে তার মালপত্র তুলে দেয়াও সদাকাহ, ভাল কথাও সদাকাহ, সালাত আদায়ের উদ্দেশে পথ চলায় প্রতিটি কদমেও সদাকাহ, রাস্তা থেকে কষ্টদায়ক বস্তু অপসারণ করাও সদাকাহ।",
+  "en": "There is a (compulsory) Sadaqa (charity) to be given for every joint of the human body (as a sign of gratitude to Allah) everyday the sun rises. To judge justly between two persons is regarded as Sadaqa, and to help a man concerning his riding animal by helping him to ride it or by lifting his luggage on to it, is also regarded as Sadaqa, and (saying) a good word is also Sadaqa, and every step taken on one's way to offer the compulsory prayer (in the mosque) is also Sadaqa and to remove a harmful thing from the way is also Sadaqa"
+ },
+ "cheerfulFace": {
+  "book": "muslim",
+  "ref": "2626",
+  "ar": "لاَ تَحْقِرَنَّ مِنَ الْمَعْرُوفِ شَيْئًا وَلَوْ أَنْ تَلْقَى أَخَاكَ بِوَجْهٍ طَلْقٍ",
+  "bn": "ভালো কোন কিছু দান করাকে হীন মনে করো না, এমনকি হোক সেটা ভাইয়ের সাথে হাসিমুখে সাক্ষাৎ দেয়া।",
+  "en": "Don't consider anything insignificant out of good things even if it is that you meet your brother with a cheerful countenance"
+ },
+ "charityNoLoss": {
+  "book": "muslim",
+  "ref": "2588",
+  "ar": "مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ وَمَا زَادَ اللَّهُ عَبْدًا بِعَفْوٍ إِلاَّ عِزًّا وَمَا تَوَاضَعَ أَحَدٌ لِلَّهِ إِلاَّ رَفَعَهُ اللَّهُ",
+  "bn": "সদাকাহ করাতে সম্পদের হ্রাস হয় না। যে ব্যক্তি ক্ষমা করে আল্লাহ তার মর্যাদা বাড়িয়ে দেন। আর কেউ আল্লাহর সম্ভষ্টি লাভে বিনীত হলে তিনি তার মর্যাদা সমুন্নত করে দেন।",
+  "en": "Charity does not decrease wealth, no one forgives another except that Allah increases his honor, and no one humbles himself for the sake of Allah except that Allah raises his status"
+ },
+ "heartsDeeds": {
+  "book": "muslim",
+  "ref": "2564",
+  "ar": "إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",
+  "bn": "নিশ্চয়ই আল্লাহ তোমাদের বাহ্যিক চাল-চলন ও বিত্ত-বৈভবের প্রতি দৃষ্টিপাত করেন না; বরং তিনি দৃষ্টি দিয়ে থাকেন তোমাদের অন্তর ও আমলের প্রতি।",
+  "en": "Verily Allah does not look to your faces and your wealth but He looks to your heart and to your deeds"
+ },
+ "oneBody": {
+  "book": "bukhari",
+  "ref": "6011",
+  "ar": "تَرَى الْمُؤْمِنِينَ فِي تَرَاحُمِهِمْ وَتَوَادِّهِمْ وَتَعَاطُفِهِمْ كَمَثَلِ الْجَسَدِ إِذَا اشْتَكَى عُضْوًا تَدَاعَى لَهُ سَائِرُ جَسَدِهِ بِالسَّهَرِ وَالْحُمَّى",
+  "bn": "পারস্পরিক দয়া, ভালবাসা ও সহানুভূতি প্রদর্শনে তুমি মু’মিনদের একটি দেহের মত দেখবে। যখন শরীরের একটি অঙ্গ রোগে আক্রান্ত হয়, তখন শরীরের সকল অঙ্গ-প্রত্যঙ্গ রাত জাগে এবং জ্বরে অংশ নেয়।",
+  "en": "You see the believers as regards their being merciful among themselves and showing love among themselves and being kind, resembling one body, so that, if any part of the body is not well then the whole body shares the sleeplessness (insomnia) and fever with it"
+ },
+ "loveBrother": {
+  "book": "bukhari",
+  "ref": "13",
+  "ar": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
+  "bn": "তোমাদের কেউ প্রকৃত মু‘মিন হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য সেটাই পছন্দ করবে, যা তার নিজের জন্য পছন্দ করে।",
+  "en": "None of you will have faith till he wishes for his (Muslim) brother what he likes for himself"
+ },
+ "goodWord": {
+  "book": "bukhari",
+  "ref": "6018",
+  "ar": "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلاَ يُؤْذِ جَارَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيُكْرِمْ ضَيْفَهُ، وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
+  "bn": "যে ব্যক্তি আল্লাহ ও আখিরাতের দিনে বিশ্বাস রাখে, সে যেন তার মেহমানকে সম্মান করে। যে আল্লাহ ও শেষ দিনে বিশ্বাস রাখে, সে যেন তার প্রতিবেশীকে জ্বালাতন না করে। যে লোক আল্লাহ ও শেষ দিনে বিশ্বাস রাখে, সে যেন ভাল কথা বলে, অথবা চুপ থাকে।",
+  "en": "Anybody who believes in Allah and the Last Day should not harm his neighbor, and anybody who believes in Allah and the Last Day should entertain his guest generously and anybody who believes in Allah and the Last Day should talk what is good or keep quiet. (i.e. abstain from all kinds of evil and dirty talk)"
+ },
+ "twoBlessings": {
+  "book": "bukhari",
+  "ref": "6412",
+  "ar": "نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ، الصِّحَّةُ وَالْفَرَاغُ",
+  "bn": "এমন দু’টি নিয়ামত আছে, যে দু’টোতে অধিকাংশ মানুষ ক্ষতিগ্রস্ত। তা হচ্ছে, সুস্থতা আর অবসর।",
+  "en": "There are two blessings that many people are deceived into losing: health and free time"
+ },
+ "lying": {
+  "book": "bukhari",
+  "ref": "6094",
+  "ar": "إِنَّ الصِّدْقَ يَهْدِي إِلَى الْبِرِّ، وَإِنَّ الْبِرَّ يَهْدِي إِلَى الْجَنَّةِ، وَإِنَّ الرَّجُلَ لَيَصْدُقُ حَتَّى يَكُونَ صِدِّيقًا، وَإِنَّ الْكَذِبَ يَهْدِي إِلَى الْفُجُورِ، وَإِنَّ الْفُجُورَ يَهْدِي إِلَى النَّارِ، وَإِنَّ الرَّجُلَ لَيَكْذِبُ، حَتَّى يُكْتَبَ عِنْدَ اللَّهِ كَذَّابًا",
+  "bn": "সত্য নেকীর দিকে পরিচালিত করে আর নেকী জান্নাতে পৌঁছায়। আর মানুষ সত্যের উপর কায়িম থেকে অবশেষে সিদ্দীক-এর দরজা লাভ করে। আর মিথ্যা মানুষকে পাপের দিকে নিয়ে যায়, পাপ তাকে জাহান্নামে নিয়ে যায়। আর মানুষ মিথ্যা কথা বলতে বলতে অবশেষে আল্লাহর কাছে মহামিথ্যাচারী প্রতিপন্ন হয়ে যায়।",
+  "en": "Truthfulness leads to righteousness, and righteousness leads to Paradise. And a man keeps on telling the truth until he becomes a truthful person. Falsehood leads to Al-Fajur (i.e. wickedness, evil-doing), and Al-Fajur (wickedness) leads to the (Hell) Fire, and a man may keep on telling lies till he is written before Allah, a liar"
+ },
+ "anger": {
+  "book": "bukhari",
+  "ref": "6116",
+  "told": true,
+  "ar": "أَنَّ رَجُلاً، قَالَ لِلنَّبِيِّ صلى الله عليه وسلم أَوْصِنِي. قَالَ لاَ تَغْضَبْ",
+  "bn": "এক ব্যক্তি নবী সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম -এর নিকট বললঃ আপনি আমাকে অসিয়ত করুন। তিনি বললেনঃ তুমি রাগ করো না।",
+  "en": "A man said to the Prophet (ﷺ), \"Advise me! \"The Prophet (ﷺ) said, \"Do not become angry and furious.\" The man asked (the same) again and again, and the Prophet (ﷺ) said in each case, \"Do not become angry and furious"
+ },
+ "grudges": {
+  "book": "bukhari",
+  "ref": "6065",
+  "ar": "لاَ تَبَاغَضُوا، وَلاَ تَحَاسَدُوا، وَلاَ تَدَابَرُوا، وَكُونُوا عِبَادَ اللَّهِ إِخْوَانًا، وَلاَ يَحِلُّ لِمُسْلِمٍ أَنْ يَهْجُرَ أَخَاهُ فَوْقَ ثَلاَثَةِ أَيَّامٍ",
+  "bn": "তোমরা পরস্পর বিদ্বেষপূর্ণ মনোভাব পোষণ করো না, পরস্পর হিংসা করো না, একে অন্যের বিরুদ্ধাচরণ করো না। তোমরা সবাই আল্লাহর বান্দা ভাই ভাই হয়ে যাও। কোন মুসলিমের জন্য তিন দিনের অধিক তার ভাইকে ত্যাগ করে থাকা বৈধ নয়।",
+  "en": "Do not hate one another, and do not be jealous of one another, and do not desert each other, and O, Allah's worshipers! Be brothers. Lo! It is not permissible for any Muslim to desert (not talk to) his brother (Muslim) for more than three days"
+ },
+ "gossip": {
+  "book": "bukhari",
+  "ref": "6056",
+  "ar": "لاَ يَدْخُلُ الْجَنَّةَ قَتَّاتٌ",
+  "bn": "চোগলখোর কক্ষনো জান্নাতে প্রবেশ করবে না।",
+  "en": "A Qattat will not enter Paradise"
+ },
+ "kinship": {
+  "book": "bukhari",
+  "ref": "5984",
+  "ar": "لاَ يَدْخُلُ الْجَنَّةَ قَاطِعٌ",
+  "bn": "আত্মীয়তার সম্পর্ক ছিন্নকারী জান্নাতে প্রবেশ করবে না।",
+  "en": "The person who severs the bond of kinship will not enter Paradise"
+ },
+ "oppression": {
+  "book": "bukhari",
+  "ref": "2447",
+  "ar": "الظُّلْمُ ظُلُمَاتٌ يَوْمَ الْقِيَامَةِ",
+  "bn": "জুলুম কিয়ামতের দিন অনেক অন্ধকারের রূপ ধারণ করবে।",
+  "en": "Oppression will be a darkness on the Day of Resurrection"
+ },
+ "backbiting": {
+  "book": "muslim",
+  "ref": "2589",
+  "ar": "أَتَدْرُونَ مَا الْغِيبَةُ. قَالُوا اللَّهُ وَرَسُولُهُ أَعْلَمُ. قَالَ ذِكْرُكَ أَخَاكَ بِمَا يَكْرَهُ. قِيلَ أَفَرَأَيْتَ إِنْ كَانَ فِي أَخِي مَا أَقُولُ قَالَ إِنْ كَانَ فِيهِ مَا تَقُولُ فَقَدِ اغْتَبْتَهُ وَإِنْ لَمْ يَكُنْ فِيهِ فَقَدْ بَهَتَّهُ",
+  "bn": "তোমরা কি জান, গীবত কী জিনিস? তারা বললেন, আল্লাহ ও তার রসূলই অধিক জ্ঞাত। তিনি বললেন, (গীবাত হলো) তোমার ভাইয়ের সম্পর্কে এমন কিছু আলোচনা করা, যা সে অপছন্দ করে। প্রশ্ন করা হলো, আমি যা বলছি তা যদি আমার ভাই এর মধ্যে বাস্তবিকই থেকে থাকে তবে আপনি কি বলেন? তিনি বললেন, তুমি তার সম্পর্কে যা বলছ তা যদি তার মধ্যে প্রকৃতই থেকে থাকে তাহলেই তুমি তার গীবত করলে। আর যদি তা তার মধ্যে না থাকে তাহলে তো তুমি তার প্রতি অপবাদ আরোপ করলে।",
+  "en": "Do you know what is backbiting? They (the Companions) said: Allah and His Messenger know best. Thereupon he (the Holy Prophet) said: Backbiting implies your talking about your brother in a manner which he does not like. It was said to him: What is your opinion about this that if I actually find (that failing) in my brother which I made a mention of? He said: If (that failing) is actually found (in him) what you assert, you in fact backbited him, and if that is not in him it is a slander"
+ },
+ "cheating": {
+  "book": "muslim",
+  "ref": "102",
+  "ar": "مَنْ غَشَّ فَلَيْسَ مِنِّي",
+  "bn": "যে ব্যক্তি ধোকাবাজি করে, আমার সাথে তার কোন সম্পর্ক নেই।",
+  "en": "He who deceives is not of me (is not my follower)"
+ },
+ "pride": {
+  "book": "muslim",
+  "ref": "91",
+  "ar": "لاَ يَدْخُلُ الْجَنَّةَ مَنْ كَانَ فِي قَلْبِهِ مِثْقَالُ ذَرَّةٍ مِنْ كِبْرٍ",
+  "bn": "যার অন্তরে অণুপরিমাণ অহংকার থাকবে সে জান্নাতে প্রবেশ করবে না।",
+  "en": "He who has in his heart the weight of a mustard seed of pride shall not enter Paradise."
+ },
+ "prayerTimesForbidden": {
+  "book": "muslim",
+  "ref": "831",
+  "told": true,
+  "ar": "ثَلاَثُ سَاعَاتٍ كَانَ رَسُولُ اللَّهِ صلى الله عليه وسلم يَنْهَانَا أَنْ نُصَلِّيَ فِيهِنَّ أَوْ أَنْ نَقْبُرَ فِيهِنَّ مَوْتَانَا حِينَ تَطْلُعُ الشَّمْسُ بَازِغَةً حَتَّى تَرْتَفِعَ وَحِينَ يَقُومُ قَائِمُ الظَّهِيرَةِ حَتَّى تَمِيلَ الشَّمْسُ وَحِينَ تَضَيَّفُ الشَّمْسُ لِلْغُرُوبِ حَتَّى تَغْرُبَ",
+  "bn": "রসূলুল্লাহ সাল্লাল্লাহু আলাইহি ওয়াসাল্লাম তিনটি সময়ে আমাদেরকে সালাত আদায় করতে এবং আমাদের মৃতদেরকে দাফন করতে নিষেধ করেছেনঃ (১) সূর্য যখন আলোকোদ্ভাসিত হয়ে উদয় হতে থাকে তখন থেকে তা পরিষ্কারভাবে উপরে উঠা পর্যন্ত, (২) সূর্য যখন ঠিক দ্বিপ্রহরের সময় থেকে হেলে যাওয়া পর্যন্ত, (৩) সূর্য ক্ষীণ আলোক হওয়া থেকে তা সম্পূর্ণ অস্ত যাওয়া পর্যন্ত।",
+  "en": "There were three times at which Allah's Messenger (ﷺ) forbade us to pray, or bury our dead: When the sun begins to rise till it is fully up, when the sun is at its height at midday till it passes over the meridian, and when the sun draws near to setting till it sets"
+ }
+}

@@ -7,6 +7,7 @@ const staticTitles: Record<string, [string, string]> = {
   quran: ["সব সূরা — আরবি, বাংলা অনুবাদ ও তিলাওয়াত", "All 114 surahs with Bangla translation and recitation."],
   meaning: ["কুরআনের বাংলা অর্থ", "Bangla meaning of every ayah, with the published notes."],
   hifz: ["হিফজ — কুরআন মুখস্থ করুন", "Memorise surahs ayah by ayah with hidden text, repetition and daily review."],
+  today: ["আজকের আমল — হিজরি তারিখ, আয়াত, হাদিস ও করণীয়", "Today in the Islamic calendar for Bangladesh: what to do, what to avoid, verses and hadith with references."],
   ramadan: ["রমজান — সাহরি, ইফতার ও খতম", "Sehri and iftar times for Bangladesh, a one-juz-a-day khatm plan and Ramadan duas."],
   learn: ["শব্দে শব্দে আরবি শিখুন", "Practise Quranic Arabic words with Bangla meanings."],
   about: ["নূরপাঠ পরিচিতি ও উৎস", "About Noorpath and its sources."],

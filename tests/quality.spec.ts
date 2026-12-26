@@ -141,7 +141,8 @@ test('language switch persists and the pause form stays distinct from the connec
   await page.setViewportSize({ width: 768, height: 900 });
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
-  await page.getByRole('link', { name: 'Surahs', exact: true }).click();
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.locator('.pulse-quick').getByRole('link', { name: /Surahs/ }).click();
   await page.getByRole('searchbox', { name: 'Find a surah' }).fill('108');
   await expect(page.locator('.surah-card')).toHaveCount(1);
   await page.locator('.surah-card').click();

@@ -581,3 +581,75 @@
 .install-card-close { position: absolute; top: 6px; right: 6px; }
 .install-steps { list-style: none; margin: 8px 0 16px; padding: 0; display: grid; gap: 12px; counter-reset: step; }
 .install-steps li { display: flex; gap: 12px; align-items: center; line-height: 1.5; }
+
+/* Today: the day's occasions, tasks, verses and hadith. */
+.today-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 760px; }
+.today-page .page-header { margin-bottom: 0; }
+.today-page section { padding: 18px; border-radius: 20px; background: var(--bg-elevated); border: 1px solid var(--line); }
+.today-page h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 19px; }
+.today-page h2 svg { width: 20px; height: 20px; flex-shrink: 0; }
+.today-page section p { margin: 0; }
+.today-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.today-head > p, .today-lead { color: var(--text-muted); font-size: 14px; }
+.today-page .goal-bar { margin-top: 12px; }
+.today-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.today-week button { display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--text); line-height: 1.35; }
+.today-week span { font-size: 12.5px; }
+.today-week strong { font-size: 19px; }
+.today-week small { font-size: 12px; }
+.today-week button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.today-week button[aria-pressed="true"] small { color: inherit; }
+.today-back { justify-self: start; }
+.today-page .today-hero { display: grid; gap: 12px; border: 0; color: #fff; background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 55%, #000)); }
+:root[data-theme="dark"] .today-page .today-hero { background: linear-gradient(150deg, color-mix(in srgb, var(--primary) 38%, #000), color-mix(in srgb, var(--primary) 20%, #000)); }
+.today-hero article { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .22); }
+.today-hero h3 { margin: 0 0 2px; font-size: 18px; }
+.today-hero p { font-size: 15px; line-height: 1.65; }
+.today-hero .icon-btn { color: #fff; }
+.today-page .today-fast { display: flex; gap: 14px; border-inline-start: 5px solid var(--accent); }
+.today-page .today-fast:is(.forbidden, .avoid) { border-inline-start-color: var(--danger); }
+.today-fast.open { border-inline-start-color: var(--line-strong) !important; }
+.today-fast-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--accent-light); color: var(--accent); }
+.today-page .today-kind { color: var(--primary); font-size: 13px; font-weight: 600; }
+.today-actions { display: flex; flex-shrink: 0; justify-content: flex-end; }
+.today-tasks, .today-upcoming { margin: 8px 0 0; padding: 0; list-style: none; }
+.today-task { padding: 12px 0; border-top: 1px solid var(--line); }
+.today-task:first-child { border-top: 0; }
+.today-task:last-child { padding-bottom: 0; }
+.today-task-row { display: flex; align-items: flex-start; gap: 10px; }
+.today-task-text { flex: 1; min-width: 0; padding-top: 5px; }
+.today-task h3 { margin: 0; font-size: 16px; line-height: 1.5; }
+.today-task-text p { color: var(--text-muted); font-size: 14.5px; line-height: 1.6; }
+.today-task.done h3 { color: var(--text-muted); text-decoration: line-through; }
+.today-check, .today-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; margin-top: 2px; padding: 0; }
+.today-check { position: relative; border: 2px solid var(--line-strong); border-radius: 10px; background: var(--bg); color: var(--on-primary); }
+.today-check::after { content: ""; position: absolute; inset: -8px; }
+.today-check[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+.today-check svg, .today-mark svg { width: 20px; height: 20px; }
+.today-mark { color: var(--primary); }
+.today-task.avoid .today-mark { color: var(--danger); }
+.today-task-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.today-source, .today-open { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font-size: 14px; font-weight: 600; text-align: start; }
+.today-source svg { flex-shrink: 0; transition: transform .15s; }
+.today-source[aria-expanded="true"] svg { transform: rotate(180deg); }
+.today-evidence { display: grid; gap: 8px; margin-top: 6px; padding: 14px; border-radius: 14px; background: var(--bg); }
+.today-page section .arabic { font-size: 25px; line-height: 2; }
+.today-ref { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--text-muted); font-size: 13.5px; }
+.today-ref a { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); font-weight: 600; }
+.today-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.today-card { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.today-city select { width: auto; min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 16px; font-weight: 600; }
+.today-prayers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.today-prayers div { padding: 10px 12px; border-radius: 14px; background: var(--bg); }
+.today-prayers dt { color: var(--text-muted); font-size: 13.5px; }
+.today-prayers dd { margin: 0; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.today-upcoming button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); text-align: start; }
+.today-upcoming li:first-child button { border-top: 0; }
+.today-upcoming strong, .today-upcoming small { display: block; }
+.today-upcoming button > span:last-child { flex-shrink: 0; color: var(--primary); font-weight: 600; }
+.today-note { margin: 0; text-align: center; }
+@media (max-width: 560px) {
+  .today-page section { padding: 16px 14px; }
+  .today-prayers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .today-task-row > .today-actions, .today-hero .today-actions { flex-direction: column; }
+}

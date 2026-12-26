@@ -3,9 +3,9 @@ import { InstallCard } from "../InstallApp";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Flag, Layers, Moon, ListMusic, Pause, Play, Plus, Share2, Trash2 } from "lucide-react";
+import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Layers, List, Moon, ListMusic, Pause, Play, Plus, Share2, Trash2 } from "lucide-react";
 import { chapters, featured, plain, reciters, type Verse } from "@/lib/content";
-import { dayKey, goalStatus } from "@/lib/progress";
+import { dayKey } from "@/lib/progress";
 import { useApp, useUI } from "../store";
 import { SurahArt } from "./PulseShell";
 import { useDailyVerse } from "./useDailyVerse";
@@ -88,7 +88,6 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
   const [sharing, setSharing] = useState(false);
   const [lastId, lastAyah] = p.last.split(":").map(Number);
   const today = dayKey();
-  const goal = p.goal ? goalStatus(p.goal, p.studied.length, today) : null;
   const hifzDue = Object.values(p.hifz).filter(({ due }) => due <= today).length;
   // The time of day is only known on the phone, so the greeting waits for it.
   const [hour, setHour] = useState<number | null>(null);
@@ -101,7 +100,7 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
     { href: "/hifz", label: t("হিফজ", "Hifz"), sub: hifzDue ? t(`আজ ${number(hifzDue)}টি রিভিউ`, `${hifzDue} due today`) : t("মুখস্থ করুন", "Memorise"), Icon: BookMarked },
     { href: "/learn", label: t("শব্দ শিখুন", "Learn words"), sub: t(`${number(p.learned.length)}টি শেখা`, `${p.learned.length} learned`), Icon: Layers },
     { href: "/ramadan", label: t("রমজান", "Ramadan"), sub: t("সাহরি, ইফতার ও খতম", "Sehri, iftar & khatm"), Icon: Moon },
-    { href: "/profile#goal", label: t("খতমের লক্ষ্য", "Reading goal"), sub: !goal ? t("ঠিক করুন", "Set one") : goal.finished ? t("সম্পন্ন!", "Done!") : t(`আজ ${number(goal.perDay)}টি · ${number(goal.percent)}%`, `${goal.perDay} today · ${goal.percent}%`), Icon: Flag },
+    { href: "/quran", label: t("সূরা", "Surahs"), sub: t("সব ১১৪টি সূরা", "All 114 surahs"), Icon: List },
   ];
 
   return (

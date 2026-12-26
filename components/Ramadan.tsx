@@ -1,9 +1,9 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { BookOpen, Check, MoonStar, Sunrise, Sunset } from "lucide-react";
 import { cities, dhakaDay, dhakaTime, fastTimes, juzStarts, margins, ramadanDay, ramadanSpan, type CityId } from "@/lib/ramadan";
 import { useApp, useUI } from "./store";
+import { useNow } from "./useNow";
 
 const duas = [
   {
@@ -28,17 +28,6 @@ const duas = [
     source: "তিরমিজি ৩৫১৩", sourceEn: "Tirmidhi 3513",
   },
 ];
-
-function useNow(every: number) {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => {
-    const tick = () => setNow(new Date());
-    tick();
-    const timer = setInterval(tick, every);
-    return () => clearInterval(timer);
-  }, [every]);
-  return now;
-}
 
 export default function Ramadan() {
   const { p, set, ready } = useApp();

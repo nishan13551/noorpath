@@ -61,6 +61,8 @@ export const schema = z.object({
     }),
     { city: "dhaka", shift: 1, year: 0, juz: [] },
   ),
+  /** The Today page's checklist: the tasks ticked on `day` (YYYY-MM-DD). */
+  today: safe(z.object({ day: z.string(), done: z.array(z.string()) }), { day: "", done: [] }),
   /** The home card offering to install the app was closed. */
   installDismissed: safe(z.boolean(), false),
   attempts: d(z.number(), 0),

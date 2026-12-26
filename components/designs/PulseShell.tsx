@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-  BookMarked, BookOpen, ChevronDown, Download, House, Layers, Library, List, Maximize2, Moon, MoonStar, Pause, Play,
+  BookMarked, BookOpen, CalendarDays, ChevronDown, Download, House, Layers, Library, List, Maximize2, Moon, MoonStar, Pause, Play,
   Bookmark, ListMusic, Search, Settings, Share2, Shuffle, SkipBack, SkipForward, UserRound, Volume2, VolumeX, X,
 } from "lucide-react";
 import { chapters, plain, reciterOrder, reciters, surahStream, type Verse } from "@/lib/content";
@@ -23,11 +23,14 @@ import { surahHue } from "./useDailyVerse";
 
 const nav = [
   ["/", "হোম", "Home", House],
+  ["/today", "আজ", "Today", CalendarDays],
   ["/quran", "সূরা", "Surahs", List],
   ["/learn", "শিখুন", "Learn", Layers],
   ["/hifz", "হিফজ", "Hifz", BookMarked],
   ["/ramadan", "রমজান", "Ramadan", MoonStar],
 ] as const;
+/** The bottom bar has room for five; Surahs is on the home page there. */
+const tabs = nav.filter(([href]) => href !== "/quran");
 
 export function SurahArt({ id, size = "md" }: { id: number; size?: "sm" | "md" | "lg" }) {
   return (
@@ -111,7 +114,7 @@ export default function PulseShell({ children }: { children: React.ReactNode }) 
       {nowOpen && <NowPlaying onClose={() => setNowOpen(false)} />}
 
       <nav className="pulse-tabs" aria-label={t("মোবাইল নেভিগেশন", "Mobile navigation")}>
-        {nav.map(([href, bn, en, Icon]) => (
+        {tabs.map(([href, bn, en, Icon]) => (
           <Link key={href} href={href} className={current(href) || path === href ? "current" : ""} aria-current={current(href) ? "page" : undefined}>
             <Icon size={22} aria-hidden="true" /> {t(bn, en)}
           </Link>

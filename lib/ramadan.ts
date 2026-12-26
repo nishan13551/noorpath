@@ -1,5 +1,7 @@
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes } from "adhan";
 import { cities, type CityId } from "./cities";
+import { dhakaDay, hijriDay } from "./hijri";
+export { dhakaDay } from "./hijri";
 export { cities, cityIds, type CityId } from "./cities";
 
 /** Where each of the 30 juz begins (surah:ayah). */
@@ -14,22 +16,12 @@ export const margins = { sehri: 3, iftar: 2 };
 
 const DAY = 86_400_000;
 const zone = "Asia/Dhaka";
-const hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric", timeZone: zone });
-const civil = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: zone });
-
-function hijriParts(date: Date) {
-  const parts = Object.fromEntries(hijri.formatToParts(date).map(({ type, value }) => [type, value]));
-  return { day: Number(parts.day), month: Number(parts.month), year: Number(parts.year) };
-}
-/** The calendar date in Bangladesh, as YYYY-MM-DD. */
-export const dhakaDay = (date: Date) => civil.format(date);
-
 /**
  * The day of Ramadan in Bangladesh, or null outside it. Bangladesh follows its own
  * moon sighting, usually a day after the Umm al-Qura calendar, hence `shift`.
  */
 export function ramadanDay(date: Date, shift: number) {
-  const h = hijriParts(new Date(date.getTime() - shift * DAY));
+  const h = hijriDay(date, shift);
   return h.month === 9 ? { day: h.day, year: h.year } : null;
 }
 
@@ -49,13 +41,18 @@ export function ramadanSpan(now: Date, shift: number) {
   return { start, length, year: ramadanDay(start, shift)?.year ?? 0 };
 }
 
-/** Sehri ends and iftar begins on the given day in a city (Karachi method, as used in Bangladesh). */
-export function fastTimes(date: Date, cityId: CityId) {
+/** The day's prayer times in a city (Karachi method and Hanafi Asr, as used in Bangladesh). */
+export function prayerTimes(date: Date, cityId: CityId) {
   const city = cities.find(({ id }) => id === cityId) ?? cities[0];
   const [y, m, d] = dhakaDay(date).split("-").map(Number);
   const params = CalculationMethod.Karachi();
   params.madhab = Madhab.Hanafi;
-  const times = new PrayerTimes(new Coordinates(city.lat, city.lng), new Date(y, m - 1, d), params);
+  return new PrayerTimes(new Coordinates(city.lat, city.lng), new Date(y, m - 1, d), params);
+}
+
+/** Sehri ends and iftar begins on the given day in a city. */
+export function fastTimes(date: Date, cityId: CityId) {
+  const times = prayerTimes(date, cityId);
   return {
     sehri: new Date(times.fajr.getTime() - margins.sehri * 60_000),
     iftar: new Date(times.maghrib.getTime() + margins.iftar * 60_000),

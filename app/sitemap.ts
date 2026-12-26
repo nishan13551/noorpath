@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("", 1),
     page("/quran", 0.9),
     page("/meaning", 0.9),
+    page("/today", 0.8),
     page("/ramadan", 0.7),
     page("/hifz", 0.6),
     page("/learn", 0.6),
