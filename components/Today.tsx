@@ -16,6 +16,7 @@ import { useNow } from "./useNow";
 
 const SharePicture = dynamic(() => import("./SharePicture"), { ssr: false });
 const HADITHS_SHOWN = 4;
+const arabicNumber = new Intl.NumberFormat("ar-u-nu-arab", { useGrouping: false });
 
 function useText() {
   const { t, number, surah, english } = useUI();
@@ -231,19 +232,26 @@ export default function Today() {
   return (
     <div className="container today-page">
       <header className="page-header">
-        <p className="kicker"><CalendarDays size={14} aria-hidden="true" /> {hijri(info.hijri)}</p>
+        <p className="kicker">
+          <CalendarDays size={14} aria-hidden="true" /> {hijri(info.hijri)}
+          <span className="today-hijri-ar" lang="ar" dir="rtl">{arabicNumber.format(info.hijri.day)} {hijriMonths[info.hijri.month - 1].ar} {arabicNumber.format(info.hijri.year)} هـ</span>
+        </p>
         <h1>{isToday ? t("আজ", "Today") : date(day, { weekday: "long" })}</h1>
         <p className="subtitle">{longDate}</p>
       </header>
 
       <nav className="today-week" aria-label={t("দিন বেছে নিন", "Choose a day")}>
-        {Array.from({ length: 7 }, (_, offset) => shiftDay(today, offset)).map((key) => (
-          <button key={key} aria-pressed={key === day} aria-label={date(key, { weekday: "long", day: "numeric", month: "long" })} onClick={() => show(key)}>
-            <span>{key === today ? t("আজ", "Today") : date(key, { weekday: "short" })}</span>
-            <strong>{date(key, { day: "numeric" })}</strong>
-            <small>{t(`হি. ${number(dayInfo(key, shift).hijri.day)}`, `H ${dayInfo(key, shift).hijri.day}`)}</small>
-          </button>
-        ))}
+        {Array.from({ length: 7 }, (_, offset) => shiftDay(today, offset)).map((key) => {
+          const lunar = dayInfo(key, shift).hijri;
+          const civil = date(key, { weekday: "long", day: "numeric", month: "long" });
+          return (
+            <button key={key} aria-pressed={key === day} aria-label={`${civil} · ${hijri(lunar)}`} onClick={() => show(key)}>
+              <span>{key === today ? t("আজ", "Today") : date(key, { weekday: "short" })}</span>
+              <strong>{date(key, { day: "numeric" })}</strong>
+              <small className="today-hijri-ar" lang="ar" dir="rtl">{arabicNumber.format(lunar.day)} {hijriMonths[lunar.month - 1].ar}</small>
+            </button>
+          );
+        })}
       </nav>
       {!isToday && <button className="btn btn-secondary btn-sm today-back" onClick={() => show(today)}>{t("আজকের দিনে ফিরুন", "Back to today")}</button>}
 

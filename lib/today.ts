@@ -27,12 +27,12 @@ export type Plan = {
   tonight: Task[];
 };
 
-export const hijriMonths: Text[] = [
-  { bn: "মুহাররম", en: "Muharram" }, { bn: "সফর", en: "Safar" },
-  { bn: "রবিউল আউয়াল", en: "Rabi al-Awwal" }, { bn: "রবিউস সানি", en: "Rabi al-Thani" },
-  { bn: "জুমাদাল উলা", en: "Jumada al-Ula" }, { bn: "জুমাদাল আখিরাহ", en: "Jumada al-Akhirah" },
-  { bn: "রজব", en: "Rajab" }, { bn: "শাবান", en: "Sha'ban" }, { bn: "রমজান", en: "Ramadan" },
-  { bn: "শাওয়াল", en: "Shawwal" }, { bn: "জিলকদ", en: "Dhul-Qa'dah" }, { bn: "জিলহজ", en: "Dhul-Hijjah" },
+export const hijriMonths: (Text & { ar: string })[] = [
+  { bn: "মুহাররম", en: "Muharram", ar: "محرّم" }, { bn: "সফর", en: "Safar", ar: "صفر" },
+  { bn: "রবিউল আউয়াল", en: "Rabi al-Awwal", ar: "ربيع الأول" }, { bn: "রবিউস সানি", en: "Rabi al-Thani", ar: "ربيع الآخر" },
+  { bn: "জুমাদাল উলা", en: "Jumada al-Ula", ar: "جمادى الأولى" }, { bn: "জুমাদাল আখিরাহ", en: "Jumada al-Akhirah", ar: "جمادى الآخرة" },
+  { bn: "রজব", en: "Rajab", ar: "رجب" }, { bn: "শাবান", en: "Sha'ban", ar: "شعبان" }, { bn: "রমজান", en: "Ramadan", ar: "رمضان" },
+  { bn: "শাওয়াল", en: "Shawwal", ar: "شوّال" }, { bn: "জিলকদ", en: "Dhul-Qa'dah", ar: "ذو القعدة" }, { bn: "জিলহজ", en: "Dhul-Hijjah", ar: "ذو الحجة" },
 ];
 
 const [MUHARRAM, SAFAR, RABI_AWWAL, RAJAB, SHABAN, RAMADAN, SHAWWAL, DHUL_QADAH, DHUL_HIJJAH] = [1, 2, 3, 7, 8, 9, 10, 11, 12];

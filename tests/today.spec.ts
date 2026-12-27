@@ -9,6 +9,8 @@ test('Friday shows its date, tasks, hadith and verses, and keeps what was ticked
   await page.getByRole('navigation').getByRole('link', { name: 'আজ' }).first().click();
   await expect(page).toHaveURL(/\/today$/);
   await expect(page.locator('.page-header')).toContainText('১৫ রজব ১৪৪৮ হিজরি');
+  await expect(page.locator('.page-header [lang="ar"]')).toHaveText('١٥ رجب ١٤٤٨ هـ');
+  await expect(page.locator('.today-week button[aria-pressed="true"] [lang="ar"]')).toHaveText('١٥ رجب');
   await expect(page.locator('.today-hero')).toContainText('জুমার দিন');
   await expect(page.locator('.today-fast')).toContainText('শুধু শুক্রবার একা না রেখে');
 
@@ -63,6 +65,7 @@ test('other days can be previewed and the Hijri date moved with the moon', async
   await page.getByRole('button', { name: 'আজকের দিনে ফিরুন' }).click();
   await page.getByRole('button', { name: 'হিজরি তারিখ এক দিন কমান' }).click();
   await expect(page.locator('.page-header')).toContainText('১৪ রজব ১৪৪৮');
+  await expect(page.locator('.today-week button[aria-pressed="true"] [lang="ar"]')).toHaveText('١٤ رجب');
 });
 
 test('the phone menu has Today in place of Surahs, which is on the home page', async ({ browser }) => {
