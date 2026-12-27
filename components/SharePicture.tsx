@@ -3,22 +3,25 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Download, Share2, X } from "lucide-react";
 import { drawCard, type Card } from "@/lib/share-image";
 import { useApp, useUI } from "./store";
+import { interfaceLanguage } from "@/lib/ui";
+import { plain } from "@/lib/content";
 
 export type ShareCard = Omit<Card, "brand" | "site">;
+export type ShareLanguage = "bn" | "en";
 /** `path` is the page the shared text links to; `name` is the saved file's name. */
-type Props = { card: ShareCard; path: string; name: string; alt: string; onClose: () => void };
+type Props = { card: (language: ShareLanguage) => ShareCard; verseKey?: string; path: string; name: string; onClose: () => void };
 
 /** Shows a card as a picture; Share sends it to WhatsApp, Instagram and others. */
-export default function SharePicture({ card, path, name, alt, onClose }: Props) {
-  const { notify } = useApp();
+export default function SharePicture({ card, verseKey, path, name, onClose }: Props) {
+  const { notify, p } = useApp();
   const { t } = useUI();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
-  const [failed, setFailed] = useState(false);
-  const title = card.heading ?? card.reference;
-  // The card is rebuilt on every render of the caller; only its words matter.
-  const content = JSON.stringify(card);
+  const [language, setLanguage] = useState<ShareLanguage>(p.language);
+  const [result, setResult] = useState<{ key: string; file: File; url: string } | { key: string }>();
+  const selected = card(language);
+  const title = selected.heading ?? selected.reference;
+  const content = JSON.stringify(selected);
+  const key = JSON.stringify([language, name, verseKey, content]);
 
   useEffect(() => {
     const panel = dialog.current;
@@ -30,27 +33,41 @@ export default function SharePicture({ card, path, name, alt, onClose }: Props) 
   useEffect(() => {
     let url = "";
     let cancelled = false;
-    drawCard({ ...(JSON.parse(content) as ShareCard), brand: "নূরপাঠ", site: location.host })
+    async function renderPicture() {
+      const words = JSON.parse(content) as ShareCard;
+      if (language === "en" && verseKey) {
+        const { surahs } = await import("@/data/share-pickthall.json");
+        const [surah, ayah] = verseKey.split(":").map(Number);
+        const translation = surahs[surah - 1]?.[ayah - 1];
+        if (!translation) throw new Error("English translation unavailable");
+        words.translation = plain(translation);
+        words.note = "English translation: M. Pickthall";
+      }
+      return drawCard({ ...words, brand: language === "bn" ? "নূরপাঠ" : "Noorpath", site: location.host });
+    }
+    renderPicture()
       .then((blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
-        setPreview(url);
-        setFile(new File([blob], `noorpath-${name}.png`, { type: "image/png" }));
+        setResult({ key, url, file: new File([blob], `noorpath-${name}-${language}.png`, { type: "image/png" }) });
       })
-      .catch(() => !cancelled && setFailed(true));
+      .catch(() => !cancelled && setResult({ key }));
     return () => {
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [content, name]);
+  }, [content, key, language, name, verseKey]);
 
-  const [copied, setCopied] = useState(false);
+  const image = result?.key === key && "file" in result ? result : null;
+  const file = image?.file;
+  const [copiedFile, setCopiedFile] = useState<File>();
+  const copied = !!file && copiedFile === file;
   const canCopy = !!file && typeof ClipboardItem !== "undefined" && !!navigator.clipboard?.write;
   async function copy() {
     if (!file) return;
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": file })]);
-      setCopied(true);
+      setCopiedFile(file);
       notify(t("ছবি কপি হয়েছে — যেকোনো জায়গায় পেস্ট করুন।", "Picture copied — paste it anywhere."));
     } catch {
       notify(t("কপি করা যায়নি। ছবিটি সেভ করুন।", "Could not copy. Save the picture instead."));
@@ -69,25 +86,29 @@ export default function SharePicture({ card, path, name, alt, onClose }: Props) 
   }
 
   function save() {
-    if (!file || !preview) return;
+    if (!image) return;
     const a = document.createElement("a");
-    a.href = preview;
-    a.download = file.name;
+    a.href = image.url;
+    a.download = image.file.name;
     a.click();
     notify(t("ছবি সেভ হয়েছে।", "Picture saved."));
   }
 
   return (
     <dialog ref={dialog} className="listen-picker share-ayah" aria-labelledby="share-title" onClose={onClose}>
-      <div className="picker-heading">
+      <div className="picker-heading share-heading">
         <h2 id="share-title">{t("ছবি হিসেবে শেয়ার করুন", "Share as a picture")}</h2>
+        <div className="share-language" role="group" aria-label={t("ছবির ভাষা", "Picture language")}>
+          <button type="button" lang="bn" aria-pressed={language === "bn"} onClick={() => setLanguage("bn")}>বাংলা</button>
+          <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>EN</button>
+        </div>
         <button className="icon-btn" aria-label={t("বন্ধ করুন", "Close")} onClick={() => dialog.current?.close()}><X size={22} /></button>
       </div>
       <div className="share-preview" role="status" aria-live="polite">
-        {preview ? (
+        {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt={alt} width={1080} height={1350} />
-        ) : failed ? t("ছবি তৈরি করা যায়নি।", "Could not make the picture.") : t("ছবি তৈরি হচ্ছে…", "Making the picture…")}
+          <img src={image.url} lang={language} alt={`${title} — ${interfaceLanguage(language).t("শেয়ারের ছবি", "picture to share")}`} width={1080} height={1350} />
+        ) : result?.key === key ? t("ছবি তৈরি করা যায়নি।", "Could not make the picture.") : t("ছবি তৈরি হচ্ছে…", "Making the picture…")}
       </div>
       <div className="share-actions">
         {canShare && (

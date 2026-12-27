@@ -25,7 +25,7 @@ test('the verse of the day loads one ayah and can be shared as a picture', async
   expect(await page.evaluate(async () => (await navigator.clipboard.read())[0]?.types)).toContain('image/png');
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Save picture' }).click();
-  expect((await download).suggestedFilename()).toMatch(/^noorpath-\d+-\d+\.png$/);
+  expect((await download).suggestedFilename()).toMatch(/^noorpath-\d+-\d+-en\.png$/);
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
 });
@@ -37,6 +37,8 @@ test('an ayah in the reader can be shared and a whole surah marked as read', asy
   await page.getByRole('button', { name: 'Share verse 2 as a picture' }).click();
   const dialog = page.getByRole('dialog', { name: 'Share as a picture' });
   await expect(dialog.getByRole('img', { name: /Al-Ikhlas · 112:2|112:2/ })).toBeVisible();
+  await dialog.getByRole('button', { name: 'বাংলা', exact: true }).click();
+  await expect(dialog.getByRole('img', { name: /আল-ইখলাস · ১১২:২/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('button', { name: 'Download for offline' })).toBeVisible();

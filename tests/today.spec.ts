@@ -50,6 +50,19 @@ test('every kind of card can be copied and shared as a picture', async ({ page, 
     const picture = page.getByRole('dialog').getByRole('img');
     await expect(picture).toBeVisible();
     expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1080);
+    const bengaliPicture = await picture.getAttribute('src');
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'EN', exact: true }).click();
+    await expect(picture).toHaveAttribute('lang', 'en');
+    await expect(picture).not.toHaveAttribute('src', bengaliPicture!);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      dialog.getByRole('button', { name: 'ছবি সেভ করুন' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toMatch(/-en\.png$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await dialog.getByRole('button', { name: 'বাংলা', exact: true }).click();
+    await expect(picture).toHaveAttribute('lang', 'bn');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
   }

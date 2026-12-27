@@ -4,6 +4,7 @@ import type { Progress } from "./progress";
 export function interfaceLanguage(language: Progress["language"]) {
   const english = language === "en";
   return {
+    language,
     english,
     t: (bengali: string, englishText: string) => english ? englishText : bengali,
     number: (value: string | number) => english ? String(value) : bn(value),

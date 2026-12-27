@@ -1,5 +1,7 @@
 # নূরপাঠ · Noorpath
 
+English ayah share images use M. Pickthall’s translation ([Quran.com, resource 19](https://api.quran.com/api/v4/quran/translations/19?fields=verse_key)). Refresh the bundled text with `node scripts/share-translations.mjs`.
+
 A Bengali-first Quran reader and vocabulary practice app. Read Arabic, study a published Bengali translation, and listen to all 114 surahs without credentials. Every surah has word-by-word Bengali meanings and Bangla ayah pronunciation; each ayah also offers published Bengali tafsir and a hifz (memorisation) mode.
 
 ## Run locally

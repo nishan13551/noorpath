@@ -10,7 +10,8 @@ import { hadith } from "@/lib/hadith";
 import { dayInfo, dhakaDay, dhakaNoon, shiftDay, upcoming } from "@/lib/hijri";
 import { cities, dhakaTime, prayerTimes, type CityId } from "@/lib/ramadan";
 import { hijriMonths, landmarks, planFor, type Fast, type HadithId, type HijriDay, type Task, type Text } from "@/lib/today";
-import type { ShareCard } from "./SharePicture";
+import { interfaceLanguage } from "@/lib/ui";
+import type { ShareCard, ShareLanguage } from "./SharePicture";
 import { useApp, useUI, useVerse } from "./store";
 import { useNow } from "./useNow";
 
@@ -21,29 +22,41 @@ function englishHijri({ day, month, year }: HijriDay) {
   return `${day} ${hijriMonths[month - 1].en} ${year} AH`;
 }
 
+function hijriName(date: HijriDay, language: ShareLanguage) {
+  const { number } = interfaceLanguage(language);
+  return language === "en" ? englishHijri(date)
+    : `${number(date.day)} ${hijriMonths[date.month - 1].bn} ${number(date.year)} হিজরি`;
+}
+
+function localizedVerseName(key: string, language: ShareLanguage) {
+  const { t, number, surah } = interfaceLanguage(language);
+  return `${t("সূরা", "Surah")} ${surah(Number(key.split(":")[0]))} · ${number(key)}`;
+}
+
 function useText() {
-  const { t, number, surah, english } = useUI();
+  const { t, number, surah, english, language } = useUI();
   return {
     t, number, surah, english,
     say: ({ bn, en }: Text) => t(bn, en),
-    hijri: (date: HijriDay) => t(`${number(date.day)} ${hijriMonths[date.month - 1].bn} ${number(date.year)} হিজরি`, englishHijri(date)),
-    verseName: (key: string) => `${t("সূরা", "Surah")} ${surah(Number(key.split(":")[0]))} · ${number(key)}`,
+    hijri: (date: HijriDay) => hijriName(date, language),
+    verseName: (key: string) => localizedVerseName(key, language),
   };
 }
 const verseLink = (key: string) => `/surah/${key.replace(":", "#a")}`;
 const meaningOf = (verse: Verse) => (verse.translations[0] ? plain(verse.translations[0].text).trim() : "");
 
 /** The two buttons on every card: share it as a picture, or copy its words. */
-function CardActions({ card, path, name, label, disabled, children }: {
-  card: ShareCard; path: string; name: string; label: string; disabled?: boolean; children?: ReactNode;
+function CardActions({ card, path, name, label, verseKey, disabled, children }: {
+  card: (language: ShareLanguage) => ShareCard; path: string; name: string; label: string; verseKey?: string; disabled?: boolean; children?: ReactNode;
 }) {
   const { notify } = useApp();
-  const { t } = useUI();
+  const { t, language } = useUI();
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   async function copy() {
-    const source = [card.reference, card.note].filter(Boolean).join(" — ");
-    const text = [card.heading, card.detail, card.arabic, card.translation, source, `${location.origin}${path}`].filter(Boolean).join("\n\n");
+    const { heading, detail, arabic, translation, reference, note } = card(language);
+    const source = [reference, note].filter(Boolean).join(" — ");
+    const text = [heading, detail, arabic, translation, source, `${location.origin}${path}`].filter(Boolean).join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -58,7 +71,7 @@ function CardActions({ card, path, name, label, disabled, children }: {
       {children}
       <button className="icon-btn" disabled={disabled} aria-label={`${t("কপি করুন", "Copy")}: ${label}`} onClick={copy}>{copied ? <Check /> : <Copy />}</button>
       <button className="icon-btn" disabled={disabled} aria-label={`${t("ছবি হিসেবে শেয়ার করুন", "Share as a picture")}: ${label}`} onClick={() => setSharing(true)}><Share2 /></button>
-      {sharing && <SharePicture card={card} path={path} name={name} alt={`${label} — ${t("শেয়ারের ছবি", "picture to share")}`} onClose={() => setSharing(false)} />}
+      {sharing && <SharePicture card={card} verseKey={verseKey} path={path} name={name} onClose={() => setSharing(false)} />}
     </div>
   );
 }
@@ -90,12 +103,19 @@ function HadithBody({ id }: { id: HadithId }) {
 }
 
 function HadithCard({ id }: { id: HadithId }) {
-  const item = useHadith(id);
+  const { say } = useText();
+  const item = hadith(id);
   return (
     <article className="today-card">
       <HadithBody id={id} />
-      <CardActions name={`hadith-${id}`} path="/today" label={item.reference}
-        card={{ heading: item.kind, arabic: item.ar, translation: item.text, reference: item.reference, note: item.grade, grow: true }} />
+      <CardActions name={`hadith-${id}`} path="/today" label={say(item.source)}
+        card={(language) => ({
+          heading: item.told
+            ? interfaceLanguage(language).t("সাহাবির বর্ণনা", "A Companion's report")
+            : interfaceLanguage(language).t("নবী ﷺ বলেছেন", "The Prophet ﷺ said"),
+          arabic: item.ar, translation: item[language], reference: item.source[language],
+          note: item.grade[language], grow: true,
+        })} />
     </article>
   );
 }
@@ -124,8 +144,8 @@ function VerseCard({ verseKey }: { verseKey: string }) {
   return (
     <article className="today-card" aria-busy={!verse}>
       <VerseBody verseKey={verseKey} verse={verse} />
-      <CardActions name={verseKey.replace(":", "-")} path={verseLink(verseKey)} label={name} disabled={!verse}
-        card={{ arabic: verse?.text_uthmani ?? "", translation: verse ? meaningOf(verse) : "", reference: name, grow: true }}>
+      <CardActions name={verseKey.replace(":", "-")} path={verseLink(verseKey)} label={name} verseKey={verseKey} disabled={!verse}
+        card={(language) => ({ arabic: verse?.text_uthmani ?? "", translation: verse ? meaningOf(verse) : "", reference: localizedVerseName(verseKey, language), grow: true })}>
         <button className="icon-btn" disabled={!verse} aria-label={`${t("শুনুন", "Play")}: ${name}`} onClick={() => verse && play([verse], 0, false, p.reciter)}><Play /></button>
         <button className="icon-btn" disabled={!verse} aria-pressed={p.bookmarks.includes(verseKey)} aria-label={`${t("বুকমার্ক", "Bookmark")}: ${name}`} onClick={() => toggle("bookmarks", verseKey)}><Bookmark /></button>
       </CardActions>
@@ -143,10 +163,12 @@ function TaskRow({ task, done, onToggle, avoid }: { task: Task; done?: boolean; 
   const title = say(task);
   const detail = task.detail && say(task.detail);
   const source = task.hadith && hadith(task.hadith);
-  const { english } = useUI();
-  const card: ShareCard = source
-    ? { arabic: source.ar, translation: english ? source.en : source.bn, reference: say(source.source), note: say(source.grade) }
-    : { arabic: verse?.text_uthmani ?? "", translation: verse ? meaningOf(verse) : "", reference: task.verse ? verseName(task.verse) : "" };
+  function card(language: ShareLanguage): ShareCard {
+    const evidence = source
+      ? { arabic: source.ar, translation: source[language], reference: source.source[language], note: source.grade[language] }
+      : { arabic: verse?.text_uthmani ?? "", translation: verse ? meaningOf(verse) : "", reference: task.verse ? localizedVerseName(task.verse, language) : "" };
+    return { heading: task[language], detail: task.detail?.[language], ...evidence, grow: true };
+  }
   return (
     <li className={`today-task${done ? " done" : ""}${avoid ? " avoid" : ""}`}>
       <div className="today-task-row">
@@ -165,7 +187,7 @@ function TaskRow({ task, done, onToggle, avoid }: { task: Task; done?: boolean; 
             {task.href && <Link href={task.href} prefetch={false} className="today-open"><BookOpen size={15} aria-hidden="true" /> {t("খুলুন", "Open")}<span className="sr-only">: {title}</span></Link>}
           </div>
         </div>
-        <CardActions name={task.id} path="/today" label={title} disabled={!task.hadith && !!task.verse && !verse} card={{ heading: title, detail, ...card, grow: true }} />
+        <CardActions name={task.id} path="/today" label={title} verseKey={source ? undefined : task.verse} disabled={!task.hadith && !!task.verse && !verse} card={card} />
       </div>
       {open && (
         <div className="today-evidence">
@@ -201,7 +223,8 @@ export default function Today() {
   const times = prayerTimes(dhakaNoon(day), city);
   const night = isToday && now >= times.maghrib;
   const date = (key: string, options: Intl.DateTimeFormatOptions) => dhakaNoon(key).toLocaleDateString(locale, { timeZone: "Asia/Dhaka", ...options });
-  const longDate = date(day, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const longDateOptions = { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" } as const;
+  const longDate = date(day, longDateOptions);
   const hadiths = allHadiths ? plan.hadiths : plan.hadiths.slice(0, HADITHS_SHOWN);
 
   const ticked = p.today.day === today ? p.today.done : [];
@@ -266,7 +289,11 @@ export default function Today() {
           <article key={`${day}-${item.id}`}>
             <div><h3>{say(item)}</h3><p>{say(item.about)}</p></div>
             <CardActions name={item.id} path="/today" label={say(item)}
-              card={{ heading: say(item), detail: say(item.about), arabic: "", translation: "", reference: item.moon ? hijri(info.hijri) : longDate, grow: true }} />
+               card={(language) => ({
+                 heading: item[language], detail: item.about[language], arabic: "", translation: "",
+                 reference: item.moon ? hijriName(info.hijri, language) : dhakaNoon(day).toLocaleDateString(language === "bn" ? "bn-BD" : "en-GB", longDateOptions),
+                 grow: true,
+               })} />
           </article>
         ))}
         {plan.notes.map((note) => <p key={note.en}>{say(note)}</p>)}
