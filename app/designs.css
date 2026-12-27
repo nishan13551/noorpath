@@ -596,10 +596,9 @@
 .today-week button { display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-elevated); color: var(--text); line-height: 1.35; }
 .today-week span { font-size: 12.5px; }
 .today-week strong { font-size: 19px; }
-.today-hijri-ar { font-family: "Amiri Quran", serif; }
 .today-page .page-header .kicker { flex-wrap: wrap; }
-.today-page .kicker .today-hijri-ar { font-size: 16px; letter-spacing: 0; }
-.today-week small { max-width: 100%; color: var(--text-muted); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.today-page .kicker .today-hijri-en { text-transform: none; letter-spacing: 0; }
+.today-week small { max-width: 100%; color: var(--text-muted); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
 .today-week button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .today-week button[aria-pressed="true"] small { color: inherit; }
 .today-back { justify-self: start; }

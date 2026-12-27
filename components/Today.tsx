@@ -16,14 +16,17 @@ import { useNow } from "./useNow";
 
 const SharePicture = dynamic(() => import("./SharePicture"), { ssr: false });
 const HADITHS_SHOWN = 4;
-const arabicNumber = new Intl.NumberFormat("ar-u-nu-arab", { useGrouping: false });
+
+function englishHijri({ day, month, year }: HijriDay) {
+  return `${day} ${hijriMonths[month - 1].en} ${year} AH`;
+}
 
 function useText() {
   const { t, number, surah, english } = useUI();
   return {
     t, number, surah, english,
     say: ({ bn, en }: Text) => t(bn, en),
-    hijri: ({ day, month, year }: HijriDay) => t(`${number(day)} ${hijriMonths[month - 1].bn} ${number(year)} হিজরি`, `${day} ${hijriMonths[month - 1].en} ${year} AH`),
+    hijri: (date: HijriDay) => t(`${number(date.day)} ${hijriMonths[date.month - 1].bn} ${number(date.year)} হিজরি`, englishHijri(date)),
     verseName: (key: string) => `${t("সূরা", "Surah")} ${surah(Number(key.split(":")[0]))} · ${number(key)}`,
   };
 }
@@ -181,7 +184,7 @@ const fastIcons: Record<Fast["kind"], Text> = {
 
 export default function Today() {
   const { p, set, ready } = useApp();
-  const { t, number, say, hijri } = useText();
+  const { t, number, say, hijri, english } = useText();
   const now = useNow(30_000);
   const [picked, setPicked] = useState<string | null>(null);
   const [allHadiths, setAllHadiths] = useState(false);
@@ -234,7 +237,7 @@ export default function Today() {
       <header className="page-header">
         <p className="kicker">
           <CalendarDays size={14} aria-hidden="true" /> {hijri(info.hijri)}
-          <span className="today-hijri-ar" lang="ar" dir="rtl">{arabicNumber.format(info.hijri.day)} {hijriMonths[info.hijri.month - 1].ar} {arabicNumber.format(info.hijri.year)} هـ</span>
+          {!english && <span className="today-hijri-en" lang="en">{englishHijri(info.hijri)}</span>}
         </p>
         <h1>{isToday ? t("আজ", "Today") : date(day, { weekday: "long" })}</h1>
         <p className="subtitle">{longDate}</p>
@@ -248,7 +251,7 @@ export default function Today() {
             <button key={key} aria-pressed={key === day} aria-label={`${civil} · ${hijri(lunar)}`} onClick={() => show(key)}>
               <span>{key === today ? t("আজ", "Today") : date(key, { weekday: "short" })}</span>
               <strong>{date(key, { day: "numeric" })}</strong>
-              <small className="today-hijri-ar" lang="ar" dir="rtl">{arabicNumber.format(lunar.day)} {hijriMonths[lunar.month - 1].ar}</small>
+              <small lang="en">{lunar.day} {hijriMonths[lunar.month - 1].en}</small>
             </button>
           );
         })}
