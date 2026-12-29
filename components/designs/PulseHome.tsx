@@ -3,7 +3,7 @@ import { InstallCard } from "../InstallApp";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Layers, List, Moon, ListMusic, Pause, Play, Plus, Share2, Sparkles, Trash2 } from "lucide-react";
+import { Ban, BookMarked, Bookmark, BookOpen, Check, ChevronRight, Layers, List, Moon, ListMusic, Pause, Play, Plus, Share2, Sparkles, Trash2 } from "lucide-react";
 import PlayerArt, { usePlayerArt } from "./PlayerArt";
 import { chapters, featured, plain, reciters, type Verse } from "@/lib/content";
 import { dayKey } from "@/lib/progress";
@@ -138,6 +138,16 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
               <button className="pulse-art-next" onClick={art.next}
                 aria-label={t(`পরের পটভূমি (এখন: ${art.current.bn})`, `Next background (now: ${art.current.en})`)}
                 title={t(`পরের পটভূমি · এখন: ${art.current.bn}`, `Next background · now: ${art.current.en}`)}>
+                <Sparkles size={18} aria-hidden="true" />
+              </button>
+            )}
+            {art.current && (
+              <button className="pulse-art-next" onClick={art.off} aria-label={t("পটভূমি বন্ধ করুন", "Turn off the background")} title={t("পটভূমি বন্ধ করুন", "Turn off the background")}>
+                <Ban size={18} aria-hidden="true" />
+              </button>
+            )}
+            {art.ready && art.mode === "plain" && (
+              <button className="pulse-art-next" onClick={art.on} aria-label={t("পটভূমি চালু করুন", "Turn on the background")} title={t("পটভূমি চালু করুন", "Turn on the background")}>
                 <Sparkles size={18} aria-hidden="true" />
               </button>
             )}

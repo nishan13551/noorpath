@@ -22,6 +22,14 @@ test('the home player background shuffles, moves on with the button, and can be 
   await next.click();
   await expect.poll(async () => (await stored()).theme).not.toBe(before);
 
+  // The card's own off button turns the background off, and back on.
+  await hero.getByRole('button', { name: 'Turn off the background' }).click();
+  await expect(art).toHaveCount(0);
+  await expect(next).toHaveCount(0);
+  await hero.getByRole('button', { name: 'Turn on the background' }).click();
+  await expect(art).toBeVisible();
+  expect((await stored()).mode).toBe('shuffle');
+
   // Settings: plain removes the moving background and the button.
   await page.getByRole('button', { name: 'Settings' }).click();
   const settings = page.locator('#pulse-settings');

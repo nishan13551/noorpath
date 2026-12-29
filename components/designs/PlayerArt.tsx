@@ -23,7 +23,8 @@ export function usePlayerArt() {
   }, [ready, now, mode, at, known, set]);
   const current = ready && mode !== "plain" ? artThemes.find(({ id }) => id === theme) ?? null : null;
   const next = () => set((o) => ({ ...o, art: { ...o.art, theme: pickArt(o.art.theme), at: Date.now() } }));
-  return { mode, current, next };
+  const setMode = (mode: "shuffle" | "plain") => set((o) => ({ ...o, art: { ...o.art, mode, at: mode === "shuffle" ? Date.now() : o.art.at } }));
+  return { mode, ready, current, next, off: () => setMode("plain"), on: () => setMode("shuffle") };
 }
 
 /** Draws the theme behind the card, pausing while it is off screen or the tab is hidden. */
