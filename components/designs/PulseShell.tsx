@@ -281,7 +281,19 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
   const caption = found ?? (lastFits ? last : undefined);
   const verseKey = caption ? `${deck.id}:${caption.ayah}` : "";
   const [sharing, setSharing] = useState(false);
-  const close = () => dialog.current?.close();
+  // Slide the sheet away before closing it, so it leaves the way it came in.
+  const closing = useRef(false);
+  function close() {
+    const sheet = dialog.current;
+    if (!sheet || closing.current) return;
+    closing.current = true;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return sheet.close();
+    sheet.classList.add("closing");
+    setTimeout(() => sheet.close(), 260);
+  }
+  // Only a change of verse animates; the first verse arrives with the sheet itself.
+  const [firstVerse, setFirstVerse] = useState("");
+  if (!firstVerse && verseKey) setFirstVerse(verseKey);
   const versePanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (versePanel.current) versePanel.current.scrollTop = 0;
@@ -290,6 +302,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
 
   return (
     <dialog ref={dialog} className="pulse-now" aria-labelledby="pulse-now-title" onClose={onClose}
+      onCancel={(event) => { event.preventDefault(); close(); }}
       onTouchStart={dragStart} onTouchMove={dragMove} onTouchEnd={dragEnd} onTouchCancel={dragEnd}
       style={{ "--hue": surahHue(deck.id) } as React.CSSProperties}>
       <div ref={inner} className="pulse-now-inner" tabIndex={-1}>
@@ -301,7 +314,7 @@ function NowPlaying({ onClose }: { onClose: () => void }) {
         </header>
         <div ref={versePanel} className="pulse-now-art" role="region" tabIndex={0} aria-label={t("আয়াত ও বাংলা অর্থ", "Ayah and Bengali meaning")}>
           {caption ? (
-            <div className="pulse-now-verse" key={caption.ayah} aria-live="polite">
+            <div className={`pulse-now-verse${firstVerse && verseKey !== firstVerse ? " fresh" : ""}`} key={caption.ayah} aria-live="polite">
               <div className="pulse-now-verse-bar">
                 <span className="pulse-now-ayahno">{t("আয়াত", "Ayah")} {number(caption.ayah)}</span>
                 <button className="icon-btn" aria-pressed={p.bookmarks.includes(verseKey)} disabled={!ready}
