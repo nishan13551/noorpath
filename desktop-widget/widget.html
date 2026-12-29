@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noorpath Player</title>
+<style>
+  @font-face { font-family: Oxanium; src: url(fonts/Oxanium-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: Oxanium; src: url(fonts/Oxanium-Medium.ttf); font-weight: 500; }
+  @font-face { font-family: Oxanium; src: url(fonts/Oxanium-SemiBold.ttf); font-weight: 600; }
+  @font-face { font-family: "Geist Mono"; src: url(fonts/GeistMono-Medium.ttf); font-weight: 500; }
+  /* Slate's palette (Skins/Slate/@Resources/variables.inc). */
+  :root {
+    --accent: 110 185 172; --card: rgb(26 28 34 / .55); --stroke: rgb(255 255 255 / .05); --bevel: rgb(255 255 255 / .08);
+    --text: rgb(242 245 250); --text-2: rgb(195 202 214 / .92); --faint: rgb(155 164 178 / .78);
+    --mono: "Geist Mono", Consolas, monospace; --arabic: "Arabic Typesetting", "Traditional Arabic", "Segoe UI", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; user-select: none; }
+  body { font: 500 12px/1.35 Oxanium, "Segoe UI", sans-serif; color: var(--text); }
+  button, input, select { font: inherit; color: inherit; }
+  button { display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .card {
+    position: relative; display: flex; flex-direction: column; height: 100%; padding: 11px 14px 12px; overflow: hidden;
+    border-radius: 8px; background: var(--card); border: 1px solid var(--stroke); box-shadow: inset 0 1px 0 var(--bevel);
+  }
+  .head { display: flex; align-items: center; gap: 8px; height: 22px; margin-bottom: 6px; cursor: grab; }
+  .head .logo { width: 18px; height: 18px; color: rgb(var(--accent)); }
+  .head .logo svg { width: 18px; height: 18px; }
+  .kicker { flex: 1; font-size: 10.5px; letter-spacing: .4px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kicker b { color: rgb(var(--accent)); font-weight: 500; }
+  .icon { width: 22px; height: 22px; border-radius: 5px; color: var(--text-2); }
+  .icon:hover:not(:disabled) { background: rgb(255 255 255 / .08); color: var(--text); }
+  .icon.on { color: rgb(var(--accent)); }
+  .icon svg { width: 14px; height: 14px; }
+
+  .title { display: flex; align-items: baseline; gap: 8px; }
+  .title h1 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title .ar { font-family: var(--arabic); font-size: 21px; line-height: 1; color: var(--text-2); }
+  .sub { display: flex; justify-content: space-between; gap: 8px; margin-top: 1px; color: var(--text-2); font-size: 11px; }
+  .sub span:last-child { font-family: var(--mono); color: var(--faint); font-size: 10.5px; }
+  .ayah { height: 34px; margin: 6px 0 2px; font-family: var(--arabic); font-size: 21px; line-height: 34px; text-align: center; direction: rtl;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); transition: opacity .3s; }
+  .ayah.dim { opacity: .45; }
+
+  .seek { position: relative; height: 14px; margin-top: 2px; cursor: pointer; }
+  .seek::before, .seek .fill { content: ""; position: absolute; left: 0; top: 6px; height: 2px; border-radius: 2px; }
+  .seek::before { right: 0; background: rgb(255 255 255 / .14); }
+  .seek .fill { background: rgb(var(--accent)); }
+  .seek .knob { position: absolute; top: 3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgb(var(--accent)); box-shadow: 0 0 0 3px rgb(var(--accent) / .18); }
+  .times { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--faint); }
+
+  .transport { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; padding: 0 4px; }
+  .transport .icon { width: 30px; height: 30px; border-radius: 7px; }
+  .transport .icon svg { width: 17px; height: 17px; }
+  .play { width: 40px; height: 40px; border-radius: 50%; background: rgb(var(--accent) / .16); color: rgb(var(--accent)); border: 1px solid rgb(var(--accent) / .45); }
+  .play:hover:not(:disabled) { background: rgb(var(--accent) / .26); }
+  .play svg { width: 18px; height: 18px; fill: currentColor; stroke: none; }
+  .badge { position: relative; }
+  .badge[data-mode="one"]::after { content: "1"; position: absolute; right: 2px; bottom: 1px; font: 600 8px var(--mono); }
+  .badge[data-mode="off"] { color: var(--faint); }
+
+  /* Two columns: the player on the left, surah / reciter / volume on the right. */
+  .body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  .player { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .player .ayah { height: 46px; line-height: 46px; font-size: 24px; }
+  .side { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding-left: 18px; border-left: 1px solid rgb(255 255 255 / .07); }
+  .field { display: grid; gap: 5px; }
+  .field > span { font-size: 10px; letter-spacing: .6px; color: var(--faint); }
+  .control { display: flex; align-items: center; height: 32px; border: 1px solid rgb(255 255 255 / .1); border-radius: 6px; background: rgb(0 0 0 / .22); }
+  .control:focus-within { border-color: rgb(var(--accent) / .6); }
+  .find { flex: 1; min-width: 0; height: 100%; padding: 0 10px; border: 0; background: none; outline: none; font-size: 12.5px; }
+  .find::placeholder { color: var(--text); }
+  .find:focus::placeholder { color: var(--faint); }
+  .control .icon { width: 28px; height: 28px; color: var(--faint); }
+  .control select { flex: 1; min-width: 0; height: 100%; padding: 0 6px; border: 0; background: none; outline: none; font-size: 12.5px; cursor: pointer; }
+  .control select option { background: #1a1c22; }
+  .vol { display: flex; align-items: center; gap: 8px; height: 32px; }
+  .vol .icon { width: 28px; height: 28px; }
+  .vol .icon svg { width: 16px; height: 16px; }
+  .vol input { flex: 1; min-width: 0; accent-color: rgb(var(--accent)); }
+  .vol output { width: 36px; font-family: var(--mono); font-size: 11px; color: var(--text-2); text-align: right; }
+  /* The surah dropdown opens over the reciter and volume rows. */
+  .list { position: absolute; left: 18px; right: 0; top: 62px; bottom: 0; z-index: 4; display: none; margin: 0; padding: 4px; overflow-y: auto; list-style: none;
+    border-radius: 7px; background: rgb(20 22 27 / .97); border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 8px 24px rgb(0 0 0 / .4);
+    scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .18) transparent; }
+  .side.open .list { display: block; }
+  .list li { display: flex; align-items: center; gap: 8px; height: 26px; padding: 0 6px; border-radius: 5px; cursor: pointer; }
+  .list li:hover, .list li.sel { background: rgb(255 255 255 / .07); }
+  .list li.now { color: rgb(var(--accent)); }
+  .list .n { width: 22px; font-family: var(--mono); font-size: 10px; color: var(--faint); text-align: right; }
+  .list .name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .list .ar { font-family: var(--arabic); font-size: 16px; line-height: 1; color: var(--text-2); }
+  .list .empty { color: var(--faint); cursor: default; }
+
+  .menu { position: absolute; right: 10px; top: 34px; z-index: 5; display: none; min-width: 170px; padding: 4px; border-radius: 7px;
+    background: rgb(20 22 27 / .97); border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 8px 24px rgb(0 0 0 / .4); }
+  .menu.open { display: block; }
+  .menu button { display: flex; justify-content: space-between; width: 100%; height: 26px; padding: 0 8px; border-radius: 5px; font-size: 11.5px; text-align: left; }
+  .menu button:hover { background: rgb(255 255 255 / .08); }
+  .menu .check { color: rgb(var(--accent)); }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="head pywebview-drag-region" id="head">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></span>
+    <span class="kicker pywebview-drag-region" id="kicker"><b>NOORPATH</b> · Quran</span>
+    <button class="icon" id="menuBtn" title="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+  </div>
+
+  <div class="body">
+  <div class="player">
+    <div class="title"><h1 id="name">—</h1><span class="ar" id="nameAr"></span></div>
+    <div class="sub"><span id="reciterName"></span><span id="detail"></span></div>
+    <div class="ayah dim" id="ayah"></div>
+    <div class="seek" id="seek"><span class="fill" id="fill"></span><span class="knob" id="knob"></span></div>
+    <div class="times"><span id="elapsed">0:00</span><span id="total">—:—</span></div>
+    <div class="transport">
+      <button class="icon" id="shuffleBtn" title="Shuffle"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+      <button class="icon" id="prevBtn" title="Previous (P)"><svg viewBox="0 0 24 24"><path d="M19 20 9 12l10-8zM5 19V5"/></svg></button>
+      <button class="play" id="playBtn" title="Play / pause (Space)"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4v16l13-8z"/></svg></button>
+      <button class="icon" id="nextBtn" title="Next (N)"><svg viewBox="0 0 24 24"><path d="m5 4 10 8-10 8zM19 5v14"/></svg></button>
+      <button class="icon badge" id="repeatBtn" title="Repeat"><svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
+    </div>
+  </div>
+
+  <div class="side" id="side">
+    <div class="field">
+      <span>SURAH</span>
+      <div class="control">
+        <input class="find" id="find" spellcheck="false" autocomplete="off" aria-label="Surah: type to search">
+        <button class="icon" id="surahBtn" tabindex="-1" title="All 114 surahs"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      </div>
+    </div>
+    <ul class="list" id="list"></ul>
+    <label class="field">
+      <span>RECITER</span>
+      <div class="control"><select id="reciter"></select></div>
+    </label>
+    <div class="field">
+      <span>VOLUME</span>
+      <div class="vol">
+        <button class="icon" id="muteBtn" title="Mute (M)"><svg viewBox="0 0 24 24" id="volIcon"></svg></button>
+        <input type="range" id="volume" min="0" max="1" step="0.01" aria-label="Volume">
+        <output id="volPct"></output>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="menu" id="menu">
+    <button id="mSite">Open Noorpath website</button>
+    <button id="mRead">Read this surah</button>
+    <button id="mStartup">Start with Windows <span class="check" id="startupCheck"></span></button>
+    <button id="mClose">Close widget</button>
+  </div>
+</div>
+<audio id="audio" preload="none"></audio>
+
+<script>
+// Same recordings as the Noorpath site (lib/content.ts): QuranicAudio full-surah files.
+const RECITERS = {
+  "7": ["Mishary Alafasy", "qdc/mishari_al_afasy/murattal/{n}"],
+  "3": ["Abdur-Rahman As-Sudais", "qdc/abdurrahmaan_as_sudais/murattal/{n}"],
+  "10": ["Saud Ash-Shuraim", "qdc/saud_ash-shuraym/murattal/{nnn}"],
+  "8": ["Yasser Al-Dossary", "quran/yasser_ad-dussary//{nnn}"],
+  "6": ["Mahmoud Khalil Al-Husary", "qdc/khalil_al_husary/murattal/{n}"],
+  "9": ["Muhammad Siddiq Al-Minshawi", "qdc/siddiq_minshawi/murattal/{n}"],
+  "2": ["Abdul Basit (Murattal)", "qdc/abdul_baset/murattal/{n}"],
+  "1": ["Abdul Basit (Mujawwad)", "qdc/abdul_baset/mujawwad/{n}"],
+  "4": ["Abu Bakr Ash-Shatri", "qdc/abu_bakr_shatri/murattal/{n}"],
+  "5": ["Hani Ar-Rifai", "qdc/hani_ar_rifai/murattal/{n}"],
+  "12": ["Al-Husary (teaching, slow)", "qdc/khalil_al_husary/muallim/{n}"],
+  "168": ["Al-Minshawi (with children)", "qdc/siddiq_minshawi/kids_repeat/{n}"],
+};
+const ORDER = ["7", "3", "10", "8", "6", "9", "2", "1", "4", "5", "12", "168"];
+const stream = (id, r) => "https://download.quranicaudio.com/" + RECITERS[r][1].replace("{nnn}", String(id).padStart(3, "0")).replace("{n}", id) + ".mp3";
+const $ = (id) => document.getElementById(id);
+const audio = $("audio");
+const clock = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const ICONS = {
+  play: '<path d="M7 4v16l13-8z"/>',
+  pause: '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>',
+  vol: '<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>',
+  mute: '<path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/>',
+};
+
+const KEY = "noorpath-widget";
+const state = Object.assign({ id: 36, reciter: "7", t: 0, volume: 0.8, repeat: "all", shuffle: false, recent: [] }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+let chapters = [], captions = null, loaded = false, played = [], lastSaved = 0, selected = 0, started = false;
+
+function api() { return window.pywebview && window.pywebview.api; }
+
+function render() {
+  const c = chapters[state.id - 1] || { en: "", ar: "", count: 0 };
+  $("name").textContent = c.en;
+  $("nameAr").textContent = c.ar;
+  $("reciterName").textContent = RECITERS[state.reciter][0];
+  const playing = !audio.paused;
+  $("playIcon").innerHTML = playing ? ICONS.pause : ICONS.play;
+  $("kicker").innerHTML = playing ? "<b>NOW PLAYING</b> · Surah " + state.id : loaded ? "<b>PAUSED</b> · Surah " + state.id : "<b>NOORPATH</b> · Continue listening";
+  $("shuffleBtn").classList.toggle("on", state.shuffle);
+  $("repeatBtn").dataset.mode = state.repeat;
+  $("repeatBtn").classList.toggle("on", state.repeat !== "off");
+  $("repeatBtn").title = { all: "Repeat: keep playing", one: "Repeat: this surah", off: "Repeat: stop after this surah" }[state.repeat];
+  $("volIcon").innerHTML = state.volume ? ICONS.vol : ICONS.mute;
+  $("volume").value = state.volume;
+  $("volPct").textContent = Math.round(state.volume * 100) + "%";
+  $("reciter").value = state.reciter;
+  $("find").placeholder = c.en ? state.id + " · " + c.en : "Find a surah…";
+  $("prevBtn").disabled = state.id <= 1 && !played.length;
+  $("nextBtn").disabled = state.id >= 114 && !state.shuffle && state.repeat !== "all";
+  progress();
+}
+
+function currentAyah() {
+  if (!captions) return null;
+  const ms = audio.currentTime * 1000;
+  return captions.find(({ timing }, i) => {
+    if (!timing || ms < timing.start) return false;
+    if (ms < timing.end) return true;
+    const next = captions[i + 1] && captions[i + 1].timing;
+    return next && next.start - timing.end <= 1500 && ms < next.start;
+  }) || null;
+}
+
+let shownAyah = -1;
+function progress() {
+  const c = chapters[state.id - 1];
+  const duration = loaded ? audio.duration || 0 : 0;
+  const t = loaded ? audio.currentTime : state.t;
+  const pct = duration ? Math.min(100, (t / duration) * 100) : 0;
+  $("fill").style.width = pct + "%";
+  $("knob").style.left = pct + "%";
+  $("elapsed").textContent = clock(t);
+  $("total").textContent = duration ? clock(duration) : "—:—";
+  const ayah = loaded ? currentAyah() : null;
+  $("detail").textContent = ayah ? "Ayah " + ayah.ayah + " / " + (c ? c.count : "") : c ? c.count + " ayahs" : "";
+  const key = ayah ? ayah.ayah : 0;
+  if (key !== shownAyah) {
+    shownAyah = key;
+    $("ayah").textContent = ayah ? ayah.arabic : c ? c.ar : "";
+    $("ayah").title = ayah ? ayah.arabic : "";
+    $("ayah").classList.toggle("dim", !ayah);
+  }
+}
+
+async function loadCaptions(id, reciter) {
+  captions = null;
+  const a = api();
+  if (!a) return;
+  const result = await a.captions(id, reciter);
+  if (state.id === id && state.reciter === reciter) { captions = result; shownAyah = -1; progress(); }
+}
+
+function load(id, play, at = 0) {
+  if (state.id !== id) { state.recent = [state.id, ...state.recent.filter((x) => x !== state.id)].slice(0, 20); }
+  state.id = id; state.t = at; save();
+  audio.src = stream(id, state.reciter);
+  audio.volume = state.volume;
+  loaded = true; shownAyah = -1;
+  const start = () => { if (at) audio.currentTime = at; if (play) audio.play().catch(() => {}); };
+  audio.addEventListener("loadedmetadata", start, { once: true });
+  audio.load();
+  loadCaptions(id, state.reciter);
+  mediaMeta(); render();
+}
+
+function toggle() {
+  if (!loaded) return load(state.id, true, state.t);
+  audio.paused ? audio.play().catch(() => {}) : audio.pause();
+}
+
+function nextId() {
+  if (state.shuffle) {
+    const avoid = new Set([state.id, ...state.recent]);
+    const pool = chapters.map((c) => c.id).filter((id) => !avoid.has(id));
+    return pool[Math.floor(Math.random() * pool.length)] || 1;
+  }
+  return state.id >= 114 ? 1 : state.id + 1;
+}
+function next() { played.push(state.id); load(nextId(), true); }
+function prev() {
+  if (loaded && audio.currentTime > 4) { audio.currentTime = 0; return; }
+  const back = played.pop() || Math.max(1, state.id - 1);
+  load(back, true);
+}
+function seekTo(seconds) {
+  if (!loaded) { state.t = Math.max(0, seconds); save(); return progress(); }
+  if (audio.duration) audio.currentTime = Math.min(audio.duration - 0.5, Math.max(0, seconds));
+}
+function setVolume(v) {
+  if (v > 0) state.lastVolume = v;
+  state.volume = v; audio.volume = v; save(); render();
+}
+
+function mediaMeta() {
+  if (!("mediaSession" in navigator)) return;
+  const c = chapters[state.id - 1];
+  navigator.mediaSession.metadata = new MediaMetadata({ title: c ? "Surah " + c.en : "Quran", artist: RECITERS[state.reciter][0], album: "Noorpath" });
+}
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", toggle); ms.setActionHandler("pause", toggle);
+  ms.setActionHandler("nexttrack", next); ms.setActionHandler("previoustrack", prev);
+  ms.setActionHandler("seekto", (d) => seekTo(d.seekTime));
+}
+
+audio.addEventListener("play", render);
+audio.addEventListener("pause", render);
+audio.addEventListener("timeupdate", () => {
+  progress();
+  if (Math.abs(audio.currentTime - lastSaved) >= 5) { lastSaved = audio.currentTime; state.t = Math.floor(audio.currentTime / 5) * 5; save(); }
+});
+audio.addEventListener("ended", () => {
+  state.t = 0; save();
+  if (state.repeat === "one") { audio.currentTime = 0; audio.play(); }
+  else if (state.repeat === "all") next();
+  else render();
+});
+audio.addEventListener("error", () => { $("detail").textContent = "Can't load audio"; });
+
+// Seek bar: click or drag.
+const seekBar = $("seek");
+function seekFromEvent(e) {
+  const box = seekBar.getBoundingClientRect();
+  const ratio = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+  const duration = loaded ? audio.duration : 0;
+  if (duration) seekTo(ratio * duration);
+}
+seekBar.addEventListener("pointerdown", (e) => { seekBar.setPointerCapture(e.pointerId); seekFromEvent(e); });
+seekBar.addEventListener("pointermove", (e) => { if (seekBar.hasPointerCapture(e.pointerId)) seekFromEvent(e); });
+
+$("playBtn").onclick = toggle;
+$("nextBtn").onclick = next;
+$("prevBtn").onclick = prev;
+$("shuffleBtn").onclick = () => { state.shuffle = !state.shuffle; save(); render(); };
+$("repeatBtn").onclick = () => { state.repeat = { all: "one", one: "off", off: "all" }[state.repeat]; save(); render(); };
+$("muteBtn").onclick = () => setVolume(state.volume ? state.lastVolume || 0.8 : 0);
+$("volume").oninput = (e) => setVolume(+e.target.value);
+$("reciter").onchange = (e) => {
+  state.reciter = e.target.value; save();
+  const wasPlaying = loaded && !audio.paused;
+  if (loaded) load(state.id, wasPlaying, 0); else { mediaMeta(); render(); }
+};
+
+// Surah dropdown: shows the current surah; type to search, or open the full list.
+const side = $("side");
+function soundKey(s) {
+  return s.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "").replace(/^(al|an|ar|as|at|ad|az)/, "")
+    .replace(/ee|ii/g, "i").replace(/oo|uu/g, "u").replace(/[aeiouyw]/g, "").replace(/q/g, "k").replace(/(.)\1+/g, "$1");
+}
+function matches() {
+  const q = $("find").value.trim();
+  if (!q) return chapters;
+  if (/^\d+$/.test(q)) return chapters.filter((c) => String(c.id).startsWith(q));
+  const low = q.toLowerCase(), key = soundKey(q);
+  return chapters.filter((c) => c.en.toLowerCase().includes(low) || c.ar.includes(q) || (c.bn || "").includes(q) || (key.length >= 2 && soundKey(c.en).startsWith(key)));
+}
+function renderList() {
+  const found = matches();
+  selected = Math.min(selected, Math.max(0, found.length - 1));
+  $("list").innerHTML = found.length ? found.map((c, i) =>
+    `<li data-id="${c.id}" class="${c.id === state.id ? "now" : ""}${i === selected ? " sel" : ""}"><span class="n">${c.id}</span><span class="name">${c.en}</span><span class="ar">${c.ar}</span></li>`
+  ).join("") : '<li class="empty">No surah found</li>';
+}
+function choose(id) { if (id !== state.id || !loaded) { played.push(state.id); load(id, true); } showList(false); }
+function showList(on) {
+  side.classList.toggle("open", on);
+  if (on) {
+    $("find").value = ""; selected = Math.max(0, state.id - 1); renderList();
+    if (document.activeElement !== $("find")) $("find").focus();
+    const cur = $("list").querySelector(".now"); if (cur) cur.scrollIntoView({ block: "center" });
+  } else { $("find").value = ""; if (document.activeElement === $("find")) $("find").blur(); }
+}
+$("find").onfocus = () => { if (!side.classList.contains("open")) showList(true); };
+$("surahBtn").onmousedown = (e) => e.preventDefault();
+$("surahBtn").onclick = () => showList(!side.classList.contains("open"));
+$("find").oninput = () => { selected = 0; renderList(); };
+$("find").onkeydown = (e) => {
+  const found = matches();
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault(); selected = Math.min(found.length - 1, Math.max(0, selected + (e.key === "ArrowDown" ? 1 : -1))); renderList();
+    const sel = $("list").querySelector(".sel"); if (sel) sel.scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter" && found[selected]) choose(found[selected].id);
+  else if (e.key === "Escape") showList(false);
+};
+$("list").onmousedown = (e) => e.preventDefault();
+$("list").onclick = (e) => { const li = e.target.closest("li[data-id]"); if (li) choose(+li.dataset.id); };
+document.addEventListener("mousedown", (e) => { if (side.classList.contains("open") && !e.target.closest(".field:first-child, .list")) showList(false); });
+
+// Menu.
+const menu = $("menu");
+$("menuBtn").onclick = async (e) => {
+  e.stopPropagation();
+  menu.classList.toggle("open");
+  if (menu.classList.contains("open") && api()) $("startupCheck").textContent = (await api().startup()) ? "✓" : "";
+};
+document.addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.classList.remove("open"); });
+document.addEventListener("contextmenu", (e) => { e.preventDefault(); $("menuBtn").click(); });
+$("mSite").onclick = () => { api() && api().open_site("/"); menu.classList.remove("open"); };
+$("mRead").onclick = () => { api() && api().open_site("/surah/" + state.id); menu.classList.remove("open"); };
+$("mStartup").onclick = async () => { if (!api()) return; $("startupCheck").textContent = (await api().set_startup(!(await api().startup()))) ? "✓" : ""; };
+$("mClose").onclick = () => { state.t = loaded ? Math.floor(audio.currentTime) : state.t; save(); api() && api().close(); };
+
+// Keyboard, same keys as the site: Space/K, ←/→ (J/L), N/P, S, R, M.
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, select") || e.ctrlKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const actions = {
+    " ": toggle, k: toggle, n: next, p: prev, s: () => $("shuffleBtn").click(), r: () => $("repeatBtn").click(), m: () => $("muteBtn").click(),
+    ArrowRight: () => seekTo(audio.currentTime + 10), l: () => seekTo(audio.currentTime + 10),
+    ArrowLeft: () => seekTo(audio.currentTime - 10), j: () => seekTo(audio.currentTime - 10),
+    "/": () => showList(true), f: () => showList(true),
+  };
+  if (actions[k]) { e.preventDefault(); actions[k](); }
+});
+addEventListener("beforeunload", () => { if (loaded) { state.t = Math.floor(audio.currentTime); save(); } });
+
+async function init() {
+  if (started) return;
+  started = true;
+  $("reciter").innerHTML = ORDER.map((r) => `<option value="${r}">${RECITERS[r][0]}</option>`).join("");
+  if (!RECITERS[state.reciter]) state.reciter = "7";
+  chapters = api() ? await api().chapters() : [];
+  if (!chapters.length) chapters = await fetch("chapters.json").then((r) => r.json()).catch(() => []);
+  mediaMeta(); render();
+}
+if (window.pywebview) init(); else window.addEventListener("pywebviewready", init);
+setTimeout(init, 1500);
+</script>
+</body>
+</html>
