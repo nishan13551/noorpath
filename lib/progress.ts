@@ -63,6 +63,11 @@ export const schema = z.object({
   ),
   /** The Today page's checklist: the tasks ticked on `day` (YYYY-MM-DD). */
   today: safe(z.object({ day: z.string(), done: z.array(z.string()) }), { day: "", done: [] }),
+  /** The home player's moving background: shuffled every 30 minutes, kept on one, or plain. */
+  art: safe(
+    z.object({ mode: z.enum(["shuffle", "keep", "plain"]), theme: z.string(), at: z.number() }),
+    { mode: "shuffle", theme: "", at: 0 },
+  ),
   /** The home card offering to install the app was closed. */
   installDismissed: safe(z.boolean(), false),
   attempts: d(z.number(), 0),

@@ -655,3 +655,50 @@
   .today-prayers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .today-task-row > .today-actions, .today-hero .today-actions { flex-direction: column; }
 }
+
+/* The home player's moving backgrounds (components/designs/artThemes.ts). */
+.pulse-hero.has-art { background: var(--ground); }
+.pulse-hero.has-art .pulse-hero-glow { display: none; }
+.player-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.player-art svg { width: 100%; height: 100%; display: block; }
+.player-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(4 10 9 / .12), rgb(4 10 9 / .62) 34%, rgb(4 10 9 / .5) 66%, rgb(4 10 9 / .06)); }
+@media (max-width: 860px) { .player-art::after { background: linear-gradient(180deg, rgb(4 10 9 / .2), rgb(4 10 9 / .35) 40%, rgb(4 10 9 / .72)); } }
+.pulse-hero-actions .btn { white-space: nowrap; }
+.pulse-art-next { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border: 1px solid rgb(255 255 255 / .3); border-radius: 50%; background: rgb(255 255 255 / .1); color: #fff; transition: transform .15s, background .15s; }
+.pulse-art-next:active { transform: scale(.88) rotate(-20deg); }
+@media (hover: hover) { .pulse-art-next:hover { background: rgb(255 255 255 / .2); } }
+.player-art :is(.spin, .bloom, .ring, .flip, .swing, .burst) { transform-box: fill-box; transform-origin: center; }
+.player-art .move { animation: pa-drift 5s ease-in-out infinite alternate; }
+.player-art .move.slower { animation-duration: 7s; animation-direction: alternate-reverse; }
+.player-art .sweep { animation: pa-sweep 4.8s ease-in-out infinite; }
+.player-art .spin { animation: pa-spin var(--t, 14s) linear infinite; }
+.player-art .spin.rev { animation-direction: reverse; }
+.player-art .bloom { animation: pa-bloom 4.5s ease-in-out infinite alternate; }
+.player-art .rise { animation: pa-rise var(--t, 7s) linear infinite var(--d, 0s); }
+.player-art .fall { animation: pa-fall var(--t, 1.6s) linear infinite var(--d, 0s); }
+.player-art .twinkle { animation: pa-twinkle var(--t, 2s) ease-in-out infinite alternate var(--d, 0s); }
+.player-art .wander { animation: pa-wander var(--t, 4s) ease-in-out infinite alternate var(--d, 0s); }
+.player-art .slide { animation: pa-slide var(--t, 3s) linear infinite; }
+.player-art .draw { stroke-dasharray: 100; animation: pa-draw var(--t, 4s) ease-in-out infinite alternate var(--d, 0s); }
+.player-art .ring { animation: pa-ring var(--t, 3s) ease-out infinite var(--d, 0s); }
+.player-art .sun { animation: pa-sun 6s ease-in-out infinite alternate; }
+.player-art .flip { animation: pa-flip 2.4s ease-in-out infinite var(--d, 0s); }
+.player-art .burst { animation: pa-burst var(--t, 2.6s) ease-out infinite var(--d, 0s); }
+.player-art .march { animation: pa-march 4s linear infinite; }
+@keyframes pa-drift { from { transform: translate(-30px, 15px); } to { transform: translate(45px, -18px); } }
+@keyframes pa-sweep { from { transform: translateX(-390px); opacity: .1; } 32%, 68% { opacity: .86; } to { transform: translateX(530px); opacity: .1; } }
+@keyframes pa-spin { to { transform: rotate(360deg); } }
+@keyframes pa-bloom { from { transform: scale(.82); opacity: .6; } to { transform: scale(1.14); opacity: 1; } }
+@keyframes pa-rise { from { transform: translateY(60px); opacity: 0; } 12%, 85% { opacity: 1; } to { transform: translateY(-420px); opacity: 0; } }
+@keyframes pa-fall { from { transform: translate(0, -60px); } to { transform: translate(-90px, 340px); } }
+@keyframes pa-twinkle { from { opacity: .15; } to { opacity: 1; } }
+@keyframes pa-wander { to { transform: translate(var(--x), var(--y)); } }
+@keyframes pa-slide { to { transform: translateX(var(--dx)); } }
+@keyframes pa-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes pa-ring { from { transform: scale(.2); opacity: .95; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes pa-sun { from { transform: translateY(70px); } to { transform: translateY(-12px); } }
+@keyframes pa-flip { 0%, 45%, 100% { transform: scaleX(1); } 22% { transform: scaleX(.08); } }
+@keyframes pa-burst { 0% { transform: scale(.1); opacity: 0; } 8% { opacity: 1; } 60% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.12) translateY(10px); opacity: 0; } }
+@keyframes pa-march { to { stroke-dashoffset: -70; } }
+.player-art[data-paused] svg * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .player-art svg * { animation-play-state: paused !important; } }

@@ -1,5 +1,6 @@
 "use client";
-import { Moon, Sun } from "lucide-react";
+import { Check, Moon, Pin, Shuffle, Square, Sun } from "lucide-react";
+import { artThemes } from "./artThemes";
 import { useApp, useUI } from "../store";
 import ThemePicker from "../ThemePicker";
 import { InstallButton } from "../InstallApp";
@@ -23,6 +24,34 @@ export default function SettingsPanel() {
         </button>
       </div>
       <ThemePicker />
+      <ArtPicker />
+    </div>
+  );
+}
+
+/** The home player's moving background: shuffle every 30 minutes, keep one, or plain. */
+function ArtPicker() {
+  const { p, set, ready } = useApp();
+  const { t } = useUI();
+  const now = artThemes.find(({ id }) => id === p.art.theme);
+  const options = [
+    { mode: "shuffle", Icon: Shuffle, label: t("শাফল", "Shuffle"), sub: t("প্রতি ৩০ মিনিটে নতুন", "A new one every 30 minutes") },
+    { mode: "keep", Icon: Pin, label: t("একটিই রাখুন", "Keep one"), sub: now ? t(`এখন: ${now.bn}`, `Now: ${now.en}`) : "" },
+    { mode: "plain", Icon: Square, label: t("সাধারণ", "Plain"), sub: t("নড়াচড়া ছাড়া", "No motion") },
+  ] as const;
+  return (
+    <div className="theme-picker">
+      <p className="theme-group-label">{t("প্লেয়ারের পটভূমি", "Player background")}</p>
+      <div className="theme-options" role="group" aria-label={t("প্লেয়ারের পটভূমি", "Player background")}>
+        {options.map(({ mode, Icon, label, sub }) => (
+          <button key={mode} className="theme-option" aria-pressed={p.art.mode === mode} disabled={!ready}
+            onClick={() => set((o) => ({ ...o, art: { ...o.art, mode, at: mode === "shuffle" ? Date.now() : o.art.at } }))}>
+            <span className="theme-swatch theme-swatch-shuffle" aria-hidden="true"><Icon size={14} /></span>
+            <span className="theme-name">{label}{sub && <small className="theme-now">{sub}</small>}</span>
+            {p.art.mode === mode && <Check size={16} aria-hidden="true" />}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

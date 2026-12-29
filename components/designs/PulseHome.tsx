@@ -3,7 +3,8 @@ import { InstallCard } from "../InstallApp";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Layers, List, Moon, ListMusic, Pause, Play, Plus, Share2, Trash2 } from "lucide-react";
+import { BookMarked, Bookmark, BookOpen, Check, ChevronRight, Layers, List, Moon, ListMusic, Pause, Play, Plus, Share2, Sparkles, Trash2 } from "lucide-react";
+import PlayerArt, { usePlayerArt } from "./PlayerArt";
 import { chapters, featured, plain, reciters, type Verse } from "@/lib/content";
 import { dayKey } from "@/lib/progress";
 import { useApp, useUI } from "../store";
@@ -84,6 +85,7 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
   const { p, ready, play, toggle } = useApp();
   const { t, number, surah } = useUI();
   const deck = useDeck();
+  const art = usePlayerArt();
   const { verse, playable, surah: dailySurah, failed } = useDailyVerse(daily);
   const [sharing, setSharing] = useState(false);
   const [lastId, lastAyah] = p.last.split(":").map(Number);
@@ -118,8 +120,10 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
         ))}
       </ul>
 
-      <section className={`pulse-hero${deck.isPlaying ? " playing" : ""}`} style={{ "--hue": (deck.id * 47) % 360 } as React.CSSProperties} aria-labelledby="pulse-hero-title">
+      <section className={`pulse-hero${deck.isPlaying ? " playing" : ""}${art.current ? " has-art" : ""}`}
+        style={{ "--hue": (deck.id * 47) % 360, "--ground": art.current?.ground } as React.CSSProperties} aria-labelledby="pulse-hero-title">
         <span className="pulse-hero-glow" aria-hidden="true" />
+        {art.current && <PlayerArt id={art.current.id} />}
         <SurahArt id={deck.id} size="lg" />
         <div className="pulse-hero-text">
           <p className="pulse-kicker">{deck.playerOpen ? t("এখন বাজছে", "Now playing") : t("শোনা চালিয়ে যান", "Continue listening")}</p>
@@ -130,6 +134,13 @@ export default function PulseHome({ daily, demo }: { daily?: Verse; demo: boolea
               {deck.isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
             </button>
             <Link href={`/surah/${deck.id}`} className="btn btn-secondary btn-sm">{t("সূরা পড়ুন", "Read surah")} <ChevronRight size={16} /></Link>
+            {art.current && (
+              <button className="pulse-art-next" onClick={art.next}
+                aria-label={t(`পরের পটভূমি (এখন: ${art.current.bn})`, `Next background (now: ${art.current.en})`)}
+                title={t(`পরের পটভূমি · এখন: ${art.current.bn}`, `Next background · now: ${art.current.en}`)}>
+                <Sparkles size={18} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
         <HeroSearch />
