@@ -1,6 +1,7 @@
 "use client";
 import { Check, Moon, Pin, Shuffle, Square, Sun } from "lucide-react";
 import { artThemes } from "./artThemes";
+import Credits from "./Credits";
 import { useApp, useUI } from "../store";
 import ThemePicker from "../ThemePicker";
 import { InstallButton } from "../InstallApp";
@@ -27,6 +28,7 @@ export default function SettingsPanel() {
       </div>
       <ThemePicker />
       <ArtPicker />
+      <Credits />
     </div>
   );
 }
