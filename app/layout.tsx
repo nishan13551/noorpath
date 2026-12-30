@@ -6,8 +6,48 @@ import Shell from "@/components/Shell";
 import { Provider } from "@/components/store";
 import { siteUrl } from "@/lib/site";
 
-const siteTitle = "নূরপাঠ — কুরআন পড়ুন, শব্দে শব্দে বুঝুন";
-const siteDescription = "তিলাওয়াত শুনুন, আয়াত পড়ুন এবং বাংলায় শব্দের অর্থ শিখুন।";
+const siteTitle = "নূরপাঠ — বিনামূল্যে কুরআন তিলাওয়াত শুনুন ও বাংলা অর্থ পড়ুন | Noorpath";
+const siteDescription =
+  "বিনামূল্যে কুরআন শুনুন ও পড়ুন: ১১৪টি সূরা, ১২ জন ক্বারী, বাংলা অনুবাদ, শব্দে শব্দে অর্থ, তাফসির, হিফজ ও অফলাইন শোনা। Listen to the Quran online for free with Bangla translation — no sign-up, no ads, installable as an app.";
+/** Phrases people search for; used in the keywords tag and on the repository. */
+const keywords = [
+  "কুরআন তিলাওয়াত", "কুরআন শুনুন", "বাংলা কুরআন", "কুরআন বাংলা অনুবাদ", "কুরআন শরীফ বাংলা", "আল কুরআন বাংলা",
+  "সূরা বাংলা অর্থ", "শব্দে শব্দে কুরআন", "কুরআন অডিও", "কুরআন তাফসির বাংলা", "কুরআন হিফজ", "কুরআন অ্যাপ",
+  "সূরা ইয়াসিন", "সূরা মুলক", "সূরা কাহফ", "সূরা আর রহমান", "রমজান সাহরি ইফতার",
+  "listen to quran free", "quran listening website", "free quran app", "quran online", "quran audio mp3",
+  "quran recitation online", "quran mp3 free", "quran player", "quran app for windows", "quran desktop app",
+  "quran bangla translation", "bangla quran", "bengali quran", "quran with bengali meaning", "quran word by word",
+  "quran tafsir bangla", "quran memorization app", "hifz app", "mishary alafasy", "yasser al dossary",
+  "abdul basit quran", "offline quran", "al quran",
+];
+/** Structured data, so search engines know this is a free app with a Windows download. */
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "নূরপাঠ · Noorpath", alternateName: ["Noorpath", "নূরপাঠ"], url: siteUrl, inLanguage: ["bn", "en", "ar"] },
+    {
+      "@type": "WebApplication",
+      name: "Noorpath · নূরপাঠ",
+      url: siteUrl,
+      description: siteDescription,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Any (web), Windows, Android, iOS",
+      inLanguage: ["bn", "en", "ar"],
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      image: `${siteUrl}/noorpath-share.png`,
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Noorpath Player for Windows",
+      operatingSystem: "Windows 10, Windows 11",
+      applicationCategory: "MultimediaApplication",
+      downloadUrl: `${siteUrl}/downloads/NoorpathPlayer.exe`,
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  ],
+};
 const shareImage = {
   url: "/noorpath-share.png",
   width: 1200,
@@ -19,6 +59,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: siteTitle,
   description: siteDescription,
+  applicationName: "Noorpath · নূরপাঠ",
+  keywords,
+  category: "education",
+  // Paste the code from Google Search Console into this Vercel environment variable.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } : undefined,
   appleWebApp: { capable: true, title: "নূরপাঠ" },
   openGraph: {
     title: siteTitle,
@@ -65,6 +110,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <head>
         {/* Apply the saved colour theme before the first paint, so it never flashes. */}
         <script dangerouslySetInnerHTML={{ __html: lookScript }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       </head>
       <body>
         <Provider>

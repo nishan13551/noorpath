@@ -89,6 +89,7 @@ export default function PulseShell({ children }: { children: React.ReactNode }) 
           <Link href="/about">{t("পরিচিতি ও উৎস", "About & sources")}</Link>
           <Link href="/privacy">{t("গোপনীয়তা", "Privacy")}</Link>
           <Link href="/terms">{t("শর্তাবলি", "Terms")}</Link>
+          <a href="https://github.com/nishan13551/noorpath" target="_blank" rel="noopener">{t("⭐ গিটহাব", "⭐ GitHub")}</a>
         </footer>
       </aside>
 

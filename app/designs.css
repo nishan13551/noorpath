@@ -189,7 +189,7 @@
 .pulse-now .chip[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
 .pulse-chip-label { display: inline-flex; align-items: center; gap: 6px; margin-right: 2px; font-size: 13px; opacity: .8; }
 .pulse-sleep-note { margin: -8px 0 0; font-size: 13px; opacity: .8; }
-.pulse-now-reciter { display: grid; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; }
+.pulse-now-reciter { display: grid; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; color: rgb(255 255 255 / .8); }
 .pulse-now-reciter select { min-height: 44px; color-scheme: dark; color: #fff; background: rgb(0 0 0 / .24); border-color: rgb(255 255 255 / .3); border-radius: 10px; }
 .pulse-now-reciter option { color: #fff; background: #2d231f; }
 
