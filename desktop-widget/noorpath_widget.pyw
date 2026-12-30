@@ -68,6 +68,31 @@ def write_json(path, value):
         json.dump(value, file, ensure_ascii=False)
 
 
+def unblock(path):
+    """Drop the "downloaded from the internet" mark (like Properties > Unblock). The person has already
+    chosen to run the widget; without this Windows asks again every time it starts with Windows."""
+    try:
+        os.remove(path + ":Zone.Identifier")
+    except OSError:
+        pass
+
+
+def refresh_installed_copy():
+    """Running a newer download updates the copy that starts with Windows, and clears its mark."""
+    if not FROZEN:
+        return
+    unblock(sys.executable)
+    me = os.path.normcase(os.path.abspath(sys.executable))
+    if os.path.exists(INSTALLED_EXE) and me != os.path.normcase(INSTALLED_EXE):
+        try:
+            if os.path.getsize(INSTALLED_EXE) != os.path.getsize(sys.executable) or os.path.getmtime(INSTALLED_EXE) < os.path.getmtime(sys.executable):
+                shutil.copy2(sys.executable, INSTALLED_EXE)
+        except OSError:
+            pass
+    if os.path.exists(INSTALLED_EXE):
+        unblock(INSTALLED_EXE)
+
+
 class Api:
     """Called from the page as window.pywebview.api.*"""
 
@@ -109,6 +134,7 @@ class Api:
                     shutil.copy2(sys.executable, INSTALLED_EXE)
                 except OSError:
                     target, folder = sys.executable, os.path.dirname(sys.executable)
+            unblock(target)
         else:
             target = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
             args, folder = f'"{os.path.abspath(__file__)}"', HERE
@@ -191,6 +217,7 @@ def main():
     _instance = kernel32.CreateMutexW(None, False, "Local\\NoorpathPlayerWidget")
     if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
         return
+    refresh_installed_copy()
     left, top, right, bottom = work_area()
     saved = read_json(WINDOW_FILE, {})
     # First run: the top-right corner of the screen. After that, wherever it was dragged (kept on screen).
