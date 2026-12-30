@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.request
 import webbrowser
 from ctypes import wintypes
@@ -46,6 +47,9 @@ user32.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize
 user32.CallWindowProcW.restype = LRESULT
 user32.CallWindowProcW.argtypes = [ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
 user32.FindWindowW.restype = wintypes.HWND
+for _name in ("IsWindow", "IsIconic", "IsWindowVisible"):
+    getattr(user32, _name).argtypes = [wintypes.HWND]
+user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
 user32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.UINT]
 
 
@@ -201,6 +205,22 @@ def pin_to_desktop(window):
     window._noor_proc = WNDPROC(proc)  # keep the callback alive
     user32.SetWindowLongPtrW(hwnd, GWLP_WNDPROC, ctypes.cast(window._noor_proc, ctypes.c_void_p).value)
     user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, 0x1 | 0x2 | 0x10)  # NOSIZE|NOMOVE|NOACTIVATE
+    threading.Thread(target=keep_on_desktop, args=(hwnd,), daemon=True).start()
+
+
+def keep_on_desktop(hwnd):
+    """When Explorer restarts (Windhawk mods, updates, a crash) the desktop window is replaced and the
+    widget loses its owner, so "Show desktop" would hide it for good. Re-attach to the new desktop,
+    and bring the card back if anything minimized or hid it, like Rainmeter does."""
+    while user32.IsWindow(hwnd):
+        time.sleep(2)
+        desktop = user32.FindWindowW("Progman", None)
+        if desktop and user32.GetWindowLongPtrW(hwnd, GWLP_HWNDPARENT) != desktop:
+            user32.SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, desktop)
+            user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, 0x1 | 0x2 | 0x10)
+        if user32.IsIconic(hwnd) or not user32.IsWindowVisible(hwnd):
+            user32.ShowWindow(hwnd, 4)  # SW_SHOWNOACTIVATE
+            user32.SetWindowPos(hwnd, HWND_BOTTOM, 0, 0, 0, 0, 0x1 | 0x2 | 0x10)
 
 
 def work_area():
